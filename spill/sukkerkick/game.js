@@ -593,7 +593,7 @@
     showZone(zi, fresh ? `Ny verden! ${local + 1} av ${NZ}` : "");
     if (!fresh) return;
     save.reached = local; save.startZone = local; persist();
-    if (save.read !== false) setTimeout(() => { if (G.state === "play") speak(`${pick(PRAISE)} Velkommen til ${z.name}.`); }, 500);
+    if (autoRead()) setTimeout(() => { if (G.state === "play") speak(`${pick(PRAISE)} Velkommen til ${z.name}.`); }, 500);
   }
   // Toppen av universet! Stor feiring, bonus, og så fortsetter spillet med runde 2 i nye farger.
   function reachTop(zi) {
@@ -604,7 +604,7 @@
     P.rocket = Math.max(P.rocket, 1); P.safe = 1.5;
     for (let k = 0; k < 4; k++) setTimeout(() => burst(rnd(60, W - 60), P.y - rnd(0, 300), ["#ffd23f", "#ff7eb6", "#4aa3ff", "#34c39c"], 30), k * 250);
     updateHud();
-    if (save.read !== false) setTimeout(() => speak(`Hurra! Du nådde toppen av universet! Du får ${bonus} godterier. Nå starter runde 2.`), 400);
+    if (autoRead()) setTimeout(() => speak(`Hurra! Du nådde toppen av universet! Du får ${bonus} godterier. Nå starter runde 2.`), 400);
   }
 
   const startZone = () => Math.min(save.startZone || 0, save.reached || 0, NZ - 1);
@@ -623,7 +623,7 @@
     Lyd.set({ duck: true }); SFX.gameOver();
     setHeroImg($("gameOverHero"), true);
     const b = $("gameOver"); b.classList.add("on");
-    if (save.read !== false) setTimeout(() => speak(pick(["Game over! Bra hoppet!", "Game over! Du hoppet kjempehøyt!", "Game over! Prøv en gang til!"])), 700);
+    if (autoRead()) setTimeout(() => speak(pick(["Game over! Bra hoppet!", "Game over! Du hoppet kjempehøyt!", "Game over! Prøv en gang til!"])), 700);
     setTimeout(() => { b.classList.remove("on"); gameOver(true); }, 2600);
   }
   function gameOver(lost) {
