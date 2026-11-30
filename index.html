@@ -7,69 +7,191 @@
 <link rel="icon" href="spill/sukkerkick/assets/star.png">
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; font-weight: 700; color: #3b2a4a;
-    background: linear-gradient(180deg, #8fd3ff 0%, #cfe9ff 55%, #ffe9c9 100%) fixed; }
-  header { text-align: center; padding: 34px 16px 10px; }
-  h1 { font-size: clamp(40px, 8vw, 68px); margin: 0; color: #fff; font-weight: 900; text-shadow: 0 4px 0 #5b3f8c, 0 8px 14px rgba(0,0,0,.2); }
-  header p { font-size: 20px; margin: 8px 0 0; }
-  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; max-width: 1100px; margin: 0 auto; padding: 22px; }
-  .game { display: block; text-decoration: none; color: inherit; background: #fff; border-radius: 28px; overflow: hidden; border: 4px solid #fff;
-    box-shadow: 0 8px 0 rgba(0,0,0,.12), 0 16px 30px rgba(80,30,80,.15); transition: transform .12s; }
-  .game:hover { transform: translateY(-5px) rotate(-.5deg); }
-  .thumb { height: 170px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #bfe6ff, #fff1dc); }
-  .thumb img { height: 140px; object-fit: contain; filter: drop-shadow(0 8px 6px rgba(0,0,0,.15)); }
-  .info { padding: 14px 18px 18px; }
-  .info h2 { margin: 0 0 4px; font-size: 26px; font-weight: 900; color: #6f53d4; }
-  .info p { margin: 0 0 10px; font-size: 17px; }
-  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tag { background: #e2fbea; color: #2c7a54; border-radius: 10px; padding: 2px 10px; font-size: 14px; font-weight: 700; }
-  .tag.fag { background: #e6f0ff; color: #3858a8; }
-  .soon { opacity: .55; pointer-events: none; }
-  footer { text-align: center; font-size: 14px; padding: 20px; }
-  .om { max-width: 640px; margin: 12px auto 0; text-align: left; }
-  .om summary { cursor: pointer; text-align: center; color: #6f53d4; text-decoration: underline; }
-  .om > div { background: rgba(255,255,255,.75); border-radius: 16px; padding: 12px 18px; margin-top: 10px; font-weight: 600; line-height: 1.45; }
+  :root { --lilla: #6f53d4; --lilla-mork: #4a3399; --tekst: #3b2a4a; }
+  body { margin: 0; min-height: 100vh; font-family: "Nunito", "Segoe UI Rounded", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    font-weight: 700; color: var(--tekst);
+    background: #bfe6ff url("assets/meny_bg.jpg") center bottom / cover no-repeat fixed; }
+  /* Lys slør over bildet så teksten blir lett å lese. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,.35) 100%); }
+
+  /* ---------- Topp ---------- */
+  header { text-align: center; padding: 26px 16px 4px; position: relative; }
+  .tittel { display: inline-flex; align-items: center; gap: 10px; }
+  .tittel img { width: clamp(54px, 10vw, 92px); filter: drop-shadow(0 6px 4px rgba(0,0,0,.18)); animation: hopp 2.4s ease-in-out infinite; }
+  .tittel img:last-child { animation-delay: -1.2s; }
+  h1 { font-size: clamp(46px, 10vw, 86px); margin: 0; color: #fff; font-weight: 900; letter-spacing: 1px;
+    -webkit-text-stroke: 3px var(--lilla-mork); paint-order: stroke fill;
+    text-shadow: 0 5px 0 var(--lilla-mork), 0 10px 18px rgba(40,20,80,.35); }
+  .velkommen { display: inline-block; margin: 10px 0 0; font-size: clamp(20px, 3.4vw, 26px); background: rgba(255,255,255,.88);
+    padding: 8px 22px; border-radius: 999px; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
+
+  /* ---------- Trinnvelger ---------- */
+  .trinn { max-width: 760px; margin: 20px auto 0; padding: 14px 16px 16px; text-align: center;
+    background: rgba(255,255,255,.88); border-radius: 28px; box-shadow: 0 6px 0 rgba(0,0,0,.08), 0 12px 24px rgba(60,30,90,.12); }
+  .trinn h2 { margin: 0 0 10px; font-size: 22px; font-weight: 900; color: var(--lilla); }
+  .trinn-knapper { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .trinn button { font: inherit; font-weight: 900; font-size: 26px; width: 60px; height: 60px; border-radius: 50%; cursor: pointer;
+    border: 4px solid #fff; color: #fff; background: var(--farge); box-shadow: 0 5px 0 rgba(0,0,0,.18);
+    transition: transform .12s, box-shadow .12s; }
+  .trinn button:hover { transform: translateY(-3px) scale(1.06); }
+  .trinn button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .trinn button[aria-pressed="true"] { transform: scale(1.18); border-color: #ffd23f; box-shadow: 0 0 0 5px rgba(255,210,63,.5), 0 6px 0 rgba(0,0,0,.2); }
+  .trinn button:focus-visible, .spill-knapp:focus-visible, .les:focus-visible { outline: 4px dashed var(--lilla); outline-offset: 4px; }
+  .trinn .hint { margin: 10px 0 0; font-size: 17px; min-height: 1.3em; }
+
+  /* ---------- Spillkort ---------- */
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 400px)); justify-content: center; gap: 28px;
+    max-width: 1100px; margin: 0 auto; padding: 28px 20px 30px; }
+  .kort { position: relative; display: flex; flex-direction: column; background: #fff; border-radius: 32px; overflow: hidden;
+    border: 5px solid #fff; box-shadow: 0 10px 0 var(--skygge), 0 18px 34px rgba(60,30,80,.22);
+    transition: transform .15s, opacity .2s, filter .2s; }
+  .kort:hover { transform: translateY(-6px) rotate(-.6deg); }
+  .kort:nth-child(even):hover { transform: translateY(-6px) rotate(.6deg); }
+  .kort.passer-ikke { opacity: .5; filter: grayscale(.6); }
+  .bilde { position: relative; height: 200px; display: flex; align-items: center; justify-content: center; background: var(--bg) center / cover; }
+  .bilde::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 55%, rgba(255,255,255,.55)); }
+  .bilde img { position: relative; z-index: 1; height: 160px; object-fit: contain; filter: drop-shadow(0 10px 8px rgba(0,0,0,.25)); transition: transform .2s; }
+  .kort:hover .bilde img { animation: hopp .7s ease-in-out infinite; }
+  .fag { position: absolute; top: 12px; left: 12px; z-index: 2; background: var(--farge); color: #fff; border: 3px solid #fff;
+    font-size: 18px; font-weight: 900; padding: 4px 14px 4px 10px; border-radius: 999px; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .les { position: absolute; top: 10px; right: 10px; z-index: 2; width: 50px; height: 50px; border-radius: 50%; border: 3px solid #fff;
+    background: rgba(255,255,255,.92); font-size: 24px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .les:hover { transform: scale(1.08); }
+  .les.snakker { background: #ffd23f; animation: puls 1s ease-in-out infinite; }
+  .info { padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .info h2 { margin: 0; font-size: 32px; font-weight: 900; color: var(--farge); }
+  .info p { margin: 0; font-size: 19px; line-height: 1.4; flex: 1; }
+  .trinn-merke { font-size: 15px; color: #6b5a7a; }
+  .spill-knapp { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #fff;
+    font-size: 28px; font-weight: 900; padding: 14px; border-radius: 22px; background: var(--farge);
+    box-shadow: 0 6px 0 var(--skygge); transition: transform .1s, box-shadow .1s; }
+  .spill-knapp:hover { filter: brightness(1.08); }
+  .spill-knapp:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--skygge); }
+  .spill-knapp .pil { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.3); font-size: 20px; }
+
+  /* ---------- Bunn ---------- */
+  footer { text-align: center; font-size: 15px; padding: 10px 16px 30px; }
+  footer > .boks { display: inline-block; max-width: 680px; background: rgba(255,255,255,.85); border-radius: 20px; padding: 12px 20px; }
+  .om summary { cursor: pointer; color: var(--lilla); text-decoration: underline; margin-top: 6px; }
+  .om > div { text-align: left; font-weight: 600; line-height: 1.45; margin-top: 10px; }
   .om p { margin: 0 0 8px; }
   .om ul { margin: 0; padding-left: 20px; }
   .om li { margin-bottom: 6px; }
+
+  @keyframes hopp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (max-width: 520px) {
+    body { background-attachment: scroll; background-position: 30% bottom; }
+    .trinn button { width: 52px; height: 52px; font-size: 23px; }
+    .bilde { height: 170px; } .bilde img { height: 135px; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Skolespill</h1>
-  <p>Gratis læringsspill for 1.–7. trinn. Velg et spill!</p>
+  <div class="tittel">
+    <img src="spill/sukkerkick/assets/hero.png" alt="">
+    <h1>Skolespill</h1>
+    <img src="spill/polkahopp/assets/hero.png" alt="">
+  </div>
+  <div><p class="velkommen">Hei! Hva vil du spille i dag?</p></div>
+  <section class="trinn" aria-labelledby="trinn-tittel">
+    <h2 id="trinn-tittel">Hvilket trinn går du i?</h2>
+    <div class="trinn-knapper" id="trinn-knapper"></div>
+    <p class="hint" id="trinn-hint">Trykk på tallet ditt.</p>
+  </section>
 </header>
 <main id="games"></main>
 <footer>
-  Laget for elevene på barneskolen. Fremgangen lagres bare på denne maskinen. Ingen innlogging, ingen reklame.
-  <details class="om">
-    <summary>Om spillet og personvern</summary>
-    <div>
-      <p>Skolespill er gratis og ikke-kommersielt, og er laget for å øve på skolefag.</p>
-      <ul>
-        <li><b>Ingen personopplysninger:</b> Vi spør ikke etter navn, e-post eller annen informasjon, og det finnes ingen innlogging.</li>
-        <li><b>Ingen cookies eller sporing:</b> Vi bruker ikke analyseverktøy, reklame eller innhold fra tredjeparter.</li>
-        <li><b>Lagring på egen enhet:</b> Fremgang og innstillinger lagres bare i nettleseren på maskinen du spiller på, og sendes ikke noe sted. Du kan slette dem ved å tømme nettleserdata for denne siden.</li>
-        <li><b>Nettstedet:</b> Som alle nettsider kan tjenesten som leverer sidene, føre tekniske logger (f.eks. IP-adresse). Vi bruker ikke disse loggene.</li>
-      </ul>
-    </div>
-  </details>
+  <div class="boks">
+    For lærere og foreldre: gratis, uten innlogging og uten reklame. Fremgangen lagres bare på denne maskinen.
+    <details class="om">
+      <summary>Om spillene og personvern</summary>
+      <div>
+        <p>Skolespill er gratis og ikke-kommersielt, og er laget for å øve på skolefag.</p>
+        <ul>
+          <li><b>Ingen personopplysninger:</b> Vi spør ikke etter navn, e-post eller annen informasjon, og det finnes ingen innlogging.</li>
+          <li><b>Ingen cookies eller sporing:</b> Vi bruker ikke analyseverktøy, reklame eller innhold fra tredjeparter.</li>
+          <li><b>Lagring på egen enhet:</b> Fremgang og innstillinger lagres bare i nettleseren på maskinen du spiller på, og sendes ikke noe sted. Du kan slette dem ved å tømme nettleserdata for denne siden.</li>
+          <li><b>Nettstedet:</b> Som alle nettsider kan tjenesten som leverer sidene, føre tekniske logger (f.eks. IP-adresse). Vi bruker ikke disse loggene.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
 </footer>
 <script>
   // Nye spill legges til her. Mappen ligger i spill/<id>/ med en index.html.
+  // farge/skygge/bg styrer kortets farger. tekst skal være kort og enkel, slik at en 3.-klassing klarer å lese den.
   const GAMES = [
-    { id: "sukkerkick", navn: "Sukkerkick", fag: "Matte", trinn: [1, 2, 3, 4, 5, 6, 7], bilde: "spill/sukkerkick/assets/hero.png",
-      tekst: "Hopp oppover gjennom kakeland og godteriverdener. Fang stjerner og løs matteoppgaver som passer for trinnet ditt." },
-    { id: "polkahopp", navn: "Polkahopp", fag: "Norsk", trinn: [1, 2, 3, 4, 5, 6, 7], bilde: "spill/polkahopp/assets/hero.png",
-      tekst: "Les ti juleeventyr sammen med Polka, polkagrisen som hopper fra ord til ord i lesefarten din." },
+    { id: "sukkerkick", navn: "Sukkerkick", fag: "Matte", ikon: "🔢", trinn: [1, 2, 3, 4, 5, 6, 7],
+      bilde: "spill/sukkerkick/assets/hero.png", bg: "spill/sukkerkick/assets/bg_sky.jpg", farge: "#e8458b", skygge: "#a8215f",
+      tekst: "Hopp høyt opp i godterilandet. Løs matteoppgaver og få en rakett som skyter deg til himmels!" },
+    { id: "polkahopp", navn: "Polkahopp", fag: "Lesing", ikon: "📖", trinn: [1, 2, 3, 4, 5, 6, 7],
+      bilde: "spill/polkahopp/assets/hero.png", bg: "spill/polkahopp/assets/bg_ute.jpg", farge: "#2f9e5b", skygge: "#1d6b3c",
+      tekst: "Les juleeventyr sammen med Polka. Polka hopper fra ord til ord mens du leser." },
   ];
+  const TRINN_FARGER = ["#ff6b6b", "#ff9f43", "#f7b731", "#20bf6b", "#2d98da", "#8854d0", "#eb3b9a"];
+
   document.getElementById("games").innerHTML = GAMES.map((g) => `
-    <a class="game${g.snart ? " soon" : ""}" href="spill/${g.id}/">
-      <div class="thumb"><img src="${g.bilde}" alt=""></div>
-      <div class="info"><h2>${g.navn}</h2><p>${g.tekst}</p>
-        <div class="tags"><span class="tag fag">${g.fag}</span><span class="tag">${g.trinn[0]}.–${g.trinn[g.trinn.length - 1]}. trinn</span></div>
+    <article class="kort" data-id="${g.id}" style="--farge:${g.farge};--skygge:${g.skygge};--bg:url('${g.bg}')">
+      <div class="bilde">
+        <span class="fag">${g.ikon} ${g.fag}</span>
+        <button class="les" type="button" aria-label="Les opp om ${g.navn}" title="Les opp">🔊</button>
+        <img src="${g.bilde}" alt="">
       </div>
-    </a>`).join("");
+      <div class="info">
+        <h2>${g.navn}</h2>
+        <p>${g.tekst}</p>
+        <span class="trinn-merke">For ${g.trinn[0]}.–${g.trinn[g.trinn.length - 1]}. trinn</span>
+        <a class="spill-knapp" href="spill/${g.id}/"><span class="pil">▶</span> Spill!</a>
+      </div>
+    </article>`).join("");
+
+  // ---- Trinnvelger: husker valget og toner ned spill som ikke passer. ----
+  const knapper = document.getElementById("trinn-knapper");
+  const hint = document.getElementById("trinn-hint");
+  knapper.innerHTML = TRINN_FARGER.map((f, i) =>
+    `<button type="button" style="--farge:${f}" data-trinn="${i + 1}" aria-pressed="false" aria-label="${i + 1}. trinn">${i + 1}</button>`).join("");
+  function velgTrinn(t) {
+    knapper.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.trinn === t)));
+    document.querySelectorAll(".kort").forEach((k) => {
+      const g = GAMES.find((x) => x.id === k.dataset.id);
+      k.classList.toggle("passer-ikke", !!t && !g.trinn.includes(t));
+    });
+    if (!t) return;
+    const antall = GAMES.filter((g) => g.trinn.includes(t)).length;
+    hint.textContent = `Supert! ${antall === GAMES.length ? "Alle spillene" : antall + " spill"} passer for ${t}. trinn.`;
+    try { localStorage.setItem("skolespill.trinn", t); } catch (e) {}
+  }
+  knapper.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) velgTrinn(+b.dataset.trinn); });
+  let lagret = 0;
+  try { lagret = +localStorage.getItem("skolespill.trinn") || 0; } catch (e) {}
+  velgTrinn(lagret);
+
+  // ---- Les opp: hjelper elever som ikke leser så godt ennå. ----
+  const tale = window.speechSynthesis;
+  function norskStemme() {
+    const v = tale.getVoices().filter((s) => /^(nb|no|nn)/i.test(s.lang));
+    return v.find((s) => /natural/i.test(s.name)) || v[0];
+  }
+  document.querySelectorAll(".les").forEach((btn) => {
+    if (!tale) { btn.hidden = true; return; }
+    btn.addEventListener("click", () => {
+      const aktiv = btn.classList.contains("snakker");
+      tale.cancel();
+      document.querySelectorAll(".les").forEach((b) => b.classList.remove("snakker"));
+      if (aktiv) return;
+      const g = GAMES.find((x) => x.id === btn.closest(".kort").dataset.id);
+      const u = new SpeechSynthesisUtterance(`${g.navn}. ${g.tekst}`);
+      u.lang = "nb-NO"; u.rate = 0.9;
+      const s = norskStemme(); if (s) u.voice = s;
+      u.onend = u.onerror = () => btn.classList.remove("snakker");
+      btn.classList.add("snakker");
+      tale.speak(u);
+    });
+  });
 </script>
 </body>
 </html>
