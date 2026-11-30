@@ -64,6 +64,7 @@
   const skinSrc = (s, happy) => (s.img ? `assets/${s.img}.png` : s.draw ? Figurer.thumb(s.draw) : happy ? "assets/hero_happy.png" : "assets/hero.png");
 
   // ---------- Bilder ----------
+  let dirty = true; // spillflaten må tegnes på nytt selv om spillet står stille (nytt bilde lastet, ny størrelse)
   const IMG = {};
   const NAMES = ["hero", "hero_happy", "hero_rainbow", "cake", "muffin", "donut", "macaron", "chocolate", "cotton", "spring",
     "star", "candy", "gummy", "heart", "rocket", "bg", "bg_sky", "bg_sunset", "bg_space",
@@ -71,7 +72,7 @@
     "fig_robot", "fig_dino", "fig_drage", "fig_mainecoon", "fig_husky"];
   NAMES.forEach((n) => {
     const im = new Image();
-    im.onload = () => { im.ok = true; if (n === "bg") makeFadedCake(); };
+    im.onload = () => { im.ok = true; if (n === "bg") makeFadedCake(); dirty = true; };
     im.src = `assets/${n}.${n.startsWith("bg") ? "jpg" : "png"}`;
     IMG[n] = im;
   });
@@ -150,6 +151,7 @@
     wrap.style.left = (vw - W * scale) / 2 + "px"; wrap.style.top = (vh - H * scale) / 2 + "px";
     wrap.style.transform = `scale(${scale})`;
     cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+    dirty = true;
     if (typeof fitScreen === "function") fitScreen();
   }
   window.addEventListener("resize", resize);
@@ -304,11 +306,12 @@
 
     for (const p of G.plats) {
       if (p.vx) { p.x += p.vx * dt; if (p.x < 0 || p.x + p.w > W) { p.vx *= -1; p.x = Math.max(0, Math.min(W - p.w, p.x)); } }
+      if (p.bt !== undefined) { p.bt += dt; if (p.bt > BOUNCE_T) p.bt = undefined; }
       if (p.broken) { p.fall = (p.fall || 0) + dt; p.y += 300 * dt; continue; }
       if (P.vy > 0 && P.rocket <= 0) {
         const bottom = P.y + P.h / 2, top = p.y - p.h / 2 + 6;
         if (prevBottom <= top + 2 && bottom >= top && P.x > p.x - 14 && P.x < p.x + p.w + 14) {
-          P.y = top - P.h / 2; P.vy = JUMP; P.squash = 1;
+          P.y = top - P.h / 2; P.vy = JUMP; P.squash = 1; p.bt = 0;
           if (p.type === "cotton") { p.broken = true; SFX.poof(); burst(P.x, top, ["#ffc8e4", "#bfe6ff", "#fff"], 12); }
           else SFX.jump();
         }
@@ -445,8 +448,15 @@
   }
   function round(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 
+  // Plattformen fjærer litt ned og opp igjen når figuren lander på den (dempet svingning).
+  const BOUNCE_T = 0.45;
+  function platBounce(p) {
+    if (p.bt === undefined || p.type === "ground") return 0;
+    const k = 1 - p.bt / BOUNCE_T;
+    return Math.sin(p.bt * 26) * 10 * k * k;
+  }
   function drawPlatform(p) {
-    const sy = p.y - G.camY;
+    const sy = p.y - G.camY + platBounce(p);
     if (sy < -90 || sy > H + 90) return;
     ctx.save();
     if (p.broken) ctx.globalAlpha = Math.max(0, 1 - p.fall * 2.5);
@@ -472,7 +482,7 @@
   function drawItem(it) {
     if (it.gone) return;
     if (it.type === "spring") {
-      const p = it.plat, sx = p.x + it.ox + 16, sy = p.y - G.camY - p.h / 2 + 4;
+      const p = it.plat, sx = p.x + it.ox + 16, sy = p.y - G.camY - p.h / 2 + 4 + platBounce(p);
       const k = 1 + Math.sin((it.boing || 0) * 30) * (it.boing || 0) * 0.6;
       ctx.save(); ctx.translate(sx, sy); ctx.scale(1 / k, k);
       drawFit("spring", 0, 0, 44, () => { ctx.fillStyle = "#34c39c"; ctx.beginPath(); ctx.ellipse(0, -18, 20, 12, 0, 0, 7); ctx.fill(); });
@@ -545,7 +555,7 @@
   }
 
   // ---------- Hovedløkke ----------
-  let last = performance.now();
+  let last = performance.now(), drawnState = null;
   function loop(now) {
     let dt = Math.min(0.033, (now - last) / 1000); last = now;
     if (save.calm) dt *= 0.8;
@@ -553,8 +563,14 @@
     else if (G.state === "menu") { G.t += dt; G.camY -= 30 * dt; generate(); }
     // Ristingen ebber ut også når spillet står stille (f.eks. etter game over) – over ca. 2 sekunder.
     if (G.state !== "play") G.shake = Math.max(0, G.shake - 0.2 * dt);
+    // Når spillet står stille bak et vindu (oppgave, pause, game over) er bildet det samme hver gang.
+    // Da tegner vi det bare én gang. Ellers må nettleseren uskarpe (backdrop-filter) det nye bildet
+    // bak kortet 60 ganger i sekundet, og svarknappene og tilbakemeldingen føles hakkete.
+    const moving = G.state === "play" || G.state === "menu" || G.shake > 0;
+    const redraw = moving || drawnState !== G.state || dirty;
+    drawnState = G.state; dirty = false;
     // Neste bilde bestilles uansett, så én feil i tegningen ikke fryser hele spillet
-    try { draw(); } finally { requestAnimationFrame(loop); }
+    try { if (redraw) draw(); } finally { requestAnimationFrame(loop); }
   }
 
   // ---------- HUD og skjermer ----------
@@ -802,7 +818,9 @@
       G.candy += CANDY_RIGHT;
       fb.className = "ok"; fb.innerHTML = `<b>${word}</b>Du får en sukkerrakett.${extra}`;
       candyPop(CANDY_RIGHT);
-      if (autoRead()) speak(`${word} Du får en sukkerrakett.${extra}`);
+      // Stemmen startes litt etter at tilbakemeldingen er tegnet: speechSynthesis.cancel()/speak()
+      // kan låse nettleseren et øyeblikk (særlig Edge med nettstemmer), og da hakket svaret.
+      if (autoRead()) { const q = curQ; setTimeout(() => { if (curQ === q && G.state === "question") speak(`${word} Du får en sukkerrakett.${extra}`); }, 120); }
     } else {
       btn.classList.add("wrong"); G.streak = 0; G.candy += CANDY_TRY;
       SFX.wrong();
@@ -845,10 +863,15 @@
       // Sikkerhetsnett i tilfelle nettleseren aldri sier fra at stemmen er ferdig:
       // aldri lenger enn dobbelt så lenge som vanlig lesetid (8–18 sekunder).
       unlockTimer = setTimeout(unlockNext, secs * 2 * 1000);
-      speak(spoken, (ok) => {
-        if (lockedQ !== curQ || !$("qnext").disabled) return;
-        if (ok) unlockNext(); else lockNext(text, "");
-      });
+      // Litt forsinket, så tilbakemeldingen rekker å vises før stemmen starter (se answer()).
+      const q = curQ;
+      setTimeout(() => {
+        if (lockedQ !== q || curQ !== q) return;
+        speak(spoken, (ok) => {
+          if (lockedQ !== curQ || !$("qnext").disabled) return;
+          if (ok) unlockNext(); else lockNext(text, "");
+        });
+      }, 120);
       return;
     }
     b.innerHTML = `<svg class="ring" viewBox="0 0 24 24" style="--dur:${secs}s"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>Les forklaringen`;
