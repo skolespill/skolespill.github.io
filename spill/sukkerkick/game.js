@@ -784,7 +784,7 @@
   // ---------- Matteoppgaven ----------
   let curQ = null;
   const chosenTopics = () => save.topics["t" + save.grade] || [];
-  const autoRead = () => (save.read === null ? save.grade <= 4 : save.read);
+  const autoRead = () => save.read ?? false;
 
   function askQuestion() {
     G.state = "question";
