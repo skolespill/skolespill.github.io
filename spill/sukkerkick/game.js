@@ -808,6 +808,9 @@
       if (b.dataset.v === curQ.a) b.classList.add("right");
       else if (b !== btn) b.classList.add("faded");
     });
+    // Kortet blir høyere når tilbakemeldingen kommer, og sentreres på nytt. Husk hvor det sto,
+    // så det kan gli på plass i stedet for å hoppe (se slideCard).
+    const card = $("qcard"), top0 = card.getBoundingClientRect().top;
     const fb = $("qfeed");
     if (ok) {
       G.right++; G.stars++; G.streak++;
@@ -838,6 +841,19 @@
     if (ok) unlockNext();
     updateHud();
     fitScreen();
+    slideCard(card, top0);
+  }
+  // FLIP: flytt kortet tilbake dit det var, og la det gli til den nye plassen.
+  function slideCard(card, top0) {
+    card.classList.remove("slide"); card.style.transform = "";
+    const dy = top0 - card.getBoundingClientRect().top;
+    if (Math.abs(dy) < 2) return;
+    // getBoundingClientRect er i skjermpiksler; kortet ligger i en skalert boks (og kanskje med zoom)
+    const k = card.offsetHeight ? card.getBoundingClientRect().height / card.offsetHeight : 1;
+    card.style.transform = `translateY(${(dy / k).toFixed(1)}px)`;
+    void card.offsetWidth;
+    card.classList.add("slide"); card.style.transform = "";
+    card.addEventListener("transitionend", () => card.classList.remove("slide"), { once: true });
   }
 
   // Liten popup med godteribilde og «+N» når eleven får godterier for et svar.

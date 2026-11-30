@@ -108,13 +108,16 @@
   #toast.on { opacity: 1; transform: translate(-50%, -12px); }
   #touchHint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #fff; font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,.4); pointer-events: none; transition: opacity 1s; opacity: 0; }
   /* Oppgave */
-  #qcard { max-width: 460px; position: relative; }
+  /* Uten backdrop-filter: kortet ligger over en dempet, stillestående bakgrunn, så uskarpheten synes knapt,
+     men den måtte regnes ut på nytt hver frame når kortet glir på plass etter et svar. */
+  #qcard { max-width: 460px; position: relative; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #qcard.slide { transition: transform .28s cubic-bezier(.2,.8,.3,1); }
   /* «+10»/«+2»-popup med godteribilde midt på oppgavekortet når eleven svarer. Uten bakgrunn,
      og pointer-events: none så den aldri blokkerer klikk på «Fortsett» eller svarknappene. */
   #candyPop { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; gap: 10px;
     font-size: 64px; font-weight: 900; color: #d2367f; white-space: nowrap;
     text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 3px 0 #fff, 0 6px 14px rgba(91,63,140,.35);
-    pointer-events: none; opacity: 0; z-index: 5; transform: translate(-50%, -50%); }
+    pointer-events: none; opacity: 0; z-index: 5; transform: translate(-50%, -50%); will-change: transform, opacity; }
   #candyPop img { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(91,63,140,.35)); }
   #candyPop.on { animation: candyPop 1.8s ease-out forwards; }
   @keyframes candyPop {
@@ -142,8 +145,9 @@
   .answers.four { grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .answers.four button { padding: 14px 4px; font-size: 28px; }
   #qfeed { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 16px; font-size: 19px; font-weight: 700; line-height: 1.4; text-align: left; }
-  #qfeed.ok { display: block; background: #e3f8ea; }
-  #qfeed.no { display: block; background: #fff1dc; }
+  #qfeed.ok { display: block; background: #e3f8ea; animation: feedIn .25s ease-out; }
+  #qfeed.no { display: block; background: #fff1dc; animation: feedIn .25s ease-out; }
+  @keyframes feedIn { from { opacity: 0; } }
   #qfeed b { font-size: 22px; font-weight: 900; display: block; margin-bottom: 4px; }
   #qnext { margin-top: 14px; display: none; min-width: 240px; }
   #qnext:disabled { --c: #a9dcc9; --cd: #86c2ab; cursor: default; transform: none; }
