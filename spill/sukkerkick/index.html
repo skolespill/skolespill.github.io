@@ -121,6 +121,9 @@
   .switch span::before { content: ""; position: absolute; width: 26px; height: 26px; left: 4px; top: 4px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 2px 3px rgba(0,0,0,.2); }
   .switch input:checked + span { background: var(--mint); }
   .switch input:checked + span::before { transform: translateX(28px); }
+  .setting:has(+ .vol) { border-bottom: 0; padding-bottom: 2px; }
+  .vol { display: flex; align-items: center; gap: 12px; padding: 0 4px 10px; border-bottom: 2px solid var(--line); font-size: 15px; color: #8d7c9c; }
+  .vol input { flex: 1; height: 34px; accent-color: var(--purple); cursor: pointer; }
   select { font: inherit; font-size: 16px; padding: 8px; border-radius: 12px; border: 2px solid var(--line); max-width: 100%; width: 100%; background: #fff; color: var(--ink); }
 </style>
 </head>
@@ -203,7 +206,9 @@
     <div class="card">
       <h2>Innstillinger</h2>
       <label class="setting"><span>Musikk<span class="hint">Egen melodi for hver verden</span></span><span class="switch"><input type="checkbox" id="optMusic"><span></span></span></label>
+      <div class="vol"><span>Volum</span><input type="range" id="volMusic" min="0" max="100" step="5" aria-label="Volum for musikk"></div>
       <label class="setting"><span>Lydeffekter<span class="hint">Lyd når du hopper, fanger ting og svarer</span></span><span class="switch"><input type="checkbox" id="optSfx"><span></span></span></label>
+      <div class="vol"><span>Volum</span><input type="range" id="volSfx" min="0" max="100" step="5" aria-label="Volum for lydeffekter"></div>
       <label class="setting"><span>Les opp oppgavene<span class="hint">Oppgaven og svarene leses høyt av seg selv</span></span><span class="switch"><input type="checkbox" id="optRead"><span></span></span></label>
       <label class="setting"><span>Rolig modus<span class="hint">Saktere spill, færre effekter, ingen risting</span></span><span class="switch"><input type="checkbox" id="optCalm"><span></span></span></label>
       <div class="setting" style="display:block">
@@ -254,8 +259,8 @@
     </div>
   </div>
 </div>
-<script src="lyd.js?v=8"></script>
-<script src="matte.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="lyd.js?v=9"></script>
+<script src="matte.js?v=9"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>

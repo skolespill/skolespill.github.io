@@ -87,7 +87,7 @@
   // ---------- Lyd (lyd.js) ----------
   const SFX = new Proxy({}, { get: (_, name) => (...a) => Lyd.sfx(name, ...a) });
   const SONG_FOR_ZONE = ["kake", "sky", "regnbue", "rom"];
-  function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm }); }
+  function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm, musicVol: save.musicVol ?? 70, sfxVol: save.sfxVol ?? 70 }); }
   // Nettleseren tillater lyd først etter at brukeren har trykket eller tastet.
   ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { Lyd.init(); soundSettings(); }, { capture: true }));
 
@@ -872,7 +872,8 @@
   let settingsReturn = "sStart";
   function openSettings(from) {
     settingsReturn = from;
-    $("optMusic").checked = save.music; $("optSfx").checked = save.sfx; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
+    $("optMusic").checked = save.music; $("optSfx").checked = save.sfx;
+    $("volMusic").value = save.musicVol ?? 70; $("volSfx").value = save.sfxVol ?? 70; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
     loadVoices();
     show("sSettings");
   }
@@ -909,6 +910,11 @@
   $("settingsBack").onclick = () => show(settingsReturn);
   $("optMusic").onchange = (e) => { save.music = e.target.checked; persist(); syncIcons(); };
   $("optSfx").onchange = (e) => { save.sfx = e.target.checked; persist(); syncIcons(); };
+  // Volumskyvere: musikken endres mens du drar, lydeffektene spiller en prøvelyd når du slipper.
+  $("volMusic").oninput = (e) => { save.musicVol = +e.target.value; if (save.musicVol > 0 && !save.music) save.music = true; soundSettings(); syncIcons(); $("optMusic").checked = save.music; };
+  $("volMusic").onchange = () => persist();
+  $("volSfx").oninput = (e) => { save.sfxVol = +e.target.value; if (save.sfxVol > 0 && !save.sfx) save.sfx = true; soundSettings(); syncIcons(); $("optSfx").checked = save.sfx; };
+  $("volSfx").onchange = () => { persist(); SFX.candy(); };
   $("optRead").onchange = (e) => { save.read = e.target.checked; persist(); };
   $("optCalm").onchange = (e) => { save.calm = e.target.checked; persist(); syncIcons(); };
   $("optVoice").onchange = (e) => { save.voice = e.target.value; persist(); };

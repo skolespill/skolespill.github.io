@@ -8,7 +8,9 @@
 (function () {
   "use strict";
   let ctx = null, master, musicBus, sfxBus, duckGain, noiseBuf;
-  const st = { music: true, sfx: true, calm: false, duck: false, paused: false };
+  const st = { music: true, sfx: true, calm: false, duck: false, paused: false, musicVol: 70, sfxVol: 70 };
+  // Skyveren går fra 0 til 100. 70 er standardnivået; kurven gjør at endringen høres jevn ut.
+  const volK = (v) => Math.pow(Math.max(0, v) / 70, 1.6);
   const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
   const rand = (a, b) => a + Math.random() * (b - a);
   const vary = (f, cents = 40) => f * 2 ** (rand(-cents, cents) / 1200);
@@ -36,9 +38,9 @@
   function applyVolumes(now) {
     if (!ctx) return;
     const t = ctx.currentTime, k = now ? 0.01 : 0.4;
-    musicBus.gain.setTargetAtTime(st.music && !st.paused ? (st.calm ? 0.16 : 0.24) : 0, t, k);
+    musicBus.gain.setTargetAtTime(st.music && !st.paused ? (st.calm ? 0.16 : 0.24) * volK(st.musicVol) : 0, t, k);
     duckGain.gain.setTargetAtTime(st.duck ? 0.35 : 1, t, k);
-    sfxBus.gain.setTargetAtTime(st.sfx ? (st.calm ? 0.5 : 0.75) : 0, t, 0.01);
+    sfxBus.gain.setTargetAtTime(st.sfx ? (st.calm ? 0.5 : 0.75) * volK(st.sfxVol) : 0, t, 0.01);
     syncFile();
   }
 
@@ -160,7 +162,7 @@
     }, 50);
   }
   // Nivå for en sang: med Web Audio styrer musicBus/duckGain lydstyrken, ellers må vi gjøre det selv.
-  const fileLevel = () => (viaWebAudio ? 1.8 : st.music && !st.paused ? (st.calm ? 0.3 : 0.45) * (st.duck ? 0.35 : 1) : 0);
+  const fileLevel = () => (viaWebAudio ? 1.8 : st.music && !st.paused ? Math.min(1, (st.calm ? 0.3 : 0.45) * (st.duck ? 0.35 : 1) * volK(st.musicVol)) : 0);
   function playWorld(name) {
     if (!hasFiles(name)) { stopFile(); return; }
     if (curWorld === name && cur) return;
