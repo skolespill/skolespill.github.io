@@ -54,24 +54,29 @@ Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (
 
 ### Polkahopp (lesing, 1.–7. trinn)
 Et lesespill med julestemning. Polka, en levende polkagris, hopper fra ord til ord i en lesefart eleven velger
-selv, og bare én setning vises om gangen. Bakgrunnen er en stue med peis, og peisknitringen går stille i bakgrunnen.
-- **Ti juleeventyr** i to nivåer: *lett* (korte setninger, 1.–3. trinn) og *vanlig* (lengre setninger, 4.–7. trinn).
-  Sju er gjenfortalt med egne ord etter eventyr og fortellinger som er fri for opphavsrett (Kjetta på Dovre,
-  «Tomten» av Rydberg, fjøsnissen og grøten, Pepperkakemannen, «A Visit from St. Nicholas», «A Christmas Carol»,
-  Skomakeren og nissene). Tre er nye fortellinger skrevet for spillet. Tekstene ligger i `spill/polkahopp/eventyr_*.js`.
+selv, og bare én setning vises om gangen. Hvert kapittel og eventyr har sitt eget bakgrunnsbilde.
+- **Julebøker i kapitler:** Gamle juleklassikere uten opphavsrett, gjenfortalt med egne ord og delt i kapitler på ca.
+  2 minutter (ADHD-vennlig): Nøtteknekkeren (Hoffmann), Snødronningen og Grantreet (H.C. Andersen), Kvernen på havets
+  bunn (Asbjørnsen og Moe), Gaven (O. Henry) og Jul hos March-søstrene (Alcott). Man velger bok, så kapittel.
+  Tekstene ligger i `spill/polkahopp/bok_*.js`.
+- **Ti korte juleeventyr** (`spill/polkahopp/eventyr_*.js`), blant annet Kjetta på Dovre, «Tomten» av Rydberg,
+  Pepperkakemannen og Skomakeren og nissene.
+- **Språk:** Alt finnes i *lett* (korte setninger, 1.–3. trinn) og *vanlig* (4.–7. trinn). Setningene er skrevet etter
+  reglene i lesepsykologi: hovedsetningen først, høyst én leddsetning, ingen innskutte ledd, vanlige ord.
 - **Lesefart:** Glideren nederst på leseskjermen er alltid synlig (10–200 ord i minuttet, der den sakte enden får mest plass). Den lagres per trinn og
   starter på 20 ord i minuttet på 1. trinn, 30 på 3. trinn og 90 på 7. trinn. Lange ord får litt mer tid, og det er små pauser
   etter komma og punktum. Trykk på et ord for å høre det og la Polka hoppe dit. Mellomrom = pause, piltaster =
   forrige/neste setning og fart.
-- **Les for meg:** Stemmen leser med mens Polka hopper. Under 70 ord i minuttet leses ett og ett ord når Polka
+- **Les for meg:** Av som standard, for her skal eleven lese selv. Når den slås på, leser stemmen med mens Polka hopper. Under 70 ord i minuttet leses ett og ett ord når Polka
   lander, ellers hele setningen mens Polka følger stemmen.
-- **Leseforståelse:** Underveis kommer spørsmål om det man nettopp har lest. Riktig svar gir pepperkaker, feil svar
-  gir en forklaring (samme opplegg som i Sukkerkick). Pepperkakene brukes i Julebutikken.
+- **Leseforståelse:** Underveis kommer spørsmål om det man nettopp har lest. Riktig svar gir 10 pepperkaker, feil svar
+  gir 3 og en forklaring. Et ferdig kapittel gir 25, og hele boka gir en bonus på 25 per kapittel. Pepperkakene brukes i Julebutikken.
 - **Lyd:** Peisknitring og en spilledåse med gamle julesanger (Jingle Bells, Stille natt, Deck the Halls, We Wish
   You a Merry Christmas) lages i nettleseren. Musikken er av mens man leser, med mindre man slår den på. Egne lydfiler:
   legg `assets/lyd/peis.mp3` (spilles i loop i stedet for den genererte peisen), og/eller sanger i
   `assets/musikk/` med `musikk.json` som `{"meny": ["a.mp3"], "les": ["b.mp3"]}`.
-- Bildene er laget med `verktoy/gen_jul.py` (samme oppsett som `gen_assets.py`).
+- Bildene er laget med `verktoy/gen_jul.py` (figurer) og `verktoy/gen_kap.py` (bakgrunn per kapittel, beskrivelsene
+  ligger i `verktoy/kap_bilder.json`).
 
 ## Kjøre lokalt
 Åpne `index.html` i nettleseren. Ingen bygging trengs.

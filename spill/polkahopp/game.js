@@ -7,7 +7,15 @@
   const wrap = $("wrap"), cv = $("game"), ctx = cv.getContext("2d");
   const W = 480;
   let H = 800, scale = 1, dpr = 1;
-  const TALES = window.EVENTYR || [];
+  // Bøker med kapitler (bok_*.js) først, så de korte eventyrene (eventyr_*.js) som bøker med ett kapittel.
+  const UTE = { tomten: 1, pepperkakemannen: 1, julesang: 1, kornbandet: 1, nordlyset: 1 };
+  const BOOKS = (window.BOKER || []).map((b) => ({ ...b, kapitler: b.kapitler.map((k, i) => ({ ...k, bg: `assets/kap/${b.id}_${i + 1}.jpg` })) }))
+    .concat((window.EVENTYR || []).map((t) => ({ id: t.id, tittel: t.tittel, kilde: t.kilde, short: true,
+      kapitler: [{ tittel: t.tittel, ute: !!UTE[t.id], bg: `assets/kap/${t.id}.jpg`, lett: t.lett, vanlig: t.vanlig }] })));
+  const coverOf = (b) => (b.short ? `assets/bok_${b.id}.jpg` : b.kapitler[0].bg);
+  // Lagringsnøkkel per kapittel. Korte eventyr beholder den gamle nøkkelen så tidligere fremgang ikke forsvinner.
+  const ckey = (b, ci, l) => (b.short ? `${b.id}:${l}` : `${b.id}:${ci}:${l}`);
+  const bookDoneCount = (b, l) => b.kapitler.filter((_, i) => save.done[ckey(b, i, l)]).length;
 
   // ---------- Ikoner ----------
   const SPK = '<path fill="currentColor" d="M3 9.2v5.6c0 .4.3.7.7.7H7l4.6 3.8c.5.4 1.2 0 1.2-.6V5.3c0-.6-.7-1-1.2-.6L7 8.5H3.7c-.4 0-.7.3-.7.7z"/>';
@@ -22,7 +30,7 @@
   // ---------- Lagring ----------
   const SKEY = "polkahopp.spiller.v1";
   const save = Object.assign({
-    grade: 3, candy: 0, owned: ["polka"], skin: "polka", wpm: {}, lvl: {}, tts: {}, pos: {}, done: {}, words: 0, tales: 0,
+    grade: 3, candy: 0, owned: ["polka"], skin: "polka", wpm: {}, lvl: {}, tts: {}, pos: {}, done: {}, bookDone: {}, words: 0, tales: 0,
     fire: true, fireVol: 35, music: true, musicVol: 25, readMusic: false, sfx: true, sfxVol: 40, hop: false,
     textSize: 1, read: null, calm: false, voice: "",
   }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch { return {}; } })());
@@ -33,8 +41,9 @@
   const gk = () => "g" + save.grade;
   const wpm = () => save.wpm[gk()] ?? DEF_WPM[save.grade];
   const level = () => save.lvl[gk()] ?? (save.grade <= 3 ? "lett" : "vanlig");
-  const ttsOn = () => save.tts[gk()] ?? save.grade === 1;
-  const autoRead = () => save.read ?? true; // Spørsmålene leses høyt som standard
+  // Her skal eleven lese selv: stemmen er av til den slås på
+  const ttsOn = () => save.tts[gk()] ?? false;
+  const autoRead = () => save.read ?? false;
 
   const SKINS = [
     { id: "polka", name: "Polka", price: 0 },
@@ -80,7 +89,7 @@
     if (typeof fitScreen === "function") fitScreen();
     if (G.state === "read") { fitSentence(); placeCane(true); }
   }
-  const G = { state: "menu", scene: "ute", t: 0 }; // menu | read | question | done
+  const G = { state: "menu", scene: "ute", bg: null, t: 0 }; // menu | read | question | done
   window.addEventListener("resize", resize);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
   window.addEventListener("orientationchange", () => setTimeout(resize, 200));
@@ -89,6 +98,12 @@
   // ---------- Bakgrunn: bilde, snø og peisglød ----------
   const IMG = {};
   ["bg_ute", "bg_stue"].forEach((n) => { const im = new Image(); im.onload = () => (IMG[n] = im); im.src = `assets/${n}.jpg`; });
+  // Hvert kapittel har sitt eget bakgrunnsbilde. Lastes når det trengs; til det er lastet vises stua.
+  function loadBg(src) {
+    if (!src || IMG[src] !== undefined) return;
+    IMG[src] = null;
+    const im = new Image(); im.onload = () => (IMG[src] = im); im.onerror = () => (IMG[src] = false); im.src = src;
+  }
   const rnd = (a, b) => a + Math.random() * (b - a);
   const flakes = Array.from({ length: 80 }, () => ({ x: rnd(0, W), y: rnd(0, 1040), r: rnd(1, 3.4), s: rnd(18, 55), d: rnd(0, 6) }));
   const embers = Array.from({ length: 18 }, () => ({ x: rnd(140, 340), y: rnd(0, 1040), v: rnd(20, 50), d: rnd(0, 6), life: Math.random() }));
@@ -98,16 +113,21 @@
   }
   function draw(dt) {
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-    const stue = G.scene === "stue";
-    const im = IMG[stue ? "bg_stue" : "bg_ute"];
+    const own = G.bg && IMG[G.bg.src];
+    const stue = own ? !G.bg.ute : G.scene === "stue";
+    const im = own || IMG[G.scene === "stue" ? "bg_stue" : "bg_ute"];
     if (im) drawCover(im);
+    // Litt mørkere over kapittelbildene, så den hvite teksten blir lett å lese
+    if (own) { ctx.fillStyle = "rgba(20,10,8,.28)"; ctx.fillRect(0, 0, W, H); }
     else {
       const g = ctx.createLinearGradient(0, 0, 0, H);
       if (stue) { g.addColorStop(0, "#3a2420"); g.addColorStop(1, "#7a3f22"); } else { g.addColorStop(0, "#0e1838"); g.addColorStop(1, "#2c5a7a"); }
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
     const n = save.calm ? 25 : flakes.length;
-    if (stue) {
+    if (own && stue) {
+      // Kapittelbilde inne: ingen ekstra effekter
+    } else if (stue) {
       // Varm glød fra peisen som blafrer litt, og noen gnister som stiger
       const f = 0.16 + 0.05 * Math.sin(G.t * 7.3) + 0.04 * Math.sin(G.t * 13.1 + 1);
       // Peisen står nede til venstre i bakgrunnsbildet (ca. x 60–150, y 70 % av høyden)
@@ -153,7 +173,7 @@
   }
   let toastTimer = 0;
   function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1800); }
-  function menuMusic() { G.scene = "ute"; Lyd.song("meny"); }
+  function menuMusic() { G.scene = "ute"; G.bg = null; Lyd.song("meny"); }
 
   // ---------- Stemme ----------
   let voices = [];
@@ -215,15 +235,15 @@
 
   // ---------- Leseren ----------
   // R.pending er det neste som skal skje (neste ord, slutt på setningen, ny setning). Pause fryser tiden som er igjen.
-  const R = { tale: null, lvl: "lett", data: null, idx: 0, w: -1, words: [], spans: [], playing: true, pending: null,
+  const R = { book: null, ci: 0, lvl: "lett", data: null, idx: 0, w: -1, words: [], spans: [], playing: true, pending: null,
     asked: new Set(), doneSent: new Set(), right: 0, total: 0, candy: 0, ttsMode: "", ttsHeard: false, hop: null };
-  const key = () => R.tale.id + ":" + R.lvl;
+  const key = () => ckey(R.book, R.ci, R.lvl);
   const now = () => performance.now();
   const base = () => 60000 / wpm();
   // Lange ord får litt mer tid enn korte, og det blir en liten pause etter komma og punktum.
   function wordMs(word) {
     const L = word.replace(/[^\p{L}\p{N}]/gu, "").length;
-    let ms = base() * Math.min(1.9, Math.max(0.6, (L + 2) / 7));
+    let ms = base() * Math.min(2.2, Math.max(0.55, (L + 2) / 7));
     if (/[,;:]»?$/.test(word)) ms += base() * 0.35;
     return ms;
   }
@@ -232,15 +252,20 @@
   // Under ca. 70 ord i minuttet leser stemmen ett og ett ord når Polka lander; ellers hele setningen med Polka på slep.
   const ttsWordByWord = () => wpm() < 70;
 
-  function openTale(t, startIdx) {
-    R.tale = t; R.lvl = level(); R.data = t[R.lvl];
+  function openChapter(b, ci, startIdx) {
+    R.book = b; R.ci = ci; R.lvl = level();
+    const ch = b.kapitler[ci];
+    R.data = ch[R.lvl];
+    if (startIdx == null) startIdx = save.pos[key()] || 0;
     R.asked = new Set(); R.doneSent = new Set(); R.right = 0; R.total = 0; R.candy = 0;
     // Spørsmål før startpunktet regnes som tatt når man fortsetter der man slapp
     R.data.sporsmal.forEach((q, i) => { if (q.etter < startIdx) R.asked.add(i); });
     for (let i = 0; i < startIdx; i++) R.doneSent.add(i);
     G.state = "read"; G.scene = "stue";
-    $("rTitle").textContent = t.tittel;
-    $("pic").style.backgroundImage = `url("assets/bok_${t.id}.jpg")`;
+    G.bg = { src: ch.bg, ute: ch.ute }; loadBg(ch.bg);
+    if (b.kapitler[ci + 1]) loadBg(b.kapitler[ci + 1].bg);
+    $("rTitle").textContent = b.tittel;
+    $("rChap").textContent = b.short ? "" : `Kapittel ${ci + 1} av ${b.kapitler.length}: ${ch.tittel}`;
     setHeroImg($("cane"));
     syncTempo(); syncTts();
     show("sRead");
@@ -411,7 +436,8 @@
 
   // ---------- Spørsmål ----------
   let curQ = null;
-  const CANDY_RIGHT = 5, CANDY_TRY = 1, CANDY_DONE = 10;
+  // Pepperkaker: riktig svar, forsøk, ferdig kapittel, og en stor bonus for hele boka (per kapittel i boka)
+  const CANDY_RIGHT = 10, CANDY_TRY = 3, CANDY_DONE = 25, CANDY_BOOK = 25;
   const qSpeech = (q) => `${q.q} … Er det ${q.valg.slice(0, -1).join(", ")} eller ${q.valg[q.valg.length - 1]}?`;
   function askQuestion(qi) {
     stopSpeech();
@@ -442,19 +468,18 @@
     if (ok) {
       R.right++; R.candy += CANDY_RIGHT; save.candy += CANDY_RIGHT;
       SFX.right();
-      const word = ["Riktig!", "Helt riktig!", "Bra lest!", "Flott!"][Math.floor(Math.random() * 4)];
+      const word = ["Riktig!", "Helt riktig!", "Godt lest!", "Flott!"][Math.floor(Math.random() * 4)];
       fb.className = "ok"; fb.innerHTML = `<b>${word}</b>${esc(curQ.ex)}`;
       candyPop(CANDY_RIGHT);
-      if (autoRead()) say(word);
-      unlockNext();
+      if (autoRead()) say(`${word} ${curQ.ex}`);
     } else {
       btn.classList.add("wrong"); R.candy += CANDY_TRY; save.candy += CANDY_TRY;
       SFX.wrong();
-      const praise = ["Ikke helt!", "Oi, ikke helt!", "Den var lur!", "Ikke denne gangen!"][Math.floor(Math.random() * 4)];
+      const head = ["Ikke helt.", "Godt forsøk!", "Ikke denne gangen."][Math.floor(Math.random() * 3)];
       fb.className = "no";
-      fb.innerHTML = `<b>${praise}</b>Det riktige svaret er <b style="display:inline;font-size:inherit">${esc(curQ.a)}</b>.<br>${esc(curQ.ex)}`;
+      fb.innerHTML = `<b>${head}</b>Svaret er <b style="display:inline;font-size:inherit">${esc(curQ.a)}</b>.<br>${esc(curQ.ex)}`;
       candyPop(CANDY_TRY);
-      lockNext(curQ.ex, autoRead() ? `${praise} Det riktige svaret er ${curQ.a}. ${curQ.ex}` : "");
+      if (autoRead()) say(`${head} Svaret er ${curQ.a}. ${curQ.ex}`);
     }
     persist();
     $("qnext").style.display = "inline-flex";
@@ -466,29 +491,13 @@
     el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
     SFX.coin();
   }
-  // Ved feil svar er «Les videre» låst til eleven har fått med seg forklaringen (som i Sukkerkick).
-  let unlockTimer = 0, lockedQ = null;
-  function lockNext(text, spoken) {
-    const b = $("qnext");
-    b.disabled = true; clearTimeout(unlockTimer); lockedQ = curQ;
-    const secs = Math.min(8, Math.max(3, 1.5 + String(text).split(/\s+/).length * 0.25));
-    if (spoken) {
-      b.innerHTML = `<svg class="ring talk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>Hør forklaringen`;
-      unlockTimer = setTimeout(unlockNext, secs * 2 * 1000);
-      say(spoken, { onEnd: (ok) => { if (lockedQ !== curQ || !$("qnext").disabled) return; if (ok) unlockNext(); else lockNext(text, ""); } });
-      return;
-    }
-    b.innerHTML = `<svg class="ring" viewBox="0 0 24 24" style="--dur:${secs}s"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>Les forklaringen`;
-    unlockTimer = setTimeout(unlockNext, secs * 1000);
-  }
-  function unlockNext() { clearTimeout(unlockTimer); lockedQ = null; const b = $("qnext"); b.disabled = false; b.innerHTML = "Les videre"; }
   function syncMute() {
     const on = autoRead(), b = $("qmute");
     b.innerHTML = (on ? ICON.soundOn : ICON.soundOff) + (on ? "Stemme på" : "Stemme av");
     b.classList.toggle("off", !on);
   }
   $("qnext").onclick = () => {
-    if (G.state !== "question" || $("qnext").disabled) return;
+    if (G.state !== "question") return;
     stopSpeech();
     G.state = "read"; show("sRead");
     afterSentence();
@@ -506,10 +515,22 @@
     const prev = save.done[key()];
     save.done[key()] = { right: Math.max(R.right, prev ? prev.right : 0), total: R.total };
     delete save.pos[key()];
+    // Hele boka lest på dette nivået for første gang: stor bonus
+    const b = R.book, bk = b.id + ":" + R.lvl;
+    let bonus = 0;
+    if (!b.short && !save.bookDone[bk] && bookDoneCount(b, R.lvl) === b.kapitler.length) {
+      bonus = CANDY_BOOK * b.kapitler.length; save.bookDone[bk] = true;
+      R.candy += bonus; save.candy += bonus;
+    }
     persist();
     $("rBar").style.width = "100%";
     setHeroImg($("doneHero"), true);
-    $("doneName").textContent = R.tale.tittel;
+    const last = R.ci >= b.kapitler.length - 1;
+    $("doneTitle").textContent = b.short ? "Eventyret er ferdig!" : bonus || last ? "Boka er ferdig!" : "Kapittelet er ferdig!";
+    $("doneName").textContent = b.short ? b.tittel : `${b.tittel}, kapittel ${R.ci + 1}`;
+    $("doneBonus").style.display = bonus ? "" : "none";
+    $("doneBonus").innerHTML = `<img src="assets/stjerne.png" alt=""><span>Du har lest hele boka!<br>Bonus: <b>${bonus}</b> pepperkaker</span>`;
+    $("nextTale").textContent = b.short ? "Nytt eventyr" : last ? "Velg ny bok" : "Neste kapittel";
     $("doneWords").textContent = words;
     $("doneRight").textContent = R.right; $("doneTotal").textContent = R.total;
     $("doneCandy").textContent = R.candy;
@@ -525,7 +546,7 @@
     } else tip.textContent = `Polka hoppet ${wpm()} ord i minuttet. Du kan endre farten med glideren nederst når du leser.`;
     show("sDone");
     SFX.done();
-    menuMusic(); G.scene = "stue";
+    const bg = G.bg; menuMusic(); G.scene = "stue"; G.bg = bg;
   }
   function setWpm(v) { save.wpm[gk()] = Math.max(WPM_MIN, Math.min(WPM_MAX, v < 30 ? Math.round(v) : Math.round(v / 5) * 5)); persist(); syncTempo(); }
 
@@ -542,7 +563,7 @@
     const cheapest = SKINS.filter((s) => !save.owned.includes(s.id)).reduce((m, s) => Math.min(m, s.price), Infinity);
     $("shopBtn").classList.toggle("afford", save.candy >= cheapest);
     $("shopLine").textContent = save.candy >= cheapest ? "Du har nok til en ny figur!" : "Kjøp nye figurer for pepperkakene dine";
-    $("bestLine").textContent = save.tales ? `Du har lest ${save.tales} eventyr og ${save.words} ord. Lesefart: ${wpm()} ord/min.` : `Lesefart for ${save.grade}. trinn: ${wpm()} ord i minuttet.`;
+    $("bestLine").textContent = save.tales ? `Du har lest ${save.tales} kapitler og eventyr, til sammen ${save.words} ord. Lesefart: ${wpm()} ord/min.` : `Lesefart for ${save.grade}. trinn: ${wpm()} ord i minuttet.`;
     setHeroImg($("heroBig"));
   }
   function buildBooks() {
@@ -550,19 +571,52 @@
       b.classList.toggle("sel", b.dataset.l === level());
       b.onclick = () => { save.lvl[gk()] = b.dataset.l; persist(); buildBooks(); };
     });
-    const list = $("bookList"); list.innerHTML = "";
-    if (!TALES.length) list.innerHTML = '<div class="topic">Fant ingen eventyr.</div>';
-    TALES.forEach((t) => {
-      const d = t[level()], words = d.setninger.join(" ").split(/\s+/).length;
-      const mins = Math.max(1, Math.round(words / wpm()));
-      const star = (l) => (save.done[t.id + ":" + l] ? '<img src="assets/stjerne.png" alt="Lest">' : "");
-      const badge = star("lett") + star("vanlig");
-      const pos = save.pos[t.id + ":" + level()];
-      const b = document.createElement("button"); b.className = "book";
-      b.innerHTML = `<span class="cover" style="background-image:url('assets/bok_${t.id}.jpg')"></span>${badge ? `<span class="badge">${badge}</span>` : ""}${pos ? '<span class="resume">Fortsett</span>' : ""}<b>${esc(t.tittel)}</b><span class="meta">${d.setninger.length} setninger · ca. ${mins} min</span>`;
-      b.onclick = () => openTale(t, pos || 0);
-      list.appendChild(b);
+    $("bookList").innerHTML = ""; $("taleList").innerHTML = "";
+    BOOKS.forEach((b) => $(b.short ? "taleList" : "bookList").appendChild(bookCard(b)));
+    $("bookHead").style.display = $("bookList").children.length ? "" : "none";
+    $("taleHead").style.display = $("taleList").children.length ? "" : "none";
+  }
+  function bookCard(b) {
+    const l = level(), n = b.kapitler.length;
+    const el = document.createElement("button"); el.className = "book";
+    let badge = "", meta, resume;
+    if (b.short) {
+      const words = b.kapitler[0][l].setninger.join(" ").split(/\s+/).length;
+      badge = ["lett", "vanlig"].map((x) => (save.done[ckey(b, 0, x)] ? '<img src="assets/stjerne.png" alt="Lest">' : "")).join("");
+      meta = `ca. ${Math.max(1, Math.round(words / wpm()))} min`;
+      resume = !!save.pos[ckey(b, 0, l)];
+    } else {
+      const done = bookDoneCount(b, l);
+      if (save.bookDone[b.id + ":" + l]) badge = '<img src="assets/stjerne.png" alt="Lest">';
+      meta = done ? `${done} av ${n} kapitler lest` : `${n} kapitler`;
+      resume = b.kapitler.some((_, i) => save.pos[ckey(b, i, l)]);
+    }
+    el.innerHTML = `<span class="cover${b.short ? "" : " tall"}" style="background-image:url('${coverOf(b)}'), linear-gradient(160deg, #3c6e5a, #1f3d4a)"></span>${badge ? `<span class="badge">${badge}</span>` : ""}${resume ? '<span class="resume">Fortsett</span>' : ""}<b>${esc(b.tittel)}</b><span class="meta">${meta}</span>`;
+    el.onclick = () => (b.short ? openChapter(b, 0) : openBook(b));
+    return el;
+  }
+  // Kapittellista for én bok. Hvert kapittel tar ca. 2 minutter å lese.
+  function openBook(b) {
+    const l = level(), n = b.kapitler.length, done = bookDoneCount(b, l);
+    $("chTitle").textContent = b.tittel;
+    $("chSource").textContent = b.kilde || "";
+    $("chBonus").innerHTML = save.bookDone[b.id + ":" + l]
+      ? '<img src="assets/stjerne.png" alt="">Du har lest hele boka!'
+      : `<img src="assets/pepperkake.png" alt=""><span>Les alle kapitlene og få <b>${CANDY_BOOK * n}</b> ekstra pepperkaker! (${done} av ${n})</span>`;
+    const list = $("chList"); list.innerHTML = "";
+    const firstOpen = b.kapitler.findIndex((_, i) => !save.done[ckey(b, i, l)]);
+    b.kapitler.forEach((k, i) => {
+      const words = k[l].setninger.join(" ").split(/\s+/).length;
+      const isDone = !!save.done[ckey(b, i, l)], pos = save.pos[ckey(b, i, l)];
+      const el = document.createElement("button");
+      el.className = "chap" + (isDone ? " done" : "") + (i === firstOpen ? " next" : "");
+      el.innerHTML = `<span class="num">${isDone ? '<img src="assets/stjerne.png" alt="Lest">' : i + 1}</span><span class="ct"><b>${esc(k.tittel)}</b><span>${pos ? "Fortsett der du slapp" : `ca. ${Math.max(1, Math.round(words / wpm()))} min`}</span></span>`;
+      el.onclick = () => openChapter(b, i);
+      list.appendChild(el);
     });
+    show("sChapters");
+    const nx = list.querySelector(".next");
+    if (nx) nx.scrollIntoView({ block: "nearest" });
   }
   function shopStatus(s) {
     if (save.owned.includes(s.id)) return save.skin === s.id ? "Valgt" : "Velg";
@@ -592,12 +646,17 @@
   }
   function buildStats() {
     const list = $("statList");
-    let html = `<div class="topic">Eventyr lest<span class="meta">${save.tales}</span></div><div class="topic">Ord lest<span class="meta">${save.words}</span></div><div class="topic">Lesefart (${save.grade}. trinn)<span class="meta">${wpm()} ord/min</span></div>`;
-    TALES.forEach((t) => {
-      const l = save.done[t.id + ":lett"], v = save.done[t.id + ":vanlig"];
-      const f = (x, n) => (x ? `${n} ${x.right}/${x.total}` : "");
-      const meta = [f(l, "Lett"), f(v, "Vanlig")].filter(Boolean).join(" · ") || "Ikke lest";
-      html += `<div class="topic">${esc(t.tittel)}<span class="meta">${meta}</span></div>`;
+    let html = `<div class="topic">Kapitler og eventyr lest<span class="meta">${save.tales}</span></div><div class="topic">Ord lest<span class="meta">${save.words}</span></div><div class="topic">Lesefart (${save.grade}. trinn)<span class="meta">${wpm()} ord/min</span></div>`;
+    BOOKS.forEach((b) => {
+      let meta;
+      if (b.short) {
+        const f = (x, n) => (x ? `${n} ${x.right}/${x.total}` : "");
+        meta = [f(save.done[ckey(b, 0, "lett")], "Lett"), f(save.done[ckey(b, 0, "vanlig")], "Vanlig")].filter(Boolean).join(" · ") || "Ikke lest";
+      } else {
+        const n = b.kapitler.length, a = bookDoneCount(b, "lett"), v = bookDoneCount(b, "vanlig");
+        meta = [a ? `Lett ${a}/${n}` : "", v ? `Vanlig ${v}/${n}` : ""].filter(Boolean).join(" · ") || "Ikke lest";
+      }
+      html += `<div class="topic">${esc(b.tittel)}<span class="meta">${meta}</span></div>`;
     });
     list.innerHTML = html;
   }
@@ -619,7 +678,7 @@
   $("speak").innerHTML = ICON.soundOn + "Les opp";
   $("playBtn").onclick = () => { buildBooks(); show("sBooks"); };
   $("booksBack").onclick = () => { buildGrades(); show("sStart"); };
-  $("rBack").onclick = () => { stopSpeech(); R.pending = null; G.state = "menu"; menuMusic(); buildBooks(); show("sBooks"); };
+  $("rBack").onclick = () => { stopSpeech(); R.pending = null; G.state = "menu"; menuMusic(); if (R.book.short) { buildBooks(); show("sBooks"); } else openBook(R.book); };
   $("rPlay").onclick = () => setPlaying(!R.playing);
   $("rPrev").onclick = () => { if (R.idx > 0) { R.playing = true; syncPlay(); startSentence(R.idx - 1); } else { R.playing = true; syncPlay(); startSentence(0); } };
   $("rNext").onclick = () => { if (R.idx < R.data.setninger.length - 1) { R.doneSent.add(R.idx); R.playing = true; syncPlay(); startSentence(R.idx + 1); } };
@@ -641,11 +700,19 @@
     if (ttsOn() && R.playing && G.state === "read" && !ttsWordByWord() && R.w >= 0 && R.w < R.words.length - 1) { R.pending = null; speakSentenceFrom(R.w); }
   };
   $("nextTale").onclick = () => {
-    const i = TALES.indexOf(R.tale);
-    const next = TALES.find((t, k) => k > i && !save.done[t.id + ":" + level()]) || TALES.find((t) => !save.done[t.id + ":" + level()]);
-    if (next) openTale(next, 0); else { menuMusic(); buildBooks(); show("sBooks"); }
+    const b = R.book;
+    if (!b.short) {
+      if (b.kapitler[R.ci + 1]) openChapter(b, R.ci + 1, 0);
+      else { menuMusic(); buildBooks(); show("sBooks"); }
+      return;
+    }
+    const shorts = BOOKS.filter((x) => x.short), i = shorts.indexOf(b);
+    const free = (x) => !save.done[ckey(x, 0, level())];
+    const next = shorts.find((x, k) => k > i && free(x)) || shorts.find(free);
+    if (next) openChapter(next, 0, 0); else { menuMusic(); buildBooks(); show("sBooks"); }
   };
-  $("againBtn2").onclick = () => openTale(R.tale, 0);
+  $("againBtn2").onclick = () => openChapter(R.book, R.ci, 0);
+  $("chBack").onclick = () => { buildBooks(); show("sBooks"); };
   $("menuBtn").onclick = () => { G.state = "menu"; menuMusic(); buildGrades(); show("sStart"); };
   $("shopBtn").onclick = () => { buildShop(); show("sShop"); };
   $("shopBack").onclick = () => { buildGrades(); show("sStart"); };
@@ -686,7 +753,7 @@
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden && G.state === "read") { setPlaying(false); } });
   document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#answers")) SFX.click(); });
-  const outsideBack = { sBooks: "booksBack", sShop: "shopBack", sStats: "statsBack", sInfo: "infoBack", sSettings: "settingsBack" };
+  const outsideBack = { sBooks: "booksBack", sChapters: "chBack", sShop: "shopBack", sStats: "statsBack", sInfo: "infoBack", sSettings: "settingsBack" };
   Object.entries(outsideBack).forEach(([scr, btn]) => $(scr).addEventListener("click", (e) => { if (e.target === e.currentTarget) $(btn).click(); }));
   document.querySelectorAll(".screen").forEach((s) => s.addEventListener("scroll", moreHint, { passive: true }));
   $("moreHint").onclick = () => { const el = document.querySelector(".screen.on"); if (el) el.scrollBy({ top: el.clientHeight * 0.7, behavior: "smooth" }); };
@@ -744,5 +811,5 @@
   Lyd.song("meny");
   requestAnimationFrame(loop);
 
-  window.Polka = { R, G, save, openTale, TALES };
+  window.Polka = { R, G, save, openChapter, openBook, BOOKS };
 })();
