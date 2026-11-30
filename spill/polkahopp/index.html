@@ -79,6 +79,11 @@
   button.book .cover { height: 92px; background: linear-gradient(160deg, #3c6e5a, #1f3d4a) center/cover; display: block; }
   button.book .cover.tall { height: 120px; background-position: center 20%; }
   .shelfHead { text-align: left; font-weight: 900; font-size: 19px; color: var(--red-d); margin: 4px 2px -2px; }
+  /* Toppen på bokhylla og kapittellista: tilbake til venstre, tittel i midten */
+  .ctop { display: flex; align-items: center; gap: 8px; margin: -6px -4px 10px; }
+  .ctop h2 { flex: 1; min-width: 0; margin: 0; }
+  .ctop button { flex: none; width: 46px; height: 46px; padding: 0; border-radius: 14px; font-size: 20px; }
+  .ctopPad { flex: none; width: 46px; }
   /* Kapittellista */
   .chSource { font-size: 14px; color: #8f7a70; margin: -6px 0 10px; }
   .chBonus { display: flex; align-items: center; gap: 8px; background: #fff6ec; border: 3px solid #f2d2b2; border-radius: 16px; padding: 6px 10px; font-size: 16px; text-align: left; margin-bottom: 10px; }
@@ -252,7 +257,11 @@
   <!-- Bokhylla -->
   <div class="screen dim" id="sBooks">
     <div class="card">
-      <h2>Velg en bok</h2>
+      <div class="ctop">
+        <button class="gray" id="booksBack" aria-label="Tilbake til start" title="Tilbake"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <h2>Velg en bok</h2>
+        <button class="gray" id="booksHome" aria-label="Tilbake til alle spill" title="Alle spill" onclick="location.href='../../'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></button>
+      </div>
       <div class="levels" id="levels">
         <button data-l="lett">Lett<span>Korte setninger</span></button>
         <button data-l="vanlig">Vanlig<span>Lengre setninger</span></button>
@@ -261,18 +270,20 @@
       <div class="books" id="bookList"></div>
       <div class="shelfHead" id="taleHead">Korte eventyr</div>
       <div class="books" id="taleList"></div>
-      <button class="gray" id="booksBack">Tilbake</button>
     </div>
   </div>
 
   <!-- Kapitler i en bok -->
   <div class="screen dim" id="sChapters">
     <div class="card">
-      <h2 id="chTitle"></h2>
+      <div class="ctop">
+        <button class="gray" id="chBack" aria-label="Tilbake til bokhylla" title="Tilbake"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <h2 id="chTitle"></h2>
+        <span class="ctopPad"></span>
+      </div>
       <div class="chSource" id="chSource"></div>
       <div class="chBonus" id="chBonus"></div>
       <div class="chList" id="chList"></div>
-      <button class="gray" id="chBack">Tilbake</button>
     </div>
   </div>
 
