@@ -288,8 +288,8 @@
     fitSentence();
     requestAnimationFrame(() => box.classList.remove("in"));
     $("rBar").style.width = (100 * i) / R.data.setninger.length + "%";
-    // Polka står klar til venstre for første ord og hopper på når setningen begynner
-    hopTo(-1, first ? 0 : 420);
+    // Polka hopper rett til første ord i den nye setningen og venter der til lesingen begynner
+    hopTo(0, first ? 0 : 420);
     R.pending = { at: now() + (first ? 900 : 650), fn: beginWords };
   }
   function beginWords() {
@@ -314,8 +314,11 @@
   }
   function goWord(k) {
     if (k === R.w) return;
+    const from = R.w;
     R.w = k;
     R.spans.forEach((sp, j) => { sp.classList.toggle("read", j < k); sp.classList.toggle("now", j === k); });
+    // Første ord: Polka står allerede der, så ordet lyser bare opp uten et nytt hopp
+    if (from === -1 && k === 0 && !R.hop) return;
     hopTo(k); SFX.hop();
   }
   function endSentence() {
@@ -413,7 +416,7 @@
     R.hop = { x0: caneX, y0: caneY, x1: p.x, y1: p.y, t0: now(), dur: lineChange ? d * 1.4 : d, h: lineChange ? 46 : 26 };
   }
   function placeCane(snap) {
-    if (snap && R.w >= -1 && R.spans.length) { const p = wordPos(R.w); caneX = p.x; caneY = p.y; R.hop = null; }
+    if (snap && R.w >= -1 && R.spans.length) { const p = wordPos(Math.max(0, R.w)); caneX = p.x; caneY = p.y; R.hop = null; }
   }
   function drawCane(t) {
     let x = caneX, y = caneY, sx = 1, sy = 1;
