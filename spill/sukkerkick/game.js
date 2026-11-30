@@ -184,7 +184,7 @@
   function newGame(start = 0) {
     G.t = 0; G.stars = 0; G.candy = 0; G.hearts = 3; G.right = 0; G.total = 0; G.streak = 0; G.zone = start;
     G.plats = []; G.items = []; G.parts = []; G.texts = [];
-    G.startM = ZONES[start].from; G.startY = G.startM * 12; G.camY = -H + 120; G.maxH = G.startM; G.top = false;
+    G.startM = zoneFrom(start); G.startY = G.startM * 12; G.camY = -H + 120; G.maxH = G.startM; G.top = false;
     P.x = W / 2; P.y = -40; P.vx = 0; P.vy = JUMP; P.rocket = 0; P.safe = 0; P.squash = 0;
     G.plats.push({ x: 0, y: 0, w: W, h: 30, type: "ground" });
     G.lastY = 0; G.nextStarY = -520; G.need = 0; G.got = 0;
@@ -611,31 +611,40 @@
     clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.classList.remove("on"), extra ? 4000 : 2200);
   }
   // Ny verden: navn, sang og sjekkpunkt. En verden du aldri har vært i før, blir et nytt sjekkpunkt,
-  // så du kan starte derfra neste gang. Stemmen roser bare når du låser opp en ny verden.
+  // så du kan starte derfra neste gang – også i runde 2 og videre. Stemmen roser bare når du låser opp en ny verden.
+  // save.reached = høyeste verden (0–35) i runde 1, save.far = høyeste verdensnummer totalt (teller videre i hver runde).
+  const farthest = () => Math.max(save.far || 0, save.reached || 0);
+  function checkpoint(zi) {
+    save.far = Math.max(farthest(), zi); save.startZone = zi;
+    if (lapOf(zi) === 0) save.reached = Math.max(save.reached || 0, zi);
+    persist();
+  }
   const PRAISE = ["Du er god til å hoppe!", "Wow, for et hopp!", "Du er kjempeflink!", "Så høyt du hopper!", "Bra jobba!"];
   function newZone(zi) {
     const z = zoneOf(zi), lap = lapOf(zi), local = zi % NZ;
     Lyd.song(z.song);
     if (lap > 0 && local === 0 && !G.top) { G.top = true; reachTop(zi); return; }
-    const fresh = lap === 0 && local > (save.reached || 0);
+    const fresh = zi > farthest();
     showZone(zi, fresh ? `Ny verden! ${local + 1} av ${NZ}` : "");
     if (!fresh) return;
-    save.reached = local; save.startZone = local; persist();
+    checkpoint(zi);
     if (autoRead()) setTimeout(() => { if (G.state === "play") speak(`${pick(PRAISE)} Velkommen til ${z.name}.`); }, 500);
   }
   // Toppen av universet! Stor feiring, bonus, og så fortsetter spillet med runde 2 i nye farger.
   function reachTop(zi) {
     const bonus = 50;
-    G.candy += bonus; save.tops = (save.tops || 0) + 1; save.reached = NZ - 1; persist();
+    const round = lapOf(zi) + 1;
+    G.candy += bonus; save.tops = (save.tops || 0) + 1; save.reached = NZ - 1;
+    if (zi > farthest()) checkpoint(zi); else persist();
     showZone(zi, `Du nådde toppen av universet! +${bonus} godterier`);
     SFX.rocket(); SFX.right();
     P.rocket = Math.max(P.rocket, 1); P.rocketV = ROCKET; P.safe = 1.5;
     for (let k = 0; k < 4; k++) setTimeout(() => burst(rnd(60, W - 60), P.y - rnd(0, 300), ["#ffd23f", "#ff7eb6", "#4aa3ff", "#34c39c"], 30), k * 250);
     updateHud();
-    if (autoRead()) setTimeout(() => speak(`Hurra! Du nådde toppen av universet! Du får ${bonus} godterier. Nå starter runde 2.`), 400);
+    if (autoRead()) setTimeout(() => speak(`Hurra! Du nådde toppen av universet! Du får ${bonus} godterier. Nå starter runde ${round}.`), 400);
   }
 
-  const startZone = () => Math.min(save.startZone || 0, save.reached || 0, NZ - 1);
+  const startZone = () => Math.min(save.startZone || 0, farthest());
   function startGame() {
     newGame(startZone()); G.state = "play"; show(null); last = performance.now();
     showZone(G.zone); Lyd.song(zoneOf(G.zone).song); Lyd.set({ duck: false, paused: false });
@@ -664,7 +673,7 @@
     persist();
     $("overHeight").textContent = h;
     $("overRecord").innerHTML = h > prev && prev > 0 ? "<b>Ny rekord!</b>" : prev ? `Rekorden din: <b>${Math.max(prev, h)}</b> m` : "";
-    $("overWorld").innerHTML = `Du kom til <b>${esc(zoneName(G.zone))}</b>${(save.reached || 0) > 0 ? ". Neste gang kan du starte fra " + esc(ZONES[startZone()].name) + "." : "."}`;
+    $("overWorld").innerHTML = `Du kom til <b>${esc(zoneName(G.zone))}</b>${farthest() > 0 ? ". Neste gang kan du starte fra " + esc(zoneName(startZone())) + "." : "."}`;
     $("overRight").textContent = G.right; $("overTotal").textContent = G.total;
     $("overCandy").textContent = G.candy;
     const st = shopStatus();
@@ -827,14 +836,14 @@
     } else {
       btn.classList.add("wrong"); G.streak = 0; G.candy += CANDY_TRY;
       SFX.wrong();
-      const praise = pick(["Bra forsøk!", "Godt prøvd!", "Fint forsøk!"]);
+      const praise = pick(["Ikke helt!", "Oi, ikke helt!", "Den var lur!", "Ikke denne gangen!"]);
       fb.className = "no";
       // Linjeskift etter forklarende kolon («… grupper med 4: 4 + 4 …»), så det ikke ser ut som deling.
       // Delingstegnet har mellomrom på begge sider («12 : 3»), og blir ikke berørt.
       const exHtml = rich(curQ.ex).replace(/(\S): /g, "$1:<br>");
-      fb.innerHTML = `<b>${praise}</b>Det ble ikke helt riktig denne gangen. Det riktige svaret er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${exHtml}`;
+      fb.innerHTML = `<b>${praise}</b>Det riktige svaret er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${exHtml}`;
       candyPop(CANDY_TRY);
-      lockNext(curQ.ex, autoRead() ? `${praise} Det ble ikke helt riktig denne gangen. Det riktige svaret er ${curQ.a}. ${curQ.ex}` : "");
+      lockNext(curQ.ex, autoRead() ? `${praise} Det riktige svaret er ${curQ.a}. ${curQ.ex}` : "");
     }
     curQ.ok = ok;
     $("qnext").style.display = "inline-flex";
@@ -1071,24 +1080,27 @@
     buildWorlds();
   }
   function buildWorlds() {
-    const reached = save.reached || 0, sel = startZone();
+    const reached = save.reached || 0, far = farthest(), sel = startZone();
     $("worldsInfo").textContent = save.tops
       ? `Du har nådd toppen av universet ${save.tops === 1 ? "én gang" : save.tops + " ganger"}! Velg hvor du vil starte.`
       : `Du har låst opp ${reached + 1} av ${NZ} verdener. Hopp høyere for å låse opp flere!`;
     const list = $("worldList"); list.innerHTML = "";
-    ZONES.forEach((z, i) => {
-      const open = i <= reached;
+    // Én rad med verdener per runde du har kommet til. Runde 2 og videre har egne farger.
+    for (let lap = 0; lap <= lapOf(far); lap++) {
+    if (lapOf(far) > 0) list.insertAdjacentHTML("beforeend", `<div class="lapHead">Runde ${lap + 1}</div>`);
+    ZONES.forEach((z, k) => {
+      const i = lap * NZ + k, open = lap ? i <= far : k <= reached;
       const d = document.createElement("button");
       d.className = "world" + (i === sel ? " sel" : "") + (open ? "" : " locked");
       const c = document.createElement("canvas"); c.width = 90; c.height = 110;
       const im = IMG[z.img];
       if (has(z.img)) {
-        const p = Verdener.paint(im, z, 0, 90, 158), x = c.getContext("2d");
+        const p = Verdener.paint(im, z, lap, 90, 158), x = c.getContext("2d");
         x.drawImage(p, 0, -24);
         if (z.dark) { x.fillStyle = `rgba(18,10,48,${0.3 * z.dark})`; x.fillRect(0, 0, 90, 110); }
       }
       d.appendChild(c);
-      d.insertAdjacentHTML("beforeend", `<span class="wn">${i + 1}</span><span class="wt" style="font-size:${z.name.length > 15 ? 9.5 : z.name.length > 11 ? 10.5 : 12}px">${open ? esc(z.name) : "???"}</span>`);
+      d.insertAdjacentHTML("beforeend", `<span class="wn">${k + 1}</span><span class="wt" style="font-size:${z.name.length > 15 ? 9.5 : z.name.length > 11 ? 10.5 : 12}px">${open ? esc(z.name) : "???"}</span>`);
       if (!open) d.insertAdjacentHTML("beforeend", '<svg class="lock" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>');
       d.onclick = () => {
         if (!open) { SFX.wrong(); toast("Hopp høyere for å låse opp!"); return; }
@@ -1096,6 +1108,7 @@
       };
       list.appendChild(d);
     });
+    }
     requestAnimationFrame(() => { const s = list.querySelector(".sel"); if (s) s.scrollIntoView({ block: "center" }); });
   }
   function buildTopics() {

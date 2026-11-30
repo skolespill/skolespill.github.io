@@ -450,7 +450,7 @@
     } else {
       btn.classList.add("wrong"); R.candy += CANDY_TRY; save.candy += CANDY_TRY;
       SFX.wrong();
-      const praise = ["Bra forsøk!", "Godt prøvd!", "Fint forsøk!"][Math.floor(Math.random() * 3)];
+      const praise = ["Ikke helt!", "Oi, ikke helt!", "Den var lur!", "Ikke denne gangen!"][Math.floor(Math.random() * 4)];
       fb.className = "no";
       fb.innerHTML = `<b>${praise}</b>Det riktige svaret er <b style="display:inline;font-size:inherit">${esc(curQ.a)}</b>.<br>${esc(curQ.ex)}`;
       candyPop(CANDY_TRY);
