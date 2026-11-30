@@ -27,7 +27,7 @@ Laget for at alle skal kunne være med, også elever med konsentrasjonsvansker (
 - Ingen tidspress på oppgavene, én ting om gangen, store knapper og tydelig lyd for riktig og feil.
 - Musikken dempes mens en oppgave er åpen.
 
-**Lyd:** All musikk og alle lydeffekter lages i nettleseren (`lyd.js`), uten lydfiler. Hver verden og menyen har
+**Lyd:** Musikken er fem sanger laget med Suno (`assets/musikk/`), én per verden og én for menyen. Finnes ingen sang for en verden, lager `lyd.js` musikk selv. Lydeffektene lages i nettleseren. Hver verden og menyen har
 sin egen sang. Sangene har et fast hovedtema som kommer tilbake, men formen (intro, A, B, C, pause) og
 instrumentene velges på nytt hele tiden, og temaet endres litt hver gang, så musikken blir ikke en fast sløyfe.
 Lydeffektene får litt ny tonehøyde hver gang, og hoppelyden går oppover i en skala når du hopper flere ganger på

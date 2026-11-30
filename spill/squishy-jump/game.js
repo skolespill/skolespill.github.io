@@ -252,7 +252,7 @@
     if (want < G.camY) G.camY += (want - G.camY) * Math.min(1, dt * 10);
     G.maxH = Math.max(G.maxH, meters());
     const z = zoneAt(meters());
-    if (z > G.zone) { G.zone = z; showZone(ZONES[z].name); Lyd.song(SONG_FOR_ZONE[z]); }
+    if (z > G.zone) { G.zone = z; showZone(ZONES[z].name); Lyd.song(SONG_FOR_ZONE[z]); praiseZone(z); }
     generate();
 
     if (P.y - P.h > G.camY + H) {
@@ -487,6 +487,13 @@
     const z = $("zoneName"); z.textContent = name; z.classList.add("on"); SFX.zone();
     clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.classList.remove("on"), 2200);
   }
+  // Ros fra stemmen når Squishy kommer til en ny verden. Er av bare hvis opplesning er slått av med vilje.
+  const PRAISE = ["Du er god til å hoppe!", "Wow, for et hopp!", "Du er kjempeflink!", "Så høyt du hopper!", "Bra jobba!"];
+  const WELCOME = { 1: "Velkommen til Sukkerskyene.", 2: "Nå er du i Regnbuelandet.", 3: "Velkommen til Godterirommet!" };
+  function praiseZone(z) {
+    if (save.read === false || !WELCOME[z]) return;
+    setTimeout(() => { if (G.state === "play") speak(`${pick(PRAISE)} ${WELCOME[z]}`); }, 500);
+  }
 
   function startGame() {
     newGame(); G.state = "play"; show(null); last = performance.now();
@@ -547,7 +554,10 @@
     if (v) u.voice = v;
     u.lang = v ? v.lang : "nb-NO";
     u.rate = save.calm ? 0.85 : 0.95;
+    Lyd.set({ duck: true });
+    u.addEventListener("end", () => { if (G.state !== "question") Lyd.set({ duck: false }); });
     speechSynthesis.speak(u);
+    return u;
   }
   function questionSpeech(q) {
     const ch = q.choices.slice();
@@ -602,17 +612,40 @@
     } else {
       btn.classList.add("wrong"); G.streak = 0;
       SFX.wrong();
-      fb.className = "no"; fb.innerHTML = `<b>Ikke helt. Svaret er ${rich(curQ.a)}</b>${rich(curQ.ex)}`;
-      if (autoRead()) speak("Svaret er " + curQ.a + ". " + curQ.ex);
+      const praise = pick(["Bra forsøk!", "Godt prøvd!", "Fint forsøk!"]);
+      fb.className = "no";
+      fb.innerHTML = `<b>${praise}</b>Det var dessverre ikke riktig. Riktig svar er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${rich(curQ.ex)}`;
+      if (autoRead()) speak(`${praise} Det var dessverre ikke riktig. Riktig svar er ${curQ.a}. ${curQ.ex}`);
+      lockNext(curQ.ex);
     }
     curQ.ok = ok;
     $("qnext").style.display = "inline-flex";
+    if (ok) unlockNext();
     updateHud();
     fitScreen();
   }
 
+  // Ved feil svar er «Fortsett» låst en liten stund, så eleven rekker å lese forklaringen.
+  // Tiden følger hvor lang forklaringen er (4–9 sekunder), og sirkelen viser hvor lenge det er igjen.
+  let unlockTimer = 0;
+  function lockNext(text) {
+    const words = String(text).split(/\s+/).length;
+    const secs = Math.min(9, Math.max(4, 2 + words * 0.28));
+    const b = $("qnext");
+    b.disabled = true;
+    b.innerHTML = `<svg class="ring" viewBox="0 0 24 24" style="--dur:${secs}s"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>Les forklaringen`;
+    clearTimeout(unlockTimer);
+    unlockTimer = setTimeout(unlockNext, secs * 1000);
+  }
+  function unlockNext() {
+    clearTimeout(unlockTimer);
+    const b = $("qnext");
+    b.disabled = false;
+    b.innerHTML = "Fortsett";
+  }
+
   $("qnext").onclick = () => {
-    if (!curQ || G.state !== "question") return;
+    if (!curQ || G.state !== "question" || $("qnext").disabled) return;
     if (window.speechSynthesis) speechSynthesis.cancel();
     G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
     if (curQ.ok) { P.rocket = 1.1; SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }

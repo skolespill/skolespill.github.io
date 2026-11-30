@@ -1,7 +1,7 @@
 {
-  "meny": [],
-  "kake": [],
-  "sky": [],
-  "regnbue": [],
-  "rom": []
+  "meny": ["game-start-groove.mp3"],
+  "kake": ["sweet-level-clear.mp3", "game-start-groove.mp3"],
+  "sky": ["cloudy-afternoon.mp3"],
+  "regnbue": ["island-adventure.mp3"],
+  "rom": ["candy-galaxy.mp3"]
 }
