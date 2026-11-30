@@ -33,12 +33,24 @@
     { id: "jordbaer", name: "Jordbær", hue: 0, price: 0 },
     { id: "blabaer", name: "Blåbær", hue: 205, price: 0 },
     { id: "eple", name: "Eple", hue: 95, price: 0 },
-    { id: "appelsin", name: "Appelsin", hue: 30, price: 60 },
-    { id: "drue", name: "Drue", hue: 265, price: 120 },
-    { id: "regnbue", name: "Regnbue", img: "hero_rainbow", price: 250 },
+    { id: "appelsin", name: "Appelsin", hue: 30, price: 100 },
+    { id: "sitron", name: "Sitron", hue: 68, price: 150, f: "saturate(1.6) brightness(1.2)" },
+    { id: "drue", name: "Drue", hue: 265, price: 200 },
+    { id: "mynte", name: "Mynte", hue: 150, price: 250, f: "saturate(.8) brightness(1.15)" },
+    { id: "bringebaer", name: "Bringebær", hue: 320, price: 300 },
+    { id: "lakris", name: "Lakris", hue: 0, price: 400, f: "grayscale(1) brightness(.55) contrast(1.3)" },
+    { id: "regnbue", name: "Regnbue", img: "hero_rainbow", price: 500 },
+    // Tegnede figurer (figurer.js)
+    { id: "strekmann", name: "Strekmann", draw: "stick", price: 350, group: 1 },
+    { id: "kanin", name: "Kanin", draw: "rabbit", price: 600, group: 1 },
+    { id: "katt", name: "Katt", draw: "cat", price: 800, group: 1 },
+    { id: "hund", name: "Puddelvalp", draw: "dog", price: 1000, group: 1 },
+    { id: "hest", name: "Hest", draw: "horse", price: 1400, group: 1 },
+    { id: "enhjorning", name: "Enhjørning", draw: "unicorn", price: 2000, group: 1 },
   ];
   const skin = () => SKINS.find((k) => k.id === save.skin) || SKINS[0];
-  const skinCss = (s) => (s.hue ? `hue-rotate(${s.hue}deg)` : "none");
+  const skinCss = (s) => [s.hue ? `hue-rotate(${s.hue}deg)` : "", s.f || ""].join(" ").trim() || "none";
+  const skinSrc = (s, happy) => (s.draw ? Figurer.thumb(s.draw) : s.img ? `assets/${s.img}.png` : happy ? "assets/hero_happy.png" : "assets/hero.png");
 
   // ---------- Bilder ----------
   const IMG = {};
@@ -76,17 +88,35 @@
     chocolate: { w: 120, dw: 136, lift: 0.18 },
     cotton: { w: 104, dw: 126, lift: 0.25 },
   };
-  const ZONES = [
-    { from: 0, name: "Kakeland", bg: "bg", plats: ["cake", "cake", "muffin"] },
-    { from: 120, name: "Sukkerskyene", bg: "bg_sky", plats: ["macaron", "donut", "cake"] },
-    { from: 380, name: "Regnbuelandet", bg: "bg_sunset", plats: ["chocolate", "donut", "muffin"] },
-    { from: 750, name: "Godterirommet", bg: "bg_space", plats: ["donut", "macaron", "chocolate"] },
-  ];
-  const zoneAt = (m) => { let i = 0; ZONES.forEach((z, k) => { if (m >= z.from) i = k; }); return i; };
+  // Verdenene ligger i verdener.js. Når du når toppen av universet, starter runde 2 i nye farger.
+  // Verdensnummeret telles videre i hver runde: 0–35 er runde 1, 36–71 runde 2 osv.
+  Verdener.init(IMG);
+  const ZONES = Verdener.list, NZ = ZONES.length, TOP = Verdener.TOP;
+  const zoneAt = (m) => {
+    const lap = Math.floor(m / TOP), r = m - lap * TOP;
+    let i = 0; ZONES.forEach((z, k) => { if (r >= z.from) i = k; });
+    return lap * NZ + i;
+  };
+  const zoneOf = (zi) => ZONES[zi % NZ];
+  const lapOf = (zi) => Math.floor(zi / NZ);
+  const zoneFrom = (zi) => lapOf(zi) * TOP + zoneOf(zi).from;
+  const zoneName = (zi) => zoneOf(zi).name + (lapOf(zi) ? ` (runde ${lapOf(zi) + 1})` : "");
+  // Bakgrunnsbildet i verdenens farger lages én gang og huskes (bare de siste par verdenene).
+  const baseCache = new Map();
+  function baseFor(zi) {
+    const z = zoneOf(zi), lap = lapOf(zi), src = IMG[z.img];
+    if (!has(z.img)) return null;
+    if (z.hue == null && !lap) return src;
+    const key = zi % NZ + ":" + lap;
+    if (!baseCache.has(key)) {
+      baseCache.set(key, Verdener.paint(src, z, lap));
+      if (baseCache.size > 4) baseCache.delete(baseCache.keys().next().value);
+    }
+    return baseCache.get(key);
+  }
 
   // ---------- Lyd (lyd.js) ----------
   const SFX = new Proxy({}, { get: (_, name) => (...a) => Lyd.sfx(name, ...a) });
-  const SONG_FOR_ZONE = ["kake", "sky", "regnbue", "rom"];
   function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm, musicVol: save.musicVol ?? 70, sfxVol: save.sfxVol ?? 70 }); }
   // Nettleseren tillater lyd først etter at brukeren har trykket eller tastet.
   ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { Lyd.init(); soundSettings(); }, { capture: true }));
@@ -118,18 +148,21 @@
     plats: [], items: [], parts: [], texts: [], lastY: 0, nextStarY: 0, shake: 0,
   };
   const P = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 46, face: 1, squash: 0, rocket: 0, safe: 0 };
-  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -950, SPEED = 380;
+  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, ROCKET_TIME = 0.35, SPEED = 380;
+  const CANDY_RIGHT = 10, CANDY_TRY = 2; // godterier for riktig svar og for å prøve
 
   const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
   const metersAt = (y) => Math.max(0, (G.startY - y) / 12);
-  const diff = () => Math.min(1, meters() / 700);
+  // Vanskeligheten øker opp til ca. 1600 m. Starter du høyere opp, får du en rolig oppvarming først.
+  const diff = () => { const m = meters(); return Math.min(1, m / 1600) * Math.min(1, 0.55 + (m - G.startM) / 300); };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  function newGame() {
-    G.t = 0; G.stars = 0; G.candy = 0; G.hearts = 3; G.right = 0; G.total = 0; G.streak = 0; G.zone = 0;
+  // start = verdenen du starter i (et sjekkpunkt du har nådd før).
+  function newGame(start = 0) {
+    G.t = 0; G.stars = 0; G.candy = 0; G.hearts = 3; G.right = 0; G.total = 0; G.streak = 0; G.zone = start;
     G.plats = []; G.items = []; G.parts = []; G.texts = [];
-    G.startY = 0; G.camY = -H + 120; G.maxH = 0;
+    G.startM = ZONES[start].from; G.startY = G.startM * 12; G.camY = -H + 120; G.maxH = G.startM; G.top = false;
     P.x = W / 2; P.y = -40; P.vx = 0; P.vy = JUMP; P.rocket = 0; P.safe = 0; P.squash = 0;
     G.plats.push({ x: 0, y: 0, w: W, h: 30, type: "ground" });
     G.lastY = 0; G.nextStarY = -520;
@@ -144,11 +177,11 @@
       const d = diff();
       const gap = rnd(75, 95 + 95 * d);
       G.lastY -= gap;
-      const zone = ZONES[zoneAt(metersAt(G.lastY))];
+      const zone = zoneOf(zoneAt(metersAt(G.lastY)));
       const type = pick(zone.plats), t = PT[type];
       const p = { x: rnd(4, W - t.w - 4), y: G.lastY, w: t.w, h: 34, type, vx: 0 };
       const moveChance = save.calm ? 0.04 + 0.12 * d : 0.08 + 0.3 * d;
-      if (metersAt(G.lastY) > 60 && Math.random() < moveChance) p.vx = rnd(50, (save.calm ? 70 : 90) + 90 * d) * (Math.random() < 0.5 ? -1 : 1);
+      if (metersAt(G.lastY) > G.startM + 60 && Math.random() < moveChance) p.vx = rnd(50, (save.calm ? 70 : 90) + 90 * d) * (Math.random() < 0.5 ? -1 : 1);
       G.plats.push(p);
       if (Math.random() < 0.07) G.items.push({ type: "spring", plat: p, ox: rnd(8, t.w - 40), y: p.y });
       else if (Math.random() < 0.28) G.items.push({ type: "candy", x: p.x + t.w / 2, y: p.y - 34, bob: Math.random() * 6 });
@@ -255,7 +288,7 @@
     if (want < G.camY) G.camY += (want - G.camY) * Math.min(1, dt * 10);
     G.maxH = Math.max(G.maxH, meters());
     const z = zoneAt(meters());
-    if (z > G.zone) { G.zone = z; showZone(ZONES[z].name); Lyd.song(SONG_FOR_ZONE[z]); praiseZone(z); }
+    if (z > G.zone) { G.zone = z; newZone(z); }
     generate();
 
     if (P.y - P.h > G.camY + H) {
@@ -285,12 +318,12 @@
   function floatText(x, y, s) { G.texts.push({ x, y, s, life: 1, max: 1 }); }
 
   // ---------- Tegning ----------
-  // Tegner et bakgrunnsbilde som dekker skjermen. p (0–1) flytter det litt opp eller ned.
-  function drawCover(name, alpha, p) {
-    if (!has(name) || alpha <= 0) return false;
-    const im = IMG[name];
-    let w = W, h = (im.naturalHeight / im.naturalWidth) * W;
-    if (h < H) { h = H; w = (im.naturalWidth / im.naturalHeight) * H; }
+  // Tegner et bakgrunnsbilde (bilde eller ferdig fargelagt canvas) som dekker skjermen. p (0–1) flytter det litt opp eller ned.
+  function drawCover(im, alpha, p) {
+    if (!im || alpha <= 0) return false;
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    let w = W, h = (ih / iw) * W;
+    if (h < H) { h = H; w = (iw / ih) * H; }
     ctx.globalAlpha = alpha;
     ctx.drawImage(im, (W - w) / 2, -(h - H) * (1 - p), w, h);
     ctx.globalAlpha = 1;
@@ -299,47 +332,35 @@
 
   function drawBackground() {
     const m = Math.max(0, (G.startY - G.camY - H * 0.6) / 12);
-    const zi = zoneAt(m);
+    const zi = zoneAt(m), za = zoneOf(zi), zb = zoneOf(zi + 1);
     // Ensfarget bunn i tilfelle et bilde ikke er lastet
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8fd3ff"); g.addColorStop(1, "#d9f1ff");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    // Verden over Kakeland ligger bak, og neste verden tones inn de siste 60 meterne.
-    const base = Math.max(1, zi);
-    const zb = ZONES[base], zn = ZONES[base + 1];
-    const prog = zn ? Math.min(1, Math.max(0, (m - zb.from) / (zn.from - zb.from))) : 0.5;
-    drawCover(zb.bg, 1, prog);
-    const fadeIn = zn ? Math.min(1, Math.max(0, (m - (zn.from - 60)) / 60)) : 0;
-    if (zn) drawCover(zn.bg, fadeIn, 0);
-    // Demper bakgrunnen litt, så plattformer og stjerner skiller seg ut. Rommet er travelt og dempes mer.
-    const spaceA = base === 3 ? 1 : base === 2 ? fadeIn : 0;
-    ctx.fillStyle = `rgba(255,255,255,${0.14 * (1 - spaceA)})`; ctx.fillRect(0, 0, W, H);
-    if (spaceA > 0) { ctx.fillStyle = `rgba(18,10,48,${0.42 * spaceA})`; ctx.fillRect(0, 0, W, H); }
+    // Verdenen du er i ligger bak, og neste verden tones inn de siste 50 meterne.
+    const f0 = zoneFrom(zi), f1 = zoneFrom(zi + 1);
+    const prog = Math.min(1, Math.max(0, (m - f0) / (f1 - f0)));
+    const fade = Math.min(1, Math.max(0, (m - (f1 - 50)) / 50));
+    drawCover(baseFor(zi), 1, prog);
+    if (fade > 0) drawCover(baseFor(zi + 1), fade, 0);
+    // Demper bakgrunnen litt, så plattformer og stjerner skiller seg ut. Mørke verdener (rommet) dempes mer.
+    const dark = za.dark + (zb.dark - za.dark) * fade;
+    ctx.fillStyle = `rgba(255,255,255,${0.14 * (1 - dark)})`; ctx.fillRect(0, 0, W, H);
+    if (dark > 0) { ctx.fillStyle = `rgba(18,10,48,${0.42 * dark})`; ctx.fillRect(0, 0, W, H); }
 
-    // Kakeland ligger nederst og glir bort når du hopper oppover.
+    // Kakeland ligger nederst og glir bort når du hopper oppover (bare når du starter helt nede).
     const cake = fadedCake || (has("bg") ? IMG.bg : null);
-    if (cake) {
+    if (cake && G.startM === 0) {
       const bw = W, bh = (cake.height / cake.width) * W;
       const by = H - bh - (G.camY + H - 120) * 0.5;
       if (by < H) ctx.drawImage(cake, 0, by, bw, bh);
     }
 
-    // Skyer som driver forbi, eller blinkende stjerner i rommet
-    if (zi >= 3) {
-      for (let i = 0; i < 40; i++) {
-        const sx = (i * 97.3) % W, sy = ((i * 61.7 - G.camY * 0.05) % H + H) % H;
-        ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(G.t * 1.5 + i));
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(sx, sy, 1.5 + (i % 3) * 0.6, 0, 7); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    } else {
-      ctx.fillStyle = "rgba(255,255,255,.5)";
-      for (let i = 0; i < 5; i++) {
-        const y = ((i * 211 - G.camY * 0.35) % (H + 200) + H + 200) % (H + 200) - 100;
-        const x = (i * 157 + 40) % (W + 100) - 50;
-        cloud(x, y, 0.7 + (i % 3) * 0.25);
-      }
-    }
+    // Tingene som svever i hver verden (ballonger, drager, nordlys, planeter …)
+    const c = { W, H, camY: G.camY, t: G.t, a: 1 - fade };
+    Verdener.drawDeco(ctx, za.deco, c);
+    if (fade > 0) Verdener.drawDeco(ctx, zb.deco, { ...c, a: fade });
+    ctx.globalAlpha = 1;
   }
   function cloud(x, y, s) {
     ctx.beginPath();
@@ -371,7 +392,12 @@
     ctx.save();
     if (p.broken) ctx.globalAlpha = Math.max(0, 1 - p.fall * 2.5);
     const cx = p.x + p.w / 2, top = sy - p.h / 2;
-    if (p.type === "ground") {
+    if (p.type === "ground" && G.startM > 0) {
+      // Starter du fra et sjekkpunkt, står du på en stor sky
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, top + 14, W, 400);
+      for (let x = -20; x < W + 40; x += 56) { ctx.beginPath(); ctx.arc(x, top + 18 + (x % 3) * 3, 30, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "rgba(190,215,255,.5)"; ctx.fillRect(0, top + 40, W, 400);
+    } else if (p.type === "ground") {
       ctx.fillStyle = "#f7c9a0"; ctx.fillRect(0, top, W, 400);
       ctx.fillStyle = "#fff"; for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.arc(x + 20, top + 4, 22, 0, Math.PI); ctx.fill(); }
       ctx.fillRect(0, top - 6, W, 10);
@@ -420,6 +446,7 @@
     ctx.scale((1 + sq - stretch) * P.face, 1 - sq + stretch);
     if (P.rocket > 0) drawFit("rocket", 0, 52, 46, () => { ctx.fillStyle = "#ff9a3c"; ctx.fillRect(-10, 0, 20, 40); });
     const s = skin();
+    if (s.draw) { ctx.scale(1.12, 1.12); Figurer.draw(ctx, s.draw, P.rocket > 0 || P.vy < -300); ctx.restore(); ctx.globalAlpha = 1; return; }
     let name = "hero", w = 76;
     if (s.img && has(s.img)) { name = s.img; w = 80; }
     else if ((P.rocket > 0 || P.vy < -1100) && has("hero_happy")) { name = "hero_happy"; w = 86; }
@@ -458,6 +485,8 @@
     if (save.calm) dt *= 0.8;
     if (G.state === "play") update(dt);
     else if (G.state === "menu") { G.t += dt; G.camY -= 30 * dt; generate(); }
+    // Ristingen ebber ut også når spillet står stille (f.eks. etter game over) – over ca. 2 sekunder.
+    if (G.state !== "play") G.shake = Math.max(0, G.shake - 0.2 * dt);
     draw();
     requestAnimationFrame(loop);
   }
@@ -486,21 +515,41 @@
   }
   let toastTimer = 0, zoneTimer = 0;
   function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1600); }
-  function showZone(name) {
-    const z = $("zoneName"); z.textContent = name; z.classList.add("on"); SFX.zone();
-    clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.classList.remove("on"), 2200);
+  function showZone(zi, extra) {
+    const z = $("zoneName");
+    z.innerHTML = `${esc(zoneName(zi))}<small>${extra || `Verden ${zi % NZ + 1} av ${NZ}`}</small>`;
+    z.classList.add("on"); SFX.zone();
+    clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.classList.remove("on"), extra ? 4000 : 2200);
   }
-  // Ros fra stemmen når Squishy kommer til en ny verden. Er av bare hvis opplesning er slått av med vilje.
+  // Ny verden: navn, sang og sjekkpunkt. En verden du aldri har vært i før, blir et nytt sjekkpunkt,
+  // så du kan starte derfra neste gang. Stemmen roser bare når du låser opp en ny verden.
   const PRAISE = ["Du er god til å hoppe!", "Wow, for et hopp!", "Du er kjempeflink!", "Så høyt du hopper!", "Bra jobba!"];
-  const WELCOME = { 1: "Velkommen til Sukkerskyene.", 2: "Nå er du i Regnbuelandet.", 3: "Velkommen til Godterirommet!" };
-  function praiseZone(z) {
-    if (save.read === false || !WELCOME[z]) return;
-    setTimeout(() => { if (G.state === "play") speak(`${pick(PRAISE)} ${WELCOME[z]}`); }, 500);
+  function newZone(zi) {
+    const z = zoneOf(zi), lap = lapOf(zi), local = zi % NZ;
+    Lyd.song(z.song);
+    if (lap > 0 && local === 0 && !G.top) { G.top = true; reachTop(zi); return; }
+    const fresh = lap === 0 && local > (save.reached || 0);
+    showZone(zi, fresh ? `Ny verden! ${local + 1} av ${NZ}` : "");
+    if (!fresh) return;
+    save.reached = local; save.startZone = local; persist();
+    if (save.read !== false) setTimeout(() => { if (G.state === "play") speak(`${pick(PRAISE)} Velkommen til ${z.name}.`); }, 500);
+  }
+  // Toppen av universet! Stor feiring, bonus, og så fortsetter spillet med runde 2 i nye farger.
+  function reachTop(zi) {
+    const bonus = 50;
+    G.candy += bonus; save.tops = (save.tops || 0) + 1; save.reached = NZ - 1; persist();
+    showZone(zi, `Du nådde toppen av universet! +${bonus} godterier`);
+    SFX.rocket(); SFX.right();
+    P.rocket = Math.max(P.rocket, 1); P.safe = 1.5;
+    for (let k = 0; k < 4; k++) setTimeout(() => burst(rnd(60, W - 60), P.y - rnd(0, 300), ["#ffd23f", "#ff7eb6", "#4aa3ff", "#34c39c"], 30), k * 250);
+    updateHud();
+    if (save.read !== false) setTimeout(() => speak(`Hurra! Du nådde toppen av universet! Du får ${bonus} godterier. Nå starter runde 2.`), 400);
   }
 
+  const startZone = () => Math.min(save.startZone || 0, save.reached || 0, NZ - 1);
   function startGame() {
-    newGame(); G.state = "play"; show(null); last = performance.now();
-    showZone(ZONES[0].name); Lyd.song("kake"); Lyd.set({ duck: false, paused: false });
+    newGame(startZone()); G.state = "play"; show(null); last = performance.now();
+    showZone(G.zone); Lyd.song(zoneOf(G.zone).song); Lyd.set({ duck: false, paused: false });
     $("touchHint").style.opacity = 1; setTimeout(() => ($("touchHint").style.opacity = 0), 3500);
   }
   function pause() { G.state = "pause"; show("sPause"); Lyd.set({ paused: true }); }
@@ -509,7 +558,7 @@
   function loseGame() {
     G.state = "ending"; updateHud();
     $("zoneName").classList.remove("on");
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    stopSpeech();
     Lyd.set({ duck: true }); SFX.gameOver();
     setHeroImg($("gameOverHero"), true);
     const b = $("gameOver"); b.classList.add("on");
@@ -518,7 +567,7 @@
   }
   function gameOver(lost) {
     G.state = "over";
-    if (window.speechSynthesis && !lost) speechSynthesis.cancel();
+    if (!lost) stopSpeech();
     Lyd.set({ duck: false, paused: false }); Lyd.song("meny");
     save.candy += G.candy;
     const key = "t" + save.grade, prev = save.best[key] || 0, h = G.maxH;
@@ -526,8 +575,12 @@
     persist();
     $("overHeight").textContent = h;
     $("overRecord").innerHTML = h > prev && prev > 0 ? "<b>Ny rekord!</b>" : prev ? `Rekorden din: <b>${Math.max(prev, h)}</b> m` : "";
+    $("overWorld").innerHTML = `Du kom til <b>${esc(zoneName(G.zone))}</b>${(save.reached || 0) > 0 ? ". Neste gang kan du starte fra " + esc(ZONES[startZone()].name) + "." : "."}`;
     $("overRight").textContent = G.right; $("overTotal").textContent = G.total;
     $("overCandy").textContent = G.candy;
+    const st = shopStatus();
+    $("overWallet").textContent = `Nå har du ${save.candy} til sammen. ${st.afford ? st.text.replace(/ Trykk her$/, "") : st.text}.`.replace("!.", "!");
+    $("overShop").classList.toggle("afford", st.afford);
     $("overTitle").textContent = lost ? "Game over" : "Runden er slutt";
     $("overSub").textContent = G.total && G.right === G.total ? "Alle svarene var riktige!" : h > 300 ? "Kjempehopp!" : "Bra hoppet!";
     setHeroImg($("overHero"), true);
@@ -564,18 +617,30 @@
   // Talefarten kan stilles i innstillingene. Teksten deles i setninger som leses hver for seg,
   // så stemmen tar en naturlig pause mellom dem i stedet for å rase gjennom alt i ett.
   const voiceRate = () => (save.voiceRate ?? 0.8) * (save.calm ? 0.9 : 1);
-  function speak(text) {
-    if (!("speechSynthesis" in window) || !text) return;
-    speechSynthesis.cancel();
-    const parts = Matte.speakText(text).split(/(?<=[.!?:…])\s+/).filter((s) => /[\wæøå]/i.test(s));
+  // onDone(true) kalles når stemmen har lest ferdig, onDone(false) hvis den blir avbrutt
+  // (stemmen skrus av, ny tekst leses opp, eller nettleseren ikke kan snakke).
+  let speechDone = null;
+  function stopSpeech() {
+    const done = speechDone; speechDone = null;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (done) done(false);
+  }
+  function speak(text, onDone) {
+    stopSpeech();
+    const parts = text ? Matte.speakText(text).split(/(?<=[.!?:…])\s+/).filter((s) => /[\wæøå]/i.test(s)) : [];
+    if (!("speechSynthesis" in window) || !parts.length) { if (onDone) onDone(false); return; }
     const v = chosenVoice();
+    const done = onDone || null;
+    speechDone = done;
+    const finish = (ok) => { if (done && speechDone === done) { speechDone = null; done(ok); } };
     Lyd.set({ duck: true });
     parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       if (v) u.voice = v;
       u.lang = v ? v.lang : "nb-NO";
       u.rate = voiceRate();
-      if (i === parts.length - 1) u.addEventListener("end", () => { if (G.state !== "question") Lyd.set({ duck: false }); });
+      if (i === parts.length - 1) u.addEventListener("end", () => { if (G.state !== "question") Lyd.set({ duck: false }); finish(true); });
+      u.addEventListener("error", () => finish(false));
       speechSynthesis.speak(u);
     });
   }
@@ -627,16 +692,16 @@
       let extra = "";
       if (G.streak % 3 === 0) { G.hearts = Math.min(5, G.hearts + 1); extra = " Tre riktige på rad gir et ekstra hjerte."; }
       const word = pick(["Riktig!", "Helt riktig!", "Bra jobbet!", "Flott!"]);
-      fb.className = "ok"; fb.innerHTML = `<b>${word}</b>Du får en sukkerrakett.${extra}`;
+      G.candy += CANDY_RIGHT;
+      fb.className = "ok"; fb.innerHTML = `<b>${word}</b>Du får ${CANDY_RIGHT} godterier og en sukkerrakett.${extra}`;
       if (autoRead()) speak(word);
     } else {
-      btn.classList.add("wrong"); G.streak = 0;
+      btn.classList.add("wrong"); G.streak = 0; G.candy += CANDY_TRY;
       SFX.wrong();
       const praise = pick(["Bra forsøk!", "Godt prøvd!", "Fint forsøk!"]);
       fb.className = "no";
-      fb.innerHTML = `<b>${praise}</b>Det ble ikke helt riktig denne gangen. Det riktige svaret er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${rich(curQ.ex)}`;
-      if (autoRead()) speak(`${praise} Det ble ikke helt riktig denne gangen. Det riktige svaret er ${curQ.a}. ${curQ.ex}`);
-      lockNext(curQ.ex);
+      fb.innerHTML = `<b>${praise}</b>Du får ${CANDY_TRY} godterier for at du prøvde. Det ble ikke helt riktig denne gangen. Det riktige svaret er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${rich(curQ.ex)}`;
+      lockNext(curQ.ex, autoRead() ? `${praise} Det ble ikke helt riktig denne gangen. Det riktige svaret er ${curQ.a}. ${curQ.ex}` : "");
     }
     curQ.ok = ok;
     $("qnext").style.display = "inline-flex";
@@ -645,20 +710,34 @@
     fitScreen();
   }
 
-  // Ved feil svar er «Fortsett» låst en liten stund, så eleven rekker å lese forklaringen.
-  // Tiden følger hvor lang forklaringen er (4–9 sekunder), og sirkelen viser hvor lenge det er igjen.
-  let unlockTimer = 0;
-  function lockNext(text) {
-    const words = String(text).split(/\s+/).length;
-    const secs = Math.min(9, Math.max(4, 2 + words * 0.28));
+  // Ved feil svar er «Fortsett» låst til eleven har fått med seg forklaringen.
+  // Med stemme på: låst til stemmen har lest ferdig. Med stemme av (eller hvis opplesingen
+  // blir avbrutt): låst i 4–9 sekunder etter hvor lang forklaringen er, og sirkelen viser tiden som er igjen.
+  let unlockTimer = 0, lockedQ = null;
+  function lockNext(text, spoken) {
     const b = $("qnext");
     b.disabled = true;
-    b.innerHTML = `<svg class="ring" viewBox="0 0 24 24" style="--dur:${secs}s"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>Les forklaringen`;
     clearTimeout(unlockTimer);
+    lockedQ = curQ;
+    const words = String(text).split(/\s+/).length;
+    const secs = Math.min(9, Math.max(4, 2 + words * 0.28));
+    if (spoken) {
+      b.innerHTML = `<svg class="ring talk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>Hør forklaringen`;
+      // Sikkerhetsnett i tilfelle nettleseren aldri sier fra at stemmen er ferdig:
+      // aldri lenger enn dobbelt så lenge som vanlig lesetid (8–18 sekunder).
+      unlockTimer = setTimeout(unlockNext, secs * 2 * 1000);
+      speak(spoken, (ok) => {
+        if (lockedQ !== curQ || !$("qnext").disabled) return;
+        if (ok) unlockNext(); else lockNext(text, "");
+      });
+      return;
+    }
+    b.innerHTML = `<svg class="ring" viewBox="0 0 24 24" style="--dur:${secs}s"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>Les forklaringen`;
     unlockTimer = setTimeout(unlockNext, secs * 1000);
   }
   function unlockNext() {
     clearTimeout(unlockTimer);
+    lockedQ = null;
     const b = $("qnext");
     b.disabled = false;
     b.innerHTML = "Fortsett";
@@ -666,9 +745,9 @@
 
   $("qnext").onclick = () => {
     if (!curQ || G.state !== "question" || $("qnext").disabled) return;
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    stopSpeech();
     G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
-    if (curQ.ok) { P.rocket = 0.6; SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
+    if (curQ.ok) { P.rocket = ROCKET_TIME; floatText(P.x, P.y - 50, `+${CANDY_RIGHT}`); SFX.candy(); SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
     else { P.vy = SPRING * 0.8; P.safe = 1; }
   };
   $("speak").onclick = () => curQ && speak(questionSpeech(curQ));
@@ -681,7 +760,7 @@
   }
   $("qmute").onclick = () => {
     save.read = !autoRead(); persist(); syncMute();
-    if (!save.read && window.speechSynthesis) speechSynthesis.cancel();
+    if (!save.read) stopSpeech();
   };
 
   // ---------- Bilder i oppgavene ----------
@@ -770,23 +849,6 @@
       }
       return `${v.a} av ${v.b} like store deler er farget`;
     }
-    if (v.t === "clock") {
-      const cx = w / 2 - 84, cy = h / 2, r = 74;
-      // Digital klokke til høyre for den analoge
-      const dx = w / 2 + 92, dw = 136, dh = 64;
-      x.fillStyle = "#2b2140"; rr(dx - dw / 2, cy - dh / 2, dw, dh, 14); x.fill();
-      x.strokeStyle = "#4aa3ff"; x.lineWidth = 5; x.stroke();
-      x.fillStyle = "#7dffb0"; x.font = font(34);
-      x.fillText(String(v.h).padStart(2, "0") + ":" + String(v.m).padStart(2, "0"), dx, cy + 2);
-      x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = "#4aa3ff"; x.lineWidth = 7; x.stroke();
-      x.fillStyle = INK; x.font = font(16);
-      for (let i = 1; i <= 12; i++) { const a = (i * Math.PI) / 6 - Math.PI / 2; x.fillText(i, cx + Math.cos(a) * (r - 17), cy + Math.sin(a) * (r - 17)); }
-      const hand = (ang, len, wd, col) => { x.strokeStyle = col; x.lineWidth = wd; x.lineCap = "round"; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len); x.stroke(); };
-      hand(((v.h % 12) + v.m / 60) * (Math.PI / 6) - Math.PI / 2, r * 0.48, 8, INK);
-      hand((v.m / 60) * 2 * Math.PI - Math.PI / 2, r * 0.78, 5, "#ff9a3c");
-      x.fillStyle = INK; x.beginPath(); x.arc(cx, cy, 6, 0, 7); x.fill();
-      return "Den korte viseren viser timen. Den lange viser minuttene.";
-    }
     if (v.t === "line") {
       const lo = Math.min(-10, v.from, v.to), hi = Math.max(10, v.from, v.to);
       const X = (n) => 22 + ((n - lo) / (hi - lo)) * (w - 44);
@@ -826,8 +888,8 @@
   // ---------- Meny ----------
   function setHeroImg(img, happy) {
     const s = skin();
-    img.src = s.img ? `assets/${s.img}.png` : happy ? "assets/hero_happy.png" : "assets/hero.png";
-    img.style.filter = s.img ? "none" : skinCss(s);
+    img.src = skinSrc(s, happy);
+    img.style.filter = s.img || s.draw ? "none" : skinCss(s);
   }
   function buildGrades() {
     const g = $("grades"); g.innerHTML = "";
@@ -841,6 +903,47 @@
     const n = chosenTopics().length;
     $("bestLine").textContent = `${save.grade}. trinn, ${n === 1 ? "1 valgt tema" : n ? n + " valgte temaer" : "alle temaer"}${best ? `. Rekord: ${best} m` : ""}`;
     setHeroImg($("heroBig"));
+    updateShopButton();
+    updateWorldButton();
+  }
+  // ---------- Verdenskart: velg hvilken verden du vil starte i ----------
+  function updateWorldButton() {
+    const zi = startZone();
+    $("worldLine").innerHTML = `Start fra: <b>${esc(ZONES[zi].name)}</b>`;
+    $("worldCount").textContent = `${(save.reached || 0) + 1} av ${NZ}`;
+  }
+  function chooseWorld(zi) {
+    save.startZone = zi; persist();
+    newGame(zi); G.state = "menu"; // bakgrunnen på menyen viser verdenen du har valgt
+    buildWorlds();
+  }
+  function buildWorlds() {
+    const reached = save.reached || 0, sel = startZone();
+    $("worldsInfo").textContent = save.tops
+      ? `Du har nådd toppen av universet ${save.tops === 1 ? "én gang" : save.tops + " ganger"}! Velg hvor du vil starte.`
+      : `Du har låst opp ${reached + 1} av ${NZ} verdener. Hopp høyere for å låse opp flere!`;
+    const list = $("worldList"); list.innerHTML = "";
+    ZONES.forEach((z, i) => {
+      const open = i <= reached;
+      const d = document.createElement("button");
+      d.className = "world" + (i === sel ? " sel" : "") + (open ? "" : " locked");
+      const c = document.createElement("canvas"); c.width = 90; c.height = 110;
+      const im = IMG[z.img];
+      if (has(z.img)) {
+        const p = Verdener.paint(im, z, 0, 90, 158), x = c.getContext("2d");
+        x.drawImage(p, 0, -24);
+        if (z.dark) { x.fillStyle = `rgba(18,10,48,${0.3 * z.dark})`; x.fillRect(0, 0, 90, 110); }
+      }
+      d.appendChild(c);
+      d.insertAdjacentHTML("beforeend", `<span class="wn">${i + 1}</span><span class="wt" style="font-size:${z.name.length > 15 ? 9.5 : z.name.length > 11 ? 10.5 : 12}px">${open ? esc(z.name) : "???"}</span>`);
+      if (!open) d.insertAdjacentHTML("beforeend", '<svg class="lock" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>');
+      d.onclick = () => {
+        if (!open) { SFX.wrong(); toast("Hopp høyere for å låse opp!"); return; }
+        chooseWorld(i);
+      };
+      list.appendChild(d);
+    });
+    requestAnimationFrame(() => { const s = list.querySelector(".sel"); if (s) s.scrollIntoView({ block: "center" }); });
   }
   function buildTopics() {
     $("topicsTitle").textContent = `Temaer for ${save.grade}. trinn`;
@@ -858,15 +961,37 @@
       list.appendChild(l);
     });
   }
+  // Hva kan kjøpes nå, og hva er neste mål? Brukes på startskjermen og etter runden.
+  const isOwned = (s) => s.price === 0 || save.owned.includes(s.id);
+  function shopStatus() {
+    const left = SKINS.filter((s) => !isOwned(s)).sort((a, b) => a.price - b.price);
+    const can = left.filter((s) => s.price <= save.candy);
+    if (can.length) return { afford: true, text: `Du har råd til ${can[can.length - 1].name}! Trykk her` };
+    if (left.length) return { afford: false, text: `${left[0].price - save.candy} godterier til, så kan du kjøpe ${left[0].name}` };
+    return { afford: false, text: "Du har alle figurene! Bytt figur her" };
+  }
+  function updateShopButton() {
+    const st = shopStatus();
+    $("startCandy").textContent = save.candy;
+    $("shopLine").textContent = st.text;
+    $("shopBtn").classList.toggle("afford", st.afford);
+  }
   function buildShop() {
     $("shopCandy").textContent = save.candy;
     const list = $("shopList"); list.innerHTML = "";
-    SKINS.forEach((s) => {
-      const owned = save.owned.includes(s.id);
-      const d = document.createElement("div"); d.className = "skin" + (save.skin === s.id ? " sel" : "");
-      const src = s.img ? `assets/${s.img}.png` : "assets/hero.png";
-      const price = owned ? (save.skin === s.id ? "Valgt" : "Velg") : `<img src="assets/candy.png" alt="">${s.price}`;
-      d.innerHTML = `<img src="${src}" style="filter:${s.img ? "none" : skinCss(s)}" alt="">${esc(s.name)}<div class="price">${price}</div>`;
+    SKINS.forEach((s, i) => {
+      if (!i || s.group !== SKINS[i - 1].group) {
+        const h = document.createElement("div"); h.className = "shopHead";
+        h.textContent = s.group ? "Dyr og venner" : "Squishyer"; list.appendChild(h);
+      }
+      const owned = isOwned(s), can = !owned && save.candy >= s.price;
+      const d = document.createElement("div");
+      d.className = "skin" + (save.skin === s.id ? " sel" : "") + (can ? " can" : "") + (!owned && !can ? " locked" : "");
+      const src = skinSrc(s);
+      const price = owned ? (save.skin === s.id ? "Valgt" : "Velg")
+        : can ? `<span class="buy">Kjøp <img src="assets/candy.png" alt="">${s.price}</span>`
+          : `<img src="assets/candy.png" alt="">${s.price}<div class="need">mangler ${s.price - save.candy}</div>`;
+      d.innerHTML = `<img src="${src}" style="filter:${s.img || s.draw ? "none" : skinCss(s)}" alt="">${esc(s.name)}<div class="price" style="flex-wrap:wrap">${price}</div>`;
       d.onclick = () => {
         if (owned) save.skin = s.id;
         else if (save.candy >= s.price) { save.candy -= s.price; save.owned.push(s.id); save.skin = s.id; SFX.right(); }
@@ -917,7 +1042,10 @@
   $("speak").innerHTML = ICON.soundOn + "Les opp";
   $("playBtn").onclick = startGame;
   $("againBtn").onclick = startGame;
-  $("menuBtn").onclick = () => { G.state = "menu"; buildGrades(); show("sStart"); Lyd.song("meny"); };
+  $("menuBtn").onclick = () => { newGame(startZone()); G.state = "menu"; buildGrades(); show("sStart"); Lyd.song("meny"); };
+  $("worldBtn").onclick = () => { buildWorlds(); show("sWorlds"); };
+  $("worldsBack").onclick = () => { buildGrades(); show("sStart"); };
+  $("worldsPlay").onclick = startGame;
   $("quitBtn").onclick = () => gameOver(false);
   $("resumeBtn").onclick = resume;
   $("pauseBtn").onclick = () => G.state === "play" && pause();
@@ -927,6 +1055,7 @@
   $("topicsBack").onclick = () => { buildGrades(); show("sStart"); };
   $("topicsNone").onclick = () => { save.topics["t" + save.grade] = []; persist(); buildTopics(); };
   $("shopBtn").onclick = () => { buildShop(); show("sShop"); };
+  $("overShop").onclick = () => { G.state = "menu"; buildShop(); show("sShop"); };
   $("shopBack").onclick = () => { buildGrades(); show("sStart"); };
   $("statsBtn").onclick = () => { buildStats(); show("sStats"); };
   $("statsBack").onclick = () => show("sStart");
@@ -950,7 +1079,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#answers")) SFX.click(); });
 
   // Startskjermen viser plattformer som glir forbi i bakgrunnen
-  newGame(); G.state = "menu";
+  newGame(startZone()); G.state = "menu";
   buildGrades(); syncIcons(); fitScreen();
   if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
   window.addEventListener("load", fitScreen);
@@ -958,5 +1087,7 @@
   requestAnimationFrame(loop);
 
   // For testing i nettleserkonsollen
-  window.Squishy = { G, P, askQuestion, ZONES };
+  // Squishy.warp(1500) flytter deg 1500 m opp, for å teste verdenene
+  const warp = (m) => { P.y -= m * 12; G.camY = P.y - H * 0.42; G.lastY = Math.min(G.lastY, P.y + 40); G.plats.push({ x: P.x - 60, y: P.y + 60, w: 120, h: 34, type: "cake", vx: 0 }); generate(); };
+  window.Squishy = { G, P, askQuestion, ZONES, warp, draw, update };
 })();

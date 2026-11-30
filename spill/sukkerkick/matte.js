@@ -65,31 +65,6 @@
   }
   const groupsVis = (g, e) => (g <= 6 && e <= 10 ? { t: "groups", g, e } : null);
 
-  // ---------- Klokke (norsk: «halv tre» = 2.30) ----------
-  const TIME_ORD = ["tolv", "ett", "to", "tre", "fire", "fem", "seks", "sju", "åtte", "ni", "ti", "elleve", "tolv"];
-  function clockText(h, m) {
-    const nxt = TIME_ORD[(h % 12) + 1];
-    if (m === 0) return `${TIME_ORD[h % 12 || 12]}`;
-    if (m === 30) return `halv ${nxt}`;
-    if (m === 15) return `kvart over ${TIME_ORD[h % 12 || 12]}`;
-    if (m === 45) return `kvart på ${nxt}`;
-    return `${h}.${m}`;
-  }
-  function clockQ(mins) {
-    const h = R(1, 12), m = pick(mins);
-    const ans = clockText(h, m);
-    const wrong = [];
-    for (const mm of [0, 15, 30, 45]) for (const hh of [h, (h % 12) + 1, h === 1 ? 12 : h - 1]) {
-      const t = clockText(hh, mm); if (t !== ans) wrong.push(t);
-    }
-    const ex = m === 30
-      ? `Den lange viseren peker på 6, det er halv. «Halv» sier vi om timen som kommer: halv ${TIME_ORD[(h % 12) + 1]}.`
-      : m === 0 ? `Den lange viseren peker rett opp på 12. Da er klokka hel: ${ans}.`
-        : m === 15 ? `Den lange viseren peker på 3. Det er et kvarter etter hel: ${ans}.`
-          : `Den lange viseren peker på 9. Det er et kvarter igjen til neste hele time: ${ans}.`;
-    return Q("Hva er klokka?", "klokka " + ans, textChoices("klokka " + ans, wrong.map((w) => "klokka " + w)), ex, { t: "clock", h, m });
-  }
-
   // ---------- Pluss og minus med «vanlige» tall (34 + 13, 52 − 27) ----------
   // Deler tallet i hundrere, tiere og enere: 285 -> [200, 80, 5]
   function partsOf(b) { const out = []; let m = 1; while (b > 0) { const d = b % 10; if (d) out.unshift(d * m); b = Math.floor(b / 10); m *= 10; } return out; }
@@ -200,7 +175,6 @@
     return Q(even ? "Hvilket tall er et partall?" : "Hvilket tall er et oddetall?", ans, shuffle([ans, ...others]).map(fmt),
       even ? `Partall slutter på 0, 2, 4, 6 eller 8. ${ans} er et partall.` : `Oddetall slutter på 1, 3, 5, 7 eller 9. ${ans} er et oddetall.`);
   });
-  add(2, "klokke1", "Klokka: hel og halv", () => clockQ([0, 30]));
 
   // ===== 3. trinn =====
   // 3. trinn holder seg under 100, så elevene får mestring. Tresifrede tall kommer på 4. trinn.
@@ -292,7 +266,6 @@
       return addSubQ(a, b, minus);
     }
   });
-  add(4, "klokke2", "Klokka: kvart over og kvart på", () => clockQ([0, 15, 30, 45]));
   add(4, "maling", "Måling: m, cm, kg, liter", (lv) => {
     const k = R(0, 3); const n = lv === 1 ? R(1, 5) : R(2, 9);
     if (k === 0) return Q(`${n} meter = ? centimeter`, n * 100, numChoices(n * 100, [n * 10, n * 1000, n * 100 + 10]), `1 meter = 100 centimeter. ${n} meter = ${n} · 100 = ${n * 100} cm.`);
