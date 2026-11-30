@@ -39,8 +39,8 @@ Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (
 |---|---|
 | 1 | Telle, pluss og minus til 10, tiervenner, størst og minst, tallrekker |
 | 2 | Pluss og minus til 20 og 100, telle med 2, 5 og 10, dobbelt og halvparten, partall og oddetall, klokka (hel og halv) |
-| 3 | Pluss og minus til 1000, gangetabellen 2, 5 og 10, gangetabellen 3 og 4, deling som fordeling, plassverdi, tekstoppgaver |
-| 4 | Hele gangetabellen, deling, brøkdel av en mengde, pluss og minus til 10 000, klokka (kvart over og kvart på), måling, gange med tiere |
+| 3 | Pluss og minus under 100 (34 + 8, 34 + 13, 47 + 28), gangetabellen 2, 5 og 10, gangetabellen 3 og 4, deling som fordeling, plassverdi, tekstoppgaver |
+| 4 | Hele gangetabellen, deling, brøkdel av en mengde, pluss og minus til 1000 og 10 000, klokka (kvart over og kvart på), måling, gange med tiere |
 | 5 | Desimaltall, gange flersifret med ensifret, deling med rest, like store brøker, areal og omkrets, negative tall (temperatur) |
 | 6 | Brøk med lik nevner, gange og dele med 10 og 100, prosent (50, 25, 10 og 20 %), regnerekkefølge, gjennomsnitt, negative tall |
 | 7 | Prosent og rabatt, brøk–desimal–prosent, enkle likninger, regne med negative tall, areal av trekant, målestokk, median og typetall |

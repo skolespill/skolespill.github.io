@@ -202,14 +202,17 @@
   add(2, "klokke1", "Klokka: hel og halv", () => clockQ([0, 30]));
 
   // ===== 3. trinn =====
-  add(3, "pluss1000", "Pluss og minus til 1000", (lv) => {
+  // 3. trinn holder seg under 100, så elevene får mestring. Tresifrede tall kommer på 4. trinn.
+  add(3, "pm100", "Pluss og minus under 100", (lv) => {
     const minus = Math.random() < 0.45;
-    // Nivå 1: 47 + 28 og 63 − 27. Nivå 2: 245 + 38 og 312 − 47. Nivå 3: 467 + 285 og 803 − 356.
+    // Nivå 1: 34 + 8 og 21 − 7 (tierovergang). Nivå 2: 34 + 13 og 58 − 23 (uten tierovergang).
+    // Nivå 3: 47 + 28 og 63 − 27 (med tierovergang).
     for (;;) {
-      const a = lv === 1 ? R(21, 98) : R(101, 899), b = lv === 3 ? R(101, 499) : R(11, 99);
+      const a = R(lv === 1 ? 11 : 21, 98), b = lv === 1 ? R(3, 9) : R(11, 69);
       if (a % 10 === 0 || b % 10 === 0) continue;
-      if (minus ? a - b < 1 : a + b > 999) continue;
-      if (lv === 1 && !(minus ? a % 10 < b % 10 : (a % 10) + (b % 10) >= 10)) continue;
+      if (minus ? a - b < 1 : a + b > 99) continue;
+      const cross = minus ? a % 10 < b % 10 : (a % 10) + (b % 10) >= 10;
+      if ((lv === 2 && cross) || (lv !== 2 && !cross)) continue;
       return addSubQ(a, b, minus);
     }
   });
@@ -263,14 +266,16 @@
     return Q(`Hva er {f:${a}/${b}} av ${n}?`, ans, numChoices(ans, [per, n - ans, n / 2, ans + 1].filter((v) => v !== ans || a === 1)),
       a === 1 ? `Del ${n} i ${b} like deler: ${n} : ${b} = ${per}.` : `Én ${b}-del av ${n} er ${n} : ${b} = ${per}. ${a} slike deler er ${a} · ${per} = ${ans}.`, { t: "frac", a, b });
   });
-  add(4, "pluss10000", "Pluss og minus til 10 000", (lv) => {
+  add(4, "pm1000", "Pluss og minus til 1000 og 10 000", (lv) => {
     const minus = Math.random() < 0.45;
-    // Nivå 1: 2350 + 475. Nivå 2: 3456 + 2178. Nivå 3: med nuller, som 5003 − 1278.
+    // Nivå 1: 245 + 38 og 312 − 47. Nivå 2: 467 + 285 og 803 − 356. Nivå 3: 2350 + 475 og 5003 − 1278.
     for (;;) {
-      let a = R(1001, 8999), b = lv === 1 ? R(101, 999) : R(1001, 4999);
-      if (lv === 3) a = R(2, 9) * 1000 + pick([0, R(1, 9) * 100]) + R(1, 9);
-      if (b % 10 === 0) continue;
-      if (minus ? a - b < 1 : a + b > 9999) continue;
+      let a, b;
+      if (lv === 1) { a = R(101, 899); b = R(11, 99); }
+      else if (lv === 2) { a = R(201, 899); b = R(101, 499); }
+      else { a = Math.random() < 0.3 ? R(2, 9) * 1000 + pick([0, R(1, 9) * 100]) + R(1, 9) : R(1001, 8999); b = R(101, 2999); }
+      if (a % 10 === 0 || b % 10 === 0) continue;
+      if (minus ? a - b < 1 : a + b > (lv === 3 ? 9999 : 999)) continue;
       return addSubQ(a, b, minus);
     }
   });
