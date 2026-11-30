@@ -44,11 +44,11 @@
     ["Kometkarusellen", V, 335, 0.4, 1, ["comets", "float:star", "stars"], ["donut", "macaron", "chocolate"], "rom"],
     ["Godterirommet", V, null, 0, 1, ["stars", "float:star", "comets"], ["donut", "macaron", "chocolate"], "rom"],
   ];
-  // Verdenene blir litt lengre jo høyere opp du kommer (70 m nederst, 140 m øverst).
+  // Verdenene blir litt lengre jo høyere opp du kommer (140 m nederst, 280 m øverst).
   let from = 0;
   const list = RAW.map(([name, img, hue, tint, dark, deco, plats, song], i) => {
     const z = { name, img, hue, tint, dark, deco, plats, song, from };
-    from += 70 + i * 2;
+    from += 140 + i * 4;
     return z;
   });
   const TOP = from; // Her er toppen av universet. Etterpå starter runde 2.

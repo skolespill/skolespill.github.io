@@ -117,7 +117,7 @@
 
   // ---------- Lyd (lyd.js) ----------
   const SFX = new Proxy({}, { get: (_, name) => (...a) => Lyd.sfx(name, ...a) });
-  function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm, musicVol: save.musicVol ?? 70, sfxVol: save.sfxVol ?? 70 }); }
+  function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm, musicVol: save.musicVol ?? 40, sfxVol: save.sfxVol ?? 70 }); }
   // Nettleseren tillater lyd først etter at brukeren har trykket eller tastet.
   ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { Lyd.init(); soundSettings(); }, { capture: true }));
 
@@ -155,8 +155,8 @@
 
   const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
   const metersAt = (y) => Math.max(0, (G.startY - y) / 12);
-  // Vanskeligheten øker opp til ca. 1600 m. Starter du høyere opp, får du en rolig oppvarming først.
-  const diff = () => { const m = meters(); return Math.min(1, m / 1600) * Math.min(1, 0.55 + (m - G.startM) / 300); };
+  // Vanskeligheten øker opp til ca. 3200 m (samme verden som før verdenene ble dobbelt så lange). Starter du høyere opp, får du en rolig oppvarming først.
+  const diff = () => { const m = meters(); return Math.min(1, m / 3200) * Math.min(1, 0.55 + (m - G.startM) / 300); };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -1025,7 +1025,7 @@
   function openSettings(from) {
     settingsReturn = from;
     $("optMusic").checked = save.music; $("optSfx").checked = save.sfx;
-    $("volMusic").value = save.musicVol ?? 70; $("volSfx").value = save.sfxVol ?? 70; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
+    $("volMusic").value = save.musicVol ?? 40; $("volSfx").value = save.sfxVol ?? 70; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
     $("voiceRate").value = save.voiceRate ?? 0.8;
     loadVoices();
     show("sSettings");

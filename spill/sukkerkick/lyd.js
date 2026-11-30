@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   let ctx = null, master, musicBus, sfxBus, duckGain, noiseBuf;
-  const st = { music: true, sfx: true, calm: false, duck: false, paused: false, musicVol: 70, sfxVol: 70 };
+  const st = { music: true, sfx: true, calm: false, duck: false, paused: false, musicVol: 40, sfxVol: 70 };
   // Skyveren går fra 0 til 100. 70 er standardnivået; kurven gjør at endringen høres jevn ut.
   const volK = (v) => Math.pow(Math.max(0, v) / 70, 1.6);
   const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
