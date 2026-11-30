@@ -1,4 +1,4 @@
-/* Squishy-jump: hoppespill der stjernene gir matteoppgaver. Ren JavaScript og canvas, ingen avhengigheter. */
+/* Sukkerkick: hoppespill der stjernene gir matteoppgaver. Ren JavaScript og canvas, ingen avhengigheter. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -257,7 +257,7 @@
 
     if (P.y - P.h > G.camY + H) {
       G.hearts--; SFX.hurt(); SFX.resetCombo(); if (!save.calm) G.shake = 0.4;
-      if (G.hearts <= 0) { gameOver(); return; }
+      if (G.hearts <= 0) { loseGame(); return; }
       P.y = G.camY + H - 40; P.vy = SPRING; P.safe = 1.5;
       G.parts.push({ cloud: true, x: P.x, y: P.y + 40, life: 1.2, max: 1.2 });
       toast("Redningssky!");
@@ -502,9 +502,20 @@
   }
   function pause() { G.state = "pause"; show("sPause"); Lyd.set({ paused: true }); }
   function resume() { G.state = "play"; show(null); last = performance.now(); Lyd.set({ paused: false }); }
-  function gameOver() {
-    G.state = "over";
+  // Alle livene er brukt opp: stor «Game over» over spillet i et par sekunder, så resultatene.
+  function loseGame() {
+    G.state = "ending"; updateHud();
+    $("zoneName").classList.remove("on");
     if (window.speechSynthesis) speechSynthesis.cancel();
+    Lyd.set({ duck: true }); SFX.gameOver();
+    setHeroImg($("gameOverHero"), true);
+    const b = $("gameOver"); b.classList.add("on");
+    if (save.read !== false) setTimeout(() => speak(pick(["Game over! Bra hoppet!", "Game over! Du hoppet kjempehøyt!", "Game over! Prøv en gang til!"])), 700);
+    setTimeout(() => { b.classList.remove("on"); gameOver(true); }, 2600);
+  }
+  function gameOver(lost) {
+    G.state = "over";
+    if (window.speechSynthesis && !lost) speechSynthesis.cancel();
     Lyd.set({ duck: false, paused: false }); Lyd.song("meny");
     save.candy += G.candy;
     const key = "t" + save.grade, prev = save.best[key] || 0, h = G.maxH;
@@ -514,7 +525,8 @@
     $("overRecord").innerHTML = h > prev && prev > 0 ? "<b>Ny rekord!</b>" : prev ? `Rekorden din: <b>${Math.max(prev, h)}</b> m` : "";
     $("overRight").textContent = G.right; $("overTotal").textContent = G.total;
     $("overCandy").textContent = G.candy;
-    $("overTitle").textContent = G.total && G.right === G.total ? "Alle svarene var riktige!" : h > 300 ? "Kjempehopp!" : "Bra hoppet!";
+    $("overTitle").textContent = lost ? "Game over" : "Runden er slutt";
+    $("overSub").textContent = G.total && G.right === G.total ? "Alle svarene var riktige!" : h > 300 ? "Kjempehopp!" : "Bra hoppet!";
     setHeroImg($("overHero"), true);
     show("sOver");
   }
@@ -879,7 +891,7 @@
   $("playBtn").onclick = startGame;
   $("againBtn").onclick = startGame;
   $("menuBtn").onclick = () => { G.state = "menu"; buildGrades(); show("sStart"); Lyd.song("meny"); };
-  $("quitBtn").onclick = () => gameOver();
+  $("quitBtn").onclick = () => gameOver(false);
   $("resumeBtn").onclick = resume;
   $("pauseBtn").onclick = () => G.state === "play" && pause();
   $("hudSound").onclick = () => { save.sfx = !save.sfx; persist(); syncIcons(); };

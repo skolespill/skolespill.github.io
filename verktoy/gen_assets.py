@@ -1,4 +1,4 @@
-"""Lager 2D-bilder til Squishy-jump med lokal ComfyUI (Qwen-Image 2512).
+"""Lager 2D-bilder til Sukkerkick med lokal ComfyUI (Qwen-Image 2512).
 
 Kjør med ComfyUIs egen Python mens ComfyUI kjører på 127.0.0.1:8188:
   python gen_assets.py [navn ...] [--count 2]

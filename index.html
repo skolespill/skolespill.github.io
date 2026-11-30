@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skolespill – læringsspill for barneskolen</title>
-<link rel="icon" href="spill/squishy-jump/assets/star.png">
+<link rel="icon" href="spill/sukkerkick/assets/star.png">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; font-weight: 700; color: #3b2a4a;
@@ -12,9 +12,6 @@
   header { text-align: center; padding: 34px 16px 10px; }
   h1 { font-size: clamp(40px, 8vw, 68px); margin: 0; color: #fff; font-weight: 900; text-shadow: 0 4px 0 #5b3f8c, 0 8px 14px rgba(0,0,0,.2); }
   header p { font-size: 20px; margin: 8px 0 0; }
-  .filter { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 18px 12px 4px; }
-  .filter button { font: inherit; font-size: 18px; font-weight: 700; border: 0; border-radius: 14px; padding: 8px 14px; cursor: pointer; background: #fff; color: #6f53d4; box-shadow: 0 4px 0 #c9bde6; }
-  .filter button.sel { background: #9a7bff; color: #fff; box-shadow: 0 4px 0 #6f53d4; }
   main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; max-width: 1100px; margin: 0 auto; padding: 22px; }
   .game { display: block; text-decoration: none; color: inherit; background: #fff; border-radius: 28px; overflow: hidden; border: 4px solid #fff;
     box-shadow: 0 8px 0 rgba(0,0,0,.12), 0 16px 30px rgba(80,30,80,.15); transition: transform .12s; }
@@ -36,31 +33,21 @@
   <h1>Skolespill</h1>
   <p>Gratis læringsspill for 1.–7. trinn. Velg et spill!</p>
 </header>
-<div class="filter" id="filter"></div>
 <main id="games"></main>
 <footer>Laget for elevene på barneskolen. Fremgangen lagres bare på denne maskinen. Ingen innlogging, ingen reklame.</footer>
 <script>
   // Nye spill legges til her. Mappen ligger i spill/<id>/ med en index.html.
   const GAMES = [
-    { id: "squishy-jump", navn: "Squishy-jump", fag: "Matte", trinn: [1, 2, 3, 4, 5, 6, 7], bilde: "spill/squishy-jump/assets/hero.png",
+    { id: "sukkerkick", navn: "Sukkerkick", fag: "Matte", trinn: [1, 2, 3, 4, 5, 6, 7], bilde: "spill/sukkerkick/assets/hero.png",
       tekst: "Hopp oppover gjennom kakeland og godteriverdener. Fang stjerner og løs matteoppgaver som passer for trinnet ditt." },
   ];
-  const valg = ["Alle", "1", "2", "3", "4", "5", "6", "7"];
-  let aktiv = localStorage.getItem("skolespill.trinn") || "Alle";
-  function tegn() {
-    document.getElementById("filter").innerHTML = valg.map((v) =>
-      `<button class="${v === aktiv ? "sel" : ""}" data-v="${v}">${v === "Alle" ? "Alle trinn" : v + ". trinn"}</button>`).join("");
-    document.querySelectorAll("#filter button").forEach((b) => b.onclick = () => { aktiv = b.dataset.v; localStorage.setItem("skolespill.trinn", aktiv); tegn(); });
-    const liste = GAMES.filter((g) => aktiv === "Alle" || g.trinn.includes(+aktiv));
-    document.getElementById("games").innerHTML = liste.map((g) => `
-      <a class="game${g.snart ? " soon" : ""}" href="spill/${g.id}/">
-        <div class="thumb"><img src="${g.bilde}" alt=""></div>
-        <div class="info"><h2>${g.navn}</h2><p>${g.tekst}</p>
-          <div class="tags"><span class="tag fag">${g.fag}</span><span class="tag">${g.trinn[0]}.–${g.trinn[g.trinn.length - 1]}. trinn</span></div>
-        </div>
-      </a>`).join("") || '<p style="text-align:center;grid-column:1/-1">Ingen spill for dette trinnet ennå.</p>';
-  }
-  tegn();
+  document.getElementById("games").innerHTML = GAMES.map((g) => `
+    <a class="game${g.snart ? " soon" : ""}" href="spill/${g.id}/">
+      <div class="thumb"><img src="${g.bilde}" alt=""></div>
+      <div class="info"><h2>${g.navn}</h2><p>${g.tekst}</p>
+        <div class="tags"><span class="tag fag">${g.fag}</span><span class="tag">${g.trinn[0]}.–${g.trinn[g.trinn.length - 1]}. trinn</span></div>
+      </div>
+    </a>`).join("");
 </script>
 </body>
 </html>

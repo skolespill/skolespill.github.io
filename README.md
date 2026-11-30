@@ -9,7 +9,7 @@ legges ut på GitHub Pages og åpnes av hele klassen på Chromebook, iPad eller 
 
 ## Spill
 
-### Squishy-jump (matte, 1.–7. trinn)
+### Sukkerkick (matte, 1.–7. trinn)
 Squishy hopper oppover gjennom fire verdener: Kakeland, Sukkerskyene, Regnbuelandet og Godterirommet. Hver verden
 har egne plattformer (kake, muffins, donut, makron, sjokolade) og egen musikk. Styr med piltastene, A/D eller ved å
 trykke på venstre og høyre side av skjermen. Når Squishy passerer høyden til en stjerne, kommer en matteoppgave
@@ -33,7 +33,7 @@ instrumentene velges på nytt hele tiden, og temaet endres litt hver gang, så m
 Lydeffektene får litt ny tonehøyde hver gang, og hoppelyden går oppover i en skala når du hopper flere ganger på
 rad. Musikk og lydeffekter slås av og på hver for seg.
 
-Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (se `spill/squishy-jump/matte.js`):
+Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (se `spill/sukkerkick/matte.js`):
 
 | Trinn | Temaer |
 |---|---|
@@ -56,7 +56,7 @@ Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (
 Åpne `index.html` i nettleseren. Ingen bygging trengs.
 
 ## Lage nye bilder
-Bildene i `spill/squishy-jump/assets/` er laget lokalt med Qwen-Image (ComfyUI i `D:\DeveloperArea\AssetFactory`) og
+Bildene i `spill/sukkerkick/assets/` er laget lokalt med Qwen-Image (ComfyUI i `D:\DeveloperArea\AssetFactory`) og
 klippet ut med BiRefNet i WSL:
 ```powershell
 # Start ComfyUI først: D:\DeveloperArea\AssetFactory\scripts\start_comfyui.ps1
@@ -70,7 +70,7 @@ Kandidatene havner i `verktoy/raw/` (ikke i git). Den valgte kandidaten klippes 
 
 ## Egne sanger (for eksempel fra Suno)
 Spillet lager musikk selv, men kan i stedet spille ferdige sanger. Legg mp3-filene i
-`spill/squishy-jump/assets/musikk/` og skriv filnavnene inn i `musikk.json` under riktig verden:
+`spill/sukkerkick/assets/musikk/` og skriv filnavnene inn i `musikk.json` under riktig verden:
 ```json
 {
   "meny": ["meny-1.mp3"],

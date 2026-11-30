@@ -1,4 +1,4 @@
-/* Musikk og lydeffekter for Squishy-jump. Alt lages i nettleseren med Web Audio, ingen lydfiler.
+/* Musikk og lydeffekter for Sukkerkick. Alt lages i nettleseren med Web Audio, ingen lydfiler.
 
    Musikk: hver sang har et fast hovedtema (samme frø hver gang, så sangen kjennes igjen), og B- og C-deler.
    Formen (intro, A, B, A, C, pause …) settes sammen tilfeldig, og hver gang temaet kommer tilbake, endres
@@ -126,6 +126,13 @@
       const t = ctx.currentTime;
       noise(sfxBus, { t, dur: 0.22, vol: 0.08, f: 600, f2: 1400, q: 0.7, a: 0.03 });
       tone(sfxBus, { type: "sine", f: vary(mtof(55), 15), slide: vary(mtof(67), 15), slideT: 0.35, t: t + 0.05, dur: 0.35, vol: 0.09, r: 0.15 });
+    },
+    // Game over: vennlig, rolig melodi nedover som ender på en varm durakkord (ikke trist eller skarp)
+    gameOver() {
+      const t = ctx.currentTime;
+      [67, 64, 60, 62].forEach((n, i) => tone(sfxBus, { type: "triangle", f: mtof(n), t: t + i * 0.18, dur: 0.16, vol: 0.14, lp: 2000 }));
+      [55, 60, 64, 67].forEach((n) => tone(sfxBus, { type: "triangle", f: mtof(n), t: t + 0.75, dur: 0.9, vol: 0.07, lp: 1800, r: 0.4 }));
+      tone(sfxBus, { type: "sine", f: mtof(43), t: t + 0.75, dur: 0.9, vol: 0.14, r: 0.4 });
     },
     click() { tone(sfxBus, { type: "sine", f: vary(440, 60), t: ctx.currentTime, dur: 0.05, vol: 0.08 }); },
   };
