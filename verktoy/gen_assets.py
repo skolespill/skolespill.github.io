@@ -19,6 +19,12 @@ RAW = Path(__file__).resolve().parent / "raw"
 STYLE = ("cute kawaii 2D mobile game asset for young children, sticker style, soft thick dark-brown outline, "
          "smooth cel shading, glossy highlights, bright pastel candy colors, centered, single object, "
          "plain flat pure white background, no shadow on the ground")
+# Til de tøffe figurene: kule og litt farlige, men fortsatt tegneserie for barn.
+COOL_STYLE = ("tough chibi 2D mobile game character for kids, chibi proportions with a big head and small round "
+              "body, cool and confident attitude, sticker style, soft thick dark-brown outline, smooth cel shading, "
+              "glossy highlights, bold bright colors, centered, single character, plain flat pure white background, "
+              "no shadow on the ground")
+COOL = {"fig_dino", "fig_drage", "fig_robot"}
 NEG = ("text, letters, numbers, watermark, logo, signature, frame, border, multiple objects, cropped, cut off, "
        "photo, realistic, 3d render, scary, dark, blurry, lowres, noisy background, gradient background, scenery")
 
@@ -78,15 +84,18 @@ ASSETS = {
     "fig_enhjorning": ("a cute chibi white unicorn with a golden spiral horn and a pastel rainbow mane and tail, big "
                        "sparkling eyes, rosy cheeks, full body standing on all four hooves, side view facing right",
                        1024, 1024),
-    # Jente og gutt: blanding av strekmannen (rundt hode, tynne strekarmer og -bein) og den gamle jenta.
-    "fig_jente": ("a cute chibi stick figure girl character, a big round head with skin-colored face, long bright "
-                  "blonde hair in two pigtails with pink bows, big sparkling eyes, rosy cheeks, happy smile, "
-                  "a small pink t-shirt and a purple skirt on a slim body, simple thick dark stick arms and legs, "
-                  "small pink sneakers, waving, full body standing, three-quarter view facing right", 1024, 1024),
-    "fig_gutt": ("a cute chibi stick figure boy character, a big round head with skin-colored face, short messy "
-                 "brown hair, wearing a red baseball cap, big sparkling eyes, rosy cheeks, happy smile, a small "
-                 "blue t-shirt and green shorts on a slim body, simple thick dark stick arms and legs, small red "
-                 "sneakers, waving, full body standing, three-quarter view facing right", 1024, 1024),
+    # Tøffere figurer, så butikken har noe kult for guttene også. Bruker COOL_STYLE i stedet for STYLE.
+    "fig_dino": ("a tough chibi baby t-rex dinosaur, green scales with dark green stripes, sharp orange back "
+                 "spikes, big eyes with a cool determined frown and angry eyebrows, a confident grin showing small "
+                 "pointy teeth, tiny claws, thick tail, roaring pose, full body standing on two legs, side view "
+                 "facing right", 1024, 1024),
+    "fig_drage": ("a tough chibi baby dragon, dark blue scales with a purple belly, small bat wings, little black "
+                  "horns, big orange eyes with a cool confident smirk and angry eyebrows, small pointy teeth, a tiny "
+                  "puff of fire from its nose, spiked tail, full body standing on two legs, side view facing right",
+                  1024, 1024),
+    "fig_robot": ("a tough chibi battle robot, round dark grey and red armor, glowing cyan visor eyes with a cool "
+                  "determined look, big mechanical fists, a lightning bolt emblem on the chest, chunky boots, "
+                  "fists up in a fighting pose, full body standing, three-quarter view facing right", 1024, 1024),
     "fig_mainecoon": ("a cute chibi fluffy maine coon mix kitten with long fur, grey white and black tabby stripes, "
                       "white chest and white paws, tufted pointy ears, big bushy striped tail, big sparkling eyes, "
                       "rosy cheeks, full body standing on all four paws, side view facing right", 1024, 1024),
@@ -212,8 +221,10 @@ def main():
         else:
             subject, w, h = ASSETS[name]
             bg = name.startswith("bg")
-            prompt = subject if bg else f"{subject}. {STYLE}"
+            prompt = subject if bg else f"{subject}. {COOL_STYLE if name in COOL else STYLE}"
             neg = NEG.replace("scenery", "") if bg else NEG
+            if name in COOL:
+                neg = neg.replace("scary, ", "") + ", rosy cheeks, pastel, realistic proportions, gore, blood"
             img = run_one(workflow(prompt, neg, seed, w, h))[0]
         out = RAW / f"{name}_{seed}.png"
         out.write_bytes(img)

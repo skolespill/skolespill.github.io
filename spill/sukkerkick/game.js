@@ -27,30 +27,37 @@
     try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch { return {}; }
   })());
   FREE.forEach((id) => save.owned.includes(id) || save.owned.push(id));
+  // Jente og gutt er tatt ut av butikken: den som hadde kjøpt dem, får godteriene tilbake.
+  ["jente", "gutt"].forEach((id) => {
+    if (!save.owned.includes(id)) return;
+    save.owned = save.owned.filter((o) => o !== id); save.candy += 450;
+    if (save.skin === id) save.skin = "jordbaer";
+  });
   const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch { /* privat modus */ } };
 
   const SKINS = [
     { id: "jordbaer", name: "Jordbær", hue: 0, price: 0 },
     { id: "blabaer", name: "Blåbær", hue: 205, price: 0 },
     { id: "eple", name: "Eple", hue: 95, price: 0 },
-    { id: "appelsin", name: "Appelsin", hue: 30, price: 100 },
-    { id: "sitron", name: "Sitron", hue: 68, price: 150, f: "saturate(1.6) brightness(1.2)" },
-    { id: "drue", name: "Drue", hue: 265, price: 200 },
-    { id: "mynte", name: "Mynte", hue: 150, price: 250, f: "saturate(.8) brightness(1.15)" },
-    { id: "bringebaer", name: "Bringebær", hue: 320, price: 300 },
-    { id: "lakris", name: "Lakris", hue: 0, price: 400, f: "grayscale(1) brightness(.55) contrast(1.3)" },
-    { id: "regnbue", name: "Regnbue", img: "hero_rainbow", price: 500 },
-    // Dyr og venner: genererte bilder (fig_*), med tegnede figurer (figurer.js) som reserve
-    { id: "strekmann", name: "Strekmann", img: "fig_strekmann", draw: "stick", price: 350, group: 1 },
-    { id: "jente", name: "Jente", img: "fig_jente", draw: "stick", price: 450, group: 1 },
-    { id: "gutt", name: "Gutt", img: "fig_gutt", draw: "stick", price: 450, group: 1 },
-    { id: "kanin", name: "Kanin", img: "fig_kanin", draw: "rabbit", price: 600, group: 1 },
-    { id: "katt", name: "Katt", img: "fig_katt", draw: "cat", price: 800, group: 1 },
-    { id: "mainecoon", name: "Maine coon", img: "fig_mainecoon", draw: "cat", price: 900, group: 1 },
-    { id: "hund", name: "Puddelvalp", img: "fig_hund", draw: "dog", price: 1000, group: 1 },
-    { id: "husky", name: "Huskyvalp", img: "fig_husky", draw: "dog", price: 1200, group: 1 },
-    { id: "hest", name: "Hest", img: "fig_hest", draw: "horse", price: 1400, group: 1 },
-    { id: "enhjorning", name: "Enhjørning", img: "fig_enhjorning", draw: "unicorn", price: 2000, group: 1 },
+    { id: "appelsin", name: "Appelsin", hue: 30, price: 25 },
+    { id: "sitron", name: "Sitron", hue: 68, price: 50, f: "saturate(1.6) brightness(1.2)" },
+    { id: "drue", name: "Drue", hue: 265, price: 75 },
+    { id: "mynte", name: "Mynte", hue: 150, price: 100, f: "saturate(.8) brightness(1.15)" },
+    { id: "bringebaer", name: "Bringebær", hue: 320, price: 125 },
+    { id: "lakris", name: "Lakris", hue: 0, price: 150, f: "grayscale(1) brightness(.55) contrast(1.3)" },
+    { id: "regnbue", name: "Regnbue", img: "hero_rainbow", price: 200 },
+    // Dyr og venner koster like mye (750), så man må jobbe litt for dem. Genererte bilder (fig_*), med tegnede figurer (figurer.js) som reserve
+    { id: "strekmann", name: "Strekmann", img: "fig_strekmann", draw: "stick", price: 750, group: 1 },
+    { id: "robot", name: "Robot", img: "fig_robot", draw: "robot", price: 750, group: 1 },
+    { id: "kanin", name: "Kanin", img: "fig_kanin", draw: "rabbit", price: 750, group: 1 },
+    { id: "dino", name: "Dino", img: "fig_dino", draw: "dino", price: 750, group: 1 },
+    { id: "katt", name: "Katt", img: "fig_katt", draw: "cat", price: 750, group: 1 },
+    { id: "mainecoon", name: "Maine coon", img: "fig_mainecoon", draw: "cat", price: 750, group: 1 },
+    { id: "hund", name: "Puddelvalp", img: "fig_hund", draw: "dog", price: 750, group: 1 },
+    { id: "husky", name: "Huskyvalp", img: "fig_husky", draw: "dog", price: 750, group: 1 },
+    { id: "hest", name: "Hest", img: "fig_hest", draw: "horse", price: 750, group: 1 },
+    { id: "drage", name: "Drage", img: "fig_drage", draw: "dragon", price: 750, group: 1 },
+    { id: "enhjorning", name: "Enhjørning", img: "fig_enhjorning", draw: "unicorn", price: 750, group: 1 },
   ];
   const skin = () => SKINS.find((k) => k.id === save.skin) || SKINS[0];
   const skinCss = (s) => [s.hue ? `hue-rotate(${s.hue}deg)` : "", s.f || ""].join(" ").trim() || "none";
@@ -61,7 +68,7 @@
   const NAMES = ["hero", "hero_happy", "hero_rainbow", "cake", "muffin", "donut", "macaron", "chocolate", "cotton", "spring",
     "star", "candy", "gummy", "heart", "rocket", "bg", "bg_sky", "bg_sunset", "bg_space",
     "fig_strekmann", "fig_kanin", "fig_katt", "fig_hund", "fig_hest", "fig_enhjorning",
-    "fig_jente", "fig_gutt", "fig_mainecoon", "fig_husky"];
+    "fig_robot", "fig_dino", "fig_drage", "fig_mainecoon", "fig_husky"];
   NAMES.forEach((n) => {
     const im = new Image();
     im.onload = () => { im.ok = true; if (n === "bg") makeFadedCake(); };
@@ -131,6 +138,8 @@
   // ---------- Skjermstørrelse ----------
   function resize() {
     const vw = window.innerWidth, vh = window.innerHeight;
+    // Skjult fane/vindu kan melde 0×0. Da blir høyden NaN og bakgrunnstegningen krasjer – behold forrige størrelse.
+    if (!(vw > 0 && vh > 0)) return;
     // På liggende skjerm (PC) holder vi litt luft over og under spillet.
     const pad = vw > vh ? Math.round(vh * 0.05) : 0;
     const ah = vh - 2 * pad;
@@ -154,10 +163,12 @@
     t: 0, camY: 0, startY: 0, maxH: 0, stars: 0, candy: 0, hearts: 3, right: 0, total: 0, streak: 0, zone: 0,
     plats: [], items: [], parts: [], texts: [], lastY: 0, nextStarY: 0, shake: 0,
   };
-  const P = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 46, face: 1, squash: 0, rocket: 0, safe: 0 };
-  // Sukkerraketten (riktig svar) løfter ca. 600 px = 50 m: 850·0,42 under brenningen + 850²/(2·1500) etterpå.
-  // Det er en firedel av den første raketten (1500 i 1,1 s ≈ 2400 px = 200 m). Vanlig hopp er ca. 230 px = 19 m.
-  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, ROCKET_TIME = 0.42, SPEED = 410;
+  const P = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 46, face: 1, squash: 0, rocket: 0, rocketV: 0, safe: 0 };
+  // Sukkerraketten (riktig svar) løfter ca. 600 px = 50 m: 420·1,28 under brenningen + 420²/(2·1500) etterpå.
+  // Den går rolig, så barnet rekker å se at figuren flyr (ca. 1,6 s til toppen). Vanlig hopp er ca. 230 px = 19 m.
+  // ROCKET brukes av den raskere raketten når man når toppen av universet.
+  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, SPEED = 410;
+  const ANSWER_ROCKET = -420, ANSWER_ROCKET_TIME = 1.28;
   const CANDY_RIGHT = 10, CANDY_TRY = 2; // godterier for riktig svar og for å prøve
 
   const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
@@ -227,9 +238,10 @@
         G.nextStarY = G.lastY - rnd(STAR_GAP[0], STAR_GAP[1]);
       }
     }
+    // Plattformer som har forsvunnet helt under skjermkanten fjernes, så man ikke reddes av noe usynlig.
     const cut = G.camY + H + 200;
-    G.plats = G.plats.filter((p) => p.y < cut);
-    G.items = G.items.filter((it) => (it.plat ? it.plat.y : it.y) < cut && !it.gone);
+    G.plats = G.plats.filter((p) => p.y - p.h / 2 < G.camY + H);
+    G.items = G.items.filter((it) => (it.plat ? G.plats.includes(it.plat) : it.y < cut) && !it.gone);
   }
 
   // ---------- Styring ----------
@@ -281,7 +293,7 @@
     if (P.x < -24) P.x = W + 24; else if (P.x > W + 24) P.x = -24;
 
     if (P.rocket > 0) {
-      P.rocket -= dt; P.vy = ROCKET;
+      P.rocket -= dt; P.vy = P.rocketV || ROCKET;
       if (P.rocket <= 0) P.safe = 0.5;
       if (!save.calm || Math.random() < 0.4) for (let i = 0; i < 2; i++) G.parts.push({ x: P.x + rnd(-8, 8), y: P.y + 50, vx: rnd(-60, 60), vy: rnd(150, 320), life: 0.6, max: 0.6, c: ["#ffd23f", "#ff9a3c", "#4aa3ff"][i % 3], r: rnd(4, 9) });
     } else P.vy += GRAV * dt;
@@ -541,8 +553,8 @@
     else if (G.state === "menu") { G.t += dt; G.camY -= 30 * dt; generate(); }
     // Ristingen ebber ut også når spillet står stille (f.eks. etter game over) – over ca. 2 sekunder.
     if (G.state !== "play") G.shake = Math.max(0, G.shake - 0.2 * dt);
-    draw();
-    requestAnimationFrame(loop);
+    // Neste bilde bestilles uansett, så én feil i tegningen ikke fryser hele spillet
+    try { draw(); } finally { requestAnimationFrame(loop); }
   }
 
   // ---------- HUD og skjermer ----------
@@ -601,7 +613,7 @@
     G.candy += bonus; save.tops = (save.tops || 0) + 1; save.reached = NZ - 1; persist();
     showZone(zi, `Du nådde toppen av universet! +${bonus} godterier`);
     SFX.rocket(); SFX.right();
-    P.rocket = Math.max(P.rocket, 1); P.safe = 1.5;
+    P.rocket = Math.max(P.rocket, 1); P.rocketV = ROCKET; P.safe = 1.5;
     for (let k = 0; k < 4; k++) setTimeout(() => burst(rnd(60, W - 60), P.y - rnd(0, 300), ["#ffd23f", "#ff7eb6", "#4aa3ff", "#34c39c"], 30), k * 250);
     updateHud();
     if (autoRead()) setTimeout(() => speak(`Hurra! Du nådde toppen av universet! Du får ${bonus} godterier. Nå starter runde 2.`), 400);
@@ -855,7 +867,7 @@
     stopSpeech();
     G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
     startPlayTime(curQ.ok ? PLAY_RIGHT : PLAY_WRONG);
-    if (curQ.ok) { P.rocket = ROCKET_TIME; floatText(P.x, P.y - 50, `+${CANDY_RIGHT}`); SFX.candy(); SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
+    if (curQ.ok) { P.rocket = ANSWER_ROCKET_TIME; P.rocketV = ANSWER_ROCKET; floatText(P.x, P.y - 50, `+${CANDY_RIGHT}`); SFX.candy(); SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
     else { P.vy = SPRING * 0.8; P.safe = 1; }
   };
   $("speak").onclick = () => curQ && speak(questionSpeech(curQ));
@@ -1186,6 +1198,43 @@
   Object.entries(outsideBack).forEach(([scr, btn]) => $(scr).addEventListener("click", (e) => { if (e.target === e.currentTarget) $(btn).click(); }));
   document.querySelectorAll(".screen").forEach((s) => s.addEventListener("scroll", moreHint, { passive: true }));
   $("moreHint").onclick = () => { const el = document.querySelector(".screen.on"); if (el) el.scrollBy({ top: el.clientHeight * 0.7, behavior: "smooth" }); };
+
+  // Klikk-og-dra for å bla i menyene med mus (fingre blar allerede av seg selv).
+  // Finner nærmeste element som faktisk kan scrolles; et dra som flytter mer enn noen få piksler blir scrolling og ikke et klikk.
+  const scrollParent = (el) => {
+    for (; el && el !== document.body; el = el.parentElement) {
+      const oy = getComputedStyle(el).overflowY;
+      if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1) return el;
+      if (el.classList.contains("screen")) return null;
+    }
+    return null;
+  };
+  let drag = null, dragEndedAt = 0;
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch" || e.button !== 0 || !e.target.closest(".screen.on")) return;
+    if (e.target.closest("input, select, textarea")) return;
+    const el = scrollParent(e.target);
+    if (el) drag = { el, id: e.pointerId, y: e.clientY, top: el.scrollTop, moved: false };
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dy) < 6) return;
+    if (!drag.moved) { drag.moved = true; document.body.classList.add("dragScroll"); }
+    drag.el.scrollTop = drag.top - dy;
+    e.preventDefault();
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.moved) dragEndedAt = performance.now();
+    document.body.classList.remove("dragScroll");
+    drag = null;
+  };
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
+  // Etter et dra skal ikke slippet regnes som et klikk på knappen/bakgrunnen under musa
+  document.addEventListener("click", (e) => { if (performance.now() - dragEndedAt < 50) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("dragstart", (e) => { if (e.target.closest(".screen")) e.preventDefault(); });
 
   // Startskjermen viser plattformer som glir forbi i bakgrunnen
   newGame(startZone()); G.state = "menu";

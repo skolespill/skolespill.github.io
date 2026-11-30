@@ -143,6 +143,52 @@
       cheek(x, 27, -54);
     },
     unicorn(x, j) { DRAW.horse(x, j, true); },
+
+    // Tøff grønn T-rex, eller mørkeblå drage med vinger og horn
+    dino(x, j, dragon) {
+      x.lineWidth = 3;
+      const c = dragon ? "#4a4fb8" : "#3f9a4a", b = dragon ? "#8a7be0" : "#b9d86a", s = dragon ? "#2a2440" : "#ff8a2a";
+      const lg = j ? 3 : 0;
+      // hale
+      x.fillStyle = c; x.beginPath(); x.moveTo(-10, -30); x.quadraticCurveTo(-34, -26, -36, j ? -18 : -8); x.quadraticCurveTo(-24, -12, -6, -14); x.closePath(); x.fill(); x.stroke();
+      if (dragon) { x.fillStyle = s; x.beginPath(); x.moveTo(-36, j ? -18 : -8); x.lineTo(-44, j ? -22 : -12); x.lineTo(-40, j ? -12 : -2); x.closePath(); x.fill(); x.stroke(); }
+      // rygg-pigger
+      x.fillStyle = s; [[-14, -36], [-4, -42], [6, -46]].forEach(([px, py]) => { x.beginPath(); x.moveTo(px - 5, py + 4); x.lineTo(px, py - 6); x.lineTo(px + 5, py + 4); x.closePath(); x.fill(); x.stroke(); });
+      // vinge
+      if (dragon) { x.fillStyle = s; x.beginPath(); x.moveTo(-4, -34); x.lineTo(-20, j ? -60 : -54); x.lineTo(-14, -42); x.lineTo(-24, -44); x.closePath(); x.fill(); x.stroke(); }
+      // bein
+      blob(x, -8, -6 + lg * 0.3, 7, 8, c); blob(x, 8, -6 - lg * 0.3, 7, 8, c);
+      blob(x, -5, -1, 8, 4, c); blob(x, 11, -1, 8, 4, c);
+      blob(x, 0, -24, 16, 17, c);                              // kropp
+      blob(x, 4, -22, 9, 11, b);                               // mage
+      blob(x, 14, -30, 4, 2.5, c, -0.5);                       // liten arm
+      blob(x, 10, -48, 17, 14, c);                             // hode
+      if (dragon) { x.fillStyle = s; [[4, -60], [14, -61]].forEach(([hx, hy]) => { x.beginPath(); x.moveTo(hx - 3, hy + 2); x.lineTo(hx - 1, hy - 8); x.lineTo(hx + 3, hy + 2); x.closePath(); x.fill(); x.stroke(); }); }
+      x.fillStyle = INK; x.beginPath(); x.arc(24, -50, 1.3, 0, 7); x.fill();
+      eye(x, 14, -52, 3.4);
+      x.lineWidth = 2.2; smile(x, 18, -40, 6);
+      cheek(x, 20, -44);
+    },
+    dragon(x, j) { DRAW.dino(x, j, true); },
+
+    // Kamprobot i grå og rød rustning, med antenne og skjermansikt
+    robot(x, j) {
+      x.lineWidth = 3;
+      const m = "#6b7280", bl = "#d8403a";
+      x.lineWidth = 3; x.beginPath(); x.moveTo(0, -64); x.lineTo(0, j ? -78 : -74); x.stroke();
+      blob(x, 0, j ? -80 : -76, 4.5, 4.5, "#ff5a5a");
+      const arm = j ? -14 : 4;
+      x.lineWidth = 4; x.beginPath(); x.moveTo(-14, -28); x.lineTo(-22, -24 + arm); x.moveTo(14, -28); x.lineTo(22, -24 + arm); x.stroke();
+      x.lineWidth = 3;
+      blob(x, -22, -24 + arm, 4, 4, bl); blob(x, 22, -24 + arm, 4, 4, bl);
+      blob(x, -8, -4, 6, 5, "#555"); blob(x, 8, -4, 6, 5, "#555");   // hjul
+      x.fillStyle = bl; x.beginPath(); x.roundRect(-14, -36, 28, 28, 6); x.fill(); x.stroke();
+      blob(x, 0, -22, 4, 4, "#7fe0ff");
+      x.fillStyle = m; x.beginPath(); x.roundRect(-17, -64, 34, 28, 9); x.fill(); x.stroke();
+      x.fillStyle = "#24324a"; x.beginPath(); x.roundRect(-12, -59, 24, 18, 5); x.fill(); x.stroke();
+      eye(x, 5, -52, 2.8); eye(x, -5, -52, 2.8);
+      x.save(); x.strokeStyle = "#7fe0ff"; x.lineWidth = 2; smile(x, 0, -44, 5); x.restore();
+    },
   };
 
   const Figurer = {
