@@ -1,0 +1,216 @@
+window.EVENTYR = window.EVENTYR || [];
+
+window.EVENTYR.push({
+  id: "polkastjerne",
+  tittel: "Polka og den lille stjerna",
+  kilde: "Ny fortelling skrevet for Polkahopp",
+  lett: {
+    setninger: [
+      "Polka er en liten polkagris.",
+      "Han bor på juletreet i stua.",
+      "Øverst på treet sitter en liten stjerne.",
+      "På lille julaften slutter stjerna å skinne.",
+      "Så faller hun ned bak sofaen.",
+      "Polka hopper ned fra treet.",
+      "Hopp, hopp, forbi katten Pus!",
+      "Pus gjesper og sover videre.",
+      "Polka hopper forbi peisen og strømpene.",
+      "Bak sofaen er det mørkt og støvete.",
+      "Der ligger den lille stjerna og gråter.",
+      "Ella og Noah finner dem begge.",
+      "De tørker støvet av stjerna.",
+      "Noah setter henne på toppen igjen.",
+      "På julaften skinner stjerna klarere enn før.",
+      "Polka smiler fra grenen sin."
+    ],
+    sporsmal: [
+      { etter: 3, q: "Hvor bor Polka?", valg: ["I en godtepose", "På juletreet i stua", "Under senga"], a: "På juletreet i stua", ex: "Det står i fortellingen: «Han bor på juletreet i stua.»" },
+      { etter: 8, q: "Hvem hopper Polka forbi?", valg: ["Katten Pus", "En hund", "En mus"], a: "Katten Pus", ex: "Det står i fortellingen: «Hopp, hopp, forbi katten Pus!»" },
+      { etter: 15, q: "Når skinner stjerna igjen?", valg: ["Til påske", "Om sommeren", "På julaften"], a: "På julaften", ex: "Det står i fortellingen: «På julaften skinner stjerna klarere enn før.»" }
+    ]
+  },
+  vanlig: {
+    setninger: [
+      "I en koselig stue i en liten norsk by sto det et stort, grønt juletre.",
+      "Midt blant kulene og glitteret hang Polka, en liten polkagris med røde og hvite striper.",
+      "Polka var ingen vanlig polkagris, for når menneskene sov, kunne han hoppe og snakke.",
+      "Helt øverst på toppen av treet satt den lille stjerna, og hun var Polkas beste venn.",
+      "Hver kveld lyste hun som et lite fyrtårn over hele stua.",
+      "Men på lille julaften skjedde det noe rart.",
+      "Stjerna blinket svakt, én gang, to ganger, og så ble hun helt mørk.",
+      "«Jeg er så sliten,» hvisket hun, og så vippet hun over kanten og falt.",
+      "Polka så henne trille ned mellom grenene og forsvinne bak den store sofaen.",
+      "«Ikke vær redd, jeg kommer!» ropte Polka og tok sats.",
+      "Han hoppet fra gren til gren til han landet mykt på teppet.",
+      "På teppet lå katten Pus og sov, rund og varm som en bolle.",
+      "Polka hoppet så stille han kunne, men Pus åpnet det ene øyet og kikket nysgjerrig på ham.",
+      "«Skal du noe sted, lille stokk?» mumlet Pus, men så sovnet han igjen.",
+      "Videre hoppet Polka forbi peisen, der gløden knitret og varmet hele rommet.",
+      "Over peisen hang fem julestrømper på rad, én til hver i familien og én til Pus.",
+      "Strømpene vaiet litt, som om de vinket og ønsket ham lykke til.",
+      "Til slutt krøp Polka inn i mørket bak sofaen, der det luktet støv og gamle pepperkaker.",
+      "Der lå stjerna, liten og grå, ved siden av en glemt legokloss.",
+      "«Jeg klarer ikke å skinne mer,» sa hun lavt, «jeg har brukt opp alt lyset mitt.»",
+      "Polka prøvde å dytte henne, men hun var altfor tung for en liten polkagris.",
+      "Akkurat da hørte han skritt i trappa, og Ella og Noah kom tuslende i pysjamas.",
+      "«Se, stjerna har falt ned!» sa Ella og la seg på magen for å nå bak sofaen.",
+      "Noah fant polkagrisen også, og han lurte veldig på hvordan den hadde havnet der.",
+      "Barna pusset stjerna forsiktig med et mykt håndkle til hun glinset.",
+      "Så hjalp pappa dem med å sette henne tilbake på toppen av treet.",
+      "Ella hengte Polka på grenen rett under, så de to vennene kunne være sammen.",
+      "Neste kveld var det julaften, og hele familien samlet seg rundt treet.",
+      "Da lysene ble tent, begynte stjerna å skinne klarere enn noen gang før.",
+      "«Det var vennskapet som ga meg lyset tilbake,» hvisket hun til Polka.",
+      "Polka bare smilte, og i sofaen ved peisen malte Pus fornøyd."
+    ],
+    sporsmal: [
+      { etter: 8, q: "Hvor falt stjerna?", valg: ["Ned i peisen", "Bak den store sofaen", "Ut av vinduet"], a: "Bak den store sofaen", ex: "Det står i fortellingen: «Polka så henne trille ned mellom grenene og forsvinne bak den store sofaen.»" },
+      { etter: 16, q: "Hvorfor tror du Polka hoppet så stille forbi Pus?", valg: ["Han var redd for peisen", "Han skulle spise middag", "Han ville ikke vekke katten"], a: "Han ville ikke vekke katten", ex: "Pus lå og sov, så Polka ville nok ikke vekke ham." },
+      { etter: 23, q: "Hvem kom og hjalp Polka bak sofaen?", valg: ["Ella og Noah", "Mamma og pappa", "Katten Pus"], a: "Ella og Noah", ex: "Det står i fortellingen: «Akkurat da hørte han skritt i trappa, og Ella og Noah kom tuslende i pysjamas.»" },
+      { etter: 30, q: "Hva tror du stjerna mente med at vennskapet ga henne lyset tilbake?", valg: ["At hun fikk nye batterier", "At hjelpen fra vennene gjorde henne glad og sterk", "At peisen varmet henne opp"], a: "At hjelpen fra vennene gjorde henne glad og sterk", ex: "Polka, Ella og Noah hjalp henne, og det ga henne nytt lys." }
+    ]
+  }
+});
+
+window.EVENTYR.push({
+  id: "kornbandet",
+  tittel: "Fuglenes julefest",
+  kilde: "Ny fortelling skrevet for Polkahopp",
+  lett: {
+    setninger: [
+      "Det er vinter på gården.",
+      "Snøen ligger tykk og hvit.",
+      "Den lille spurven Pip fryser.",
+      "Han er også veldig sulten.",
+      "De andre fuglene er sultne også.",
+      "Ella ser fuglene fra vinduet.",
+      "Kusinen Lily er på besøk.",
+      "Hun kommer fra Minnesota i Amerika.",
+      "Jentene henter et stort kornband.",
+      "De henger det på en høy stang.",
+      "Lily fyller fuglebrettet med frø.",
+      "Nå kommer fuglene flyvende.",
+      "De spiser og kvitrer og synger.",
+      "Det er julefest for fuglene!",
+      "«Vi mater fuglene hjemme også,» sier Lily.",
+      "Pip er ikke sulten lenger."
+    ],
+    sporsmal: [
+      { etter: 4, q: "Hva heter den lille spurven?", valg: ["Pus", "Pip", "Polka"], a: "Pip", ex: "Det står i fortellingen: «Den lille spurven Pip fryser.»" },
+      { etter: 9, q: "Hvor kommer Lily fra?", valg: ["Minnesota i Amerika", "Bergen", "Sverige"], a: "Minnesota i Amerika", ex: "Det står i fortellingen: «Hun kommer fra Minnesota i Amerika.»" },
+      { etter: 15, q: "Hva gjør Lily med fuglebrettet?", valg: ["Hun maler det", "Hun tar det inn", "Hun fyller det med frø"], a: "Hun fyller det med frø", ex: "Det står i fortellingen: «Lily fyller fuglebrettet med frø.»" }
+    ]
+  },
+  vanlig: {
+    setninger: [
+      "Det hadde snødd i tre dager på den lille gården mellom de hvite åsene.",
+      "Gjerdene var borte under snøen, og låvetaket så ut som en stor kremkake.",
+      "Oppe i en gammel bjørk satt den lille spurven Pip og skalv i den kalde vinden.",
+      "Fjærene hans var blåst opp, så han så ut som en liten grå ball.",
+      "«Jeg har ikke funnet et eneste frø i dag,» pep han til kjøttmeisen ved siden av.",
+      "«Ikke jeg heller,» svarte kjøttmeisen, «snøen har gjemt all maten vår.»",
+      "Også dompappen, gråspurvene og den lille blåmeisen satt stille og sultne i treet.",
+      "Inne i det varme våningshuset satt Ella ved kjøkkenvinduet og så ut.",
+      "Ved siden av henne satt kusinen Lily, som var på juleferie fra Minnesota i Amerika.",
+      "«Se på de små fuglene,» sa Ella, «de ser så kalde og triste ut.»",
+      "Lily presset nesen mot ruta og nikket alvorlig.",
+      "«Kan vi ikke gi dem noe å spise?» spurte hun.",
+      "Ella smilte, for hun visste nøyaktig hva bestefar pleide å gjøre hver jul.",
+      "Jentene tok på seg votter, luer og tykke støvler og løp ut i snøen.",
+      "Inne på låven fant de et stort kornband som bestefar hadde spart siden høsten.",
+      "«Hva er det?» spurte Lily, som aldri hadde sett noe lignende før.",
+      "«Det er et kornband, en julegave til fuglene,» forklarte Ella stolt.",
+      "Sammen bar de kornbandet ut på tunet og bandt det fast på toppen av en høy stang.",
+      "Etterpå fylte Lily fuglebrettet med solsikkefrø, havre og noen små biter av eple.",
+      "Så gikk jentene inn igjen og satte seg ved vinduet for å vente.",
+      "Det tok ikke lang tid før Pip fikk øye på det gylne kornbandet.",
+      "«Mat!» kvitret han så høyt han kunne, «kom, alle sammen, det er mat!»",
+      "Snart flagret det fugler fra alle kanter, og stanga ble full av små vinger.",
+      "Kjøttmeisen hang opp ned og plukket korn, og dompappen lyste rød på fuglebrettet.",
+      "Fuglene spiste, kvitret og sang, som om de hadde sitt eget julebord.",
+      "«Hjemme i Minnesota henger vi også opp mat til fuglene om vinteren,» fortalte Lily.",
+      "«Bestemoren min har et fuglebrett utenfor kjøkkenet, og dit kommer det knallrøde kardinalfugler.»",
+      "«Så fuglene feirer jul både i Norge og i Amerika,» sa Ella og lo.",
+      "Da det begynte å skumre, satt Pip mett og varm inne i den tette granhekken.",
+      "Han kvitret en liten takk mot det opplyste kjøkkenvinduet før han sovnet."
+    ],
+    sporsmal: [
+      { etter: 6, q: "Hvorfor var fuglene så sultne?", valg: ["Snøen hadde gjemt maten deres", "De hadde glemt å spise", "Katten hadde tatt maten"], a: "Snøen hadde gjemt maten deres", ex: "Kjøttmeisen sier at snøen har gjemt all maten deres." },
+      { etter: 16, q: "Hvorfor tror du Lily ikke visste hva et kornband var?", valg: ["Hun hadde vondt i øynene", "Det er en norsk skikk hun ikke kjente", "Hun ville bare tulle"], a: "Det er en norsk skikk hun ikke kjente", ex: "Lily kommer fra Amerika, og der er kornband ikke så vanlig." },
+      { etter: 22, q: "Hva fylte Lily fuglebrettet med?", valg: ["Brød og ost", "Pepperkaker", "Solsikkefrø, havre og biter av eple"], a: "Solsikkefrø, havre og biter av eple", ex: "Det står i fortellingen: «Etterpå fylte Lily fuglebrettet med solsikkefrø, havre og noen små biter av eple.»" },
+      { etter: 29, q: "Hva fortalte Lily om fuglene i Minnesota?", valg: ["At det ikke finnes fugler der", "At de også får mat om vinteren", "At de flyr til Norge"], a: "At de også får mat om vinteren", ex: "Lily sier at de også henger opp mat til fuglene om vinteren hjemme i Minnesota." }
+    ]
+  }
+});
+
+window.EVENTYR.push({
+  id: "nordlyset",
+  tittel: "Reisen under nordlyset",
+  kilde: "Ny fortelling skrevet for Polkahopp",
+  lett: {
+    setninger: [
+      "Det er julaften og sent på kvelden.",
+      "Noah ligger i senga, men får ikke sove.",
+      "Han ser ut av vinduet.",
+      "På himmelen danser grønt nordlys.",
+      "Plutselig banker det på ruta.",
+      "Det er Polka, den lille polkagrisen!",
+      "«Bli med på tur!» sier Polka.",
+      "Utenfor står en liten kjelke.",
+      "Kjelken flyr opp mot himmelen.",
+      "De ser hus med fargerike lys.",
+      "I skogen står det reinsdyr.",
+      "En rød rev vifter med halen.",
+      "Kirkeklokkene ringer over hele bygda.",
+      "Om morgenen våkner Noah i senga si.",
+      "På puta ligger en polkagris.",
+      "Var det bare en drøm?"
+    ],
+    sporsmal: [
+      { etter: 3, q: "Hva danser på himmelen?", valg: ["Snøfnugg", "Nordlys", "Fugler"], a: "Nordlys", ex: "Det står i fortellingen: «På himmelen danser grønt nordlys.»" },
+      { etter: 8, q: "Hva reiser Noah og Polka med?", valg: ["En kjelke", "En bil", "Et tog"], a: "En kjelke", ex: "Det står i fortellingen: «Kjelken flyr opp mot himmelen.»" },
+      { etter: 15, q: "Hva ligger på puta til Noah?", valg: ["En stjerne", "En bok", "En polkagris"], a: "En polkagris", ex: "Det står i fortellingen: «På puta ligger en polkagris.»" }
+    ]
+  },
+  vanlig: {
+    setninger: [
+      "Det var julaften, og klokka hadde for lengst passert leggetid.",
+      "Noah lå under dyna og vred seg fra side til side.",
+      "Han tenkte på gavene, på ribba, på pepperkakene og på alt det fine som hadde skjedd i dag.",
+      "«Jeg får aldri sove,» sukket han og satte seg opp i senga.",
+      "Gjennom vinduet så han et svakt grønt lys som beveget seg over himmelen.",
+      "Han krøp bort til vinduet og ble stående med munnen åpen.",
+      "Nordlyset bølget over himmelen som grønne og lilla gardiner i vinden.",
+      "Plutselig hørte han et lite «tikk, tikk» mot ruta.",
+      "Ute på vinduskarmen sto en liten polkagris med røde og hvite striper og vinket.",
+      "«Hei, Noah, jeg heter Polka,» sa polkagrisen, «og i natt skal du få se julenatta fra lufta.»",
+      "Før Noah rakk å svare, var han kledd i boblejakke og satt på en liten trekjelke.",
+      "Polka hoppet opp foran ham, og kjelken løftet seg lett fra snøen.",
+      "De suste opp over hagen, over fjøstaket og høyt over den lille bygda.",
+      "Under dem glødet husene med lysslynger i rødt, grønt, blått og gult.",
+      "Ett hus hadde så mange fargerike lys at det så ut som noe fra en amerikansk julefilm.",
+      "«Familien der har flyttet hit fra Texas,» forklarte Polka, «og de elsker julelys.»",
+      "Noah lo og vinket ned til en snømann som sto og voktet hagen deres.",
+      "Så fløy de inn over den mørke skogen, der snøen lå tung på grenene.",
+      "I en lysning sto en flokk reinsdyr og gnog på mose under snøen.",
+      "Den største reinen løftet hodet og så rett opp på dem med rolige, mørke øyne.",
+      "Litt lenger borte satt en rødrev på en stubbe, og halen hans lyste som en flamme i snøen.",
+      "«God jul, rev!» ropte Noah, og reven bøyde hodet som om han svarte.",
+      "Da de nærmet seg den hvite kirka, begynte kirkeklokkene å ringe.",
+      "Den dype klangen rullet over tak og trær, og nordlyset danset i takt med klokkene.",
+      "«Det er det fineste jeg har hørt,» hvisket Noah og lente seg mot Polka.",
+      "Han kjente at øynene ble tunge, og vinden sang en stille vuggesang for ham.",
+      "Neste morgen våknet Noah av at sola skinte inn gjennom gardinene.",
+      "Han lå i sin egen seng, under sin egen dyne, akkurat som før.",
+      "«Det var nok bare en drøm,» tenkte han og gned seg i øynene.",
+      "Men på puta, rett ved siden av hodet hans, lå en liten polkagris med røde og hvite striper.",
+      "Og under senga sto støvlene hans, og de var fortsatt våte av snø."
+    ],
+    sporsmal: [
+      { etter: 6, q: "Hvorfor fikk ikke Noah sove?", valg: ["Han var redd for mørket", "Han tenkte på alt det fine som hadde skjedd", "Han hadde vondt i magen"], a: "Han tenkte på alt det fine som hadde skjedd", ex: "Det står at han tenkte på gavene, ribba, pepperkakene og alt det fine som hadde skjedd." },
+      { etter: 15, q: "Hvordan kom Noah og Polka seg opp i lufta?", valg: ["På en flygende kjelke", "På ryggen til en rein", "Med et fly"], a: "På en flygende kjelke", ex: "Det står i fortellingen: «Polka hoppet opp foran ham, og kjelken løftet seg lett fra snøen.»" },
+      { etter: 23, q: "Hvilke dyr så Noah i skogen?", valg: ["Bjørner og ulver", "Ekorn og ugler", "Reinsdyr og en rev"], a: "Reinsdyr og en rev", ex: "Det står at han så en flokk reinsdyr og en rødrev på en stubbe." },
+      { etter: 30, q: "Hva tror du de våte støvlene viser?", valg: ["At Noah hadde vasket dem", "At turen kanskje ikke bare var en drøm", "At det hadde regnet inne"], a: "At turen kanskje ikke bare var en drøm", ex: "Støvlene var våte av snø, så kanskje Noah virkelig var ute i natt." }
+    ]
+  }
+});

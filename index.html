@@ -60,6 +60,8 @@
   const GAMES = [
     { id: "sukkerkick", navn: "Sukkerkick", fag: "Matte", trinn: [1, 2, 3, 4, 5, 6, 7], bilde: "spill/sukkerkick/assets/hero.png",
       tekst: "Hopp oppover gjennom kakeland og godteriverdener. Fang stjerner og løs matteoppgaver som passer for trinnet ditt." },
+    { id: "polkahopp", navn: "Polkahopp", fag: "Norsk", trinn: [1, 2, 3, 4, 5, 6, 7], bilde: "spill/polkahopp/assets/hero.png",
+      tekst: "Les ti juleeventyr sammen med Polka, polkagrisen som hopper fra ord til ord i lesefarten din." },
   ];
   document.getElementById("games").innerHTML = GAMES.map((g) => `
     <a class="game${g.snart ? " soon" : ""}" href="spill/${g.id}/">

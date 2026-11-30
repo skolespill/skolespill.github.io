@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Polkahopp – juleeventyr og lesing for 1.–7. trinn</title>
+<link rel="icon" href="assets/hero.png">
+<style>
+  :root {
+    --ink: #3a2622; --cream: #fffaf2; --line: #eedfd2;
+    --red: #e0473f; --red-d: #a82e2a; --green: #2fa36b; --green-d: #1d7a4e; --gold: #f2b53c; --gold-d: #c4861a;
+    --blue: #4a8fd9; --blue-d: #2c67a8; --gray: #a8968c; --gray-d: #7d6b62; --brown: #8a5a3c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1424; color: var(--ink); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+    font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif; font-weight: 700; }
+  #wrap { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+  canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  body.dragScroll, body.dragScroll * { user-select: none; cursor: grabbing !important; }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; padding: 16px; text-align: center; overflow-y: auto; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.on { display: flex; }
+  .dim { background: rgba(27, 20, 36, .5); }
+  /* Kortene: varm krem med et snev av rødt nederst, som julepapir */
+  .card { background: linear-gradient(165deg, rgba(255,251,244,.95) 0%, rgba(255,244,232,.94) 60%, rgba(255,232,226,.93) 100%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,.75); border-radius: 28px; padding: 22px 20px; width: 100%; max-width: 440px;
+    box-shadow: 0 8px 0 rgba(168,46,42,.22), 0 18px 44px rgba(40,10,10,.4), inset 0 2px 0 rgba(255,255,255,.9); }
+  h1 { font-size: 56px; margin: 0; line-height: 1; color: #fff; font-weight: 900; letter-spacing: .5px;
+    text-shadow: 0 4px 0 var(--red-d), 0 8px 14px rgba(0,0,0,.35); }
+  h2 { margin: 0 0 12px; font-size: 28px; font-weight: 900; color: var(--red-d); }
+  .sub { color: #fff; font-size: 18px; margin: 8px 0 14px; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  button { font: inherit; font-weight: 800; cursor: pointer; border: 0; border-radius: 16px; padding: 12px 18px; font-size: 21px; color: #fff;
+    background: var(--g, var(--c, var(--red))); box-shadow: 0 5px 0 var(--cd, var(--red-d)); transition: transform .06s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--cd, var(--red-d)); }
+  button svg { width: 1.1em; height: 1.1em; flex: none; }
+  button img { width: 1.4em; height: 1.4em; object-fit: contain; }
+  .blue { --c: var(--blue); --cd: var(--blue-d); } .green { --c: var(--green); --cd: var(--green-d); }
+  .gold { --c: var(--gold); --cd: var(--gold-d); } .gray { --c: var(--gray); --cd: var(--gray-d); }
+  .menu2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  button.soft { --c: #fbefe6; --cd: #e6cdbd; color: var(--red-d); --g: linear-gradient(180deg, #fff8f2, #f8e6da); }
+  #playBtn, #againBtn, #nextTale { --g: linear-gradient(180deg, #f2665c, #e0473f 60%, #d23c4f); --cd: #9e2a2a; text-shadow: 0 2px 0 rgba(120,20,20,.35); }
+  button.home { --c: transparent; --cd: transparent; color: #8f7a70; font-size: 17px; padding: 8px 12px; margin-top: 14px; }
+  button.home:hover { color: var(--red-d); }
+  button.big { font-size: 30px; padding: 14px 44px; border-radius: 22px; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .label { font-size: 20px; font-weight: 800; }
+  .grades { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 16px; }
+  .grades button { padding: 10px 0; font-size: 24px; --c: #f6e6dc; --cd: #dfc4b4; color: var(--red-d); --g: linear-gradient(180deg, #fff6f0, #f3dfd2); }
+  .grades button.sel { --c: var(--green); --cd: var(--green-d); color: #fff; --g: linear-gradient(180deg, #4cc489, #2fa36b); }
+  #heroBig { width: 120px; height: 120px; object-fit: contain; transform-origin: 50% 100%; animation: bob 1.1s linear infinite; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) scale(1.07, .93); animation-timing-function: ease-out; }
+    18%  { transform: translateY(-8px) scale(.96, 1.05); animation-timing-function: ease-out; }
+    50%  { transform: translateY(-24px) scale(1, 1); animation-timing-function: ease-in; }
+    82%  { transform: translateY(-8px) scale(.97, 1.04); animation-timing-function: ease-in-out; }
+  }
+  .calm #heroBig { animation-duration: 2.2s; }
+  .small { font-size: 15px; font-weight: 600; opacity: .8; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .info p { font-size: 15px; line-height: 1.4; margin: 10px 0; text-align: left; }
+  .info button { margin-top: 6px; width: 100%; }
+  #toast { position: absolute; left: 50%; top: 18%; transform: translate(-50%, 0); font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 var(--red-d), 0 5px 8px rgba(0,0,0,.35); pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; z-index: 30; }
+  #toast.on { opacity: 1; transform: translate(-50%, -12px); }
+  #moreHint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; align-items: center; gap: 6px; padding: 8px 18px;
+    border-radius: 999px; background: var(--red-d); color: #fff; font-weight: 900; font-size: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.2), 0 8px 18px rgba(40,10,10,.35);
+    cursor: pointer; z-index: 20; animation: moreBob 1.2s ease-in-out infinite; }
+  #moreHint.on { display: flex; }
+  @keyframes moreBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+
+  /* Bokhylla */
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 10px; }
+  .levels button { font-size: 18px; padding: 8px; --c: #f6e6dc; --cd: #dfc4b4; color: var(--red-d); --g: linear-gradient(180deg, #fff6f0, #f3dfd2); flex-direction: column; gap: 0; }
+  .levels button span { font-size: 13px; font-weight: 700; opacity: .85; }
+  .levels button.sel { --c: var(--green); --cd: var(--green-d); color: #fff; --g: linear-gradient(180deg, #4cc489, #2fa36b); }
+  .books { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px; padding: 2px; }
+  button.book { --c: #fff; --cd: #e3cfc2; color: var(--ink); flex-direction: column; align-items: stretch; padding: 0 0 8px; overflow: hidden; border: 3px solid var(--line); border-radius: 18px; gap: 4px; position: relative; text-align: left; }
+  button.book .cover { height: 92px; background: linear-gradient(160deg, #3c6e5a, #1f3d4a) center/cover; display: block; }
+  button.book b { font-size: 16px; line-height: 1.15; padding: 0 8px; font-weight: 900; color: var(--red-d); }
+  button.book .meta { font-size: 12px; padding: 0 8px; color: #8f7a70; font-weight: 700; }
+  button.book .badge { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; background: rgba(255,255,255,.92); border-radius: 10px; padding: 2px 5px; }
+  button.book .badge img { width: 20px; height: 20px; }
+  button.book .resume { position: absolute; top: 6px; left: 6px; background: var(--gold); color: #fff; font-size: 12px; border-radius: 8px; padding: 1px 7px; }
+
+  /* Leseskjermen: én setning om gangen */
+  #sRead { padding: 10px 12px 12px; justify-content: flex-start; gap: 10px; }
+  .rtop { width: 100%; display: flex; align-items: center; gap: 8px; }
+  .rtop button { padding: 8px 10px; border-radius: 14px; font-size: 16px; flex: none; }
+  .rtitle { flex: 1; min-width: 0; color: #fff; text-align: left; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+  .rtitle b { display: block; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.3); overflow: hidden; margin-top: 4px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f2b53c, #ffd77a); border-radius: 6px; transition: width .4s; }
+  /* Illustrasjonen har ingen ramme og tones ut i kantene, så den glir inn i stua bak */
+  #pic { width: 100%; max-width: 480px; margin: 0 -12px; height: clamp(110px, 27%, 262px); background: center/cover no-repeat; flex: none;
+    -webkit-mask-image: radial-gradient(ellipse 70% 72% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 70% 72% at 50% 50%, #000 55%, transparent 100%); }
+  /* Ingen boks bak teksten: hvit tekst med mørk kant, og bare en myk skygge bak så bakgrunnen ikke forstyrrer */
+  #sentCard { position: relative; width: 100%; max-width: 456px; flex: 1; min-height: 170px; display: flex; align-items: center; justify-content: center;
+    padding: 46px 18px 18px; background: radial-gradient(ellipse 62% 55% at 50% 55%, rgba(25,12,8,.55) 0%, rgba(25,12,8,.3) 55%, rgba(25,12,8,0) 100%); }
+  #sent { position: relative; font-size: var(--fs, 34px); line-height: 2.3; font-weight: 900; text-align: left; letter-spacing: .02em; word-spacing: .12em; color: #fff;
+    --o: #3a1f16;
+    text-shadow: 2px 0 0 var(--o), -2px 0 0 var(--o), 0 2px 0 var(--o), 0 -2px 0 var(--o), 1.5px 1.5px 0 var(--o), -1.5px 1.5px 0 var(--o), 1.5px -1.5px 0 var(--o), -1.5px -1.5px 0 var(--o), 0 4px 10px rgba(0,0,0,.6);
+    transition: opacity .3s, transform .3s; }
+  #sent.out { opacity: 0; transform: translateX(-30px); }
+  #sent.in { opacity: 0; transform: translateX(30px); transition: none; }
+  #sent .w { padding: 0 .1em; border-radius: .3em; cursor: pointer; transition: background .15s, color .15s, opacity .15s; }
+  #sent .w.read { color: #f3e2d4; opacity: .62; }
+  #sent .w.now { background: #ffe08a; color: var(--ink); text-shadow: none; box-shadow: 0 3px 0 #f2b53c, 0 6px 14px rgba(0,0,0,.35); }
+  #cane { position: absolute; width: 54px; height: 54px; object-fit: contain; pointer-events: none; z-index: 2; left: 0; top: 0; will-change: transform;
+    filter: drop-shadow(0 4px 3px rgba(0,0,0,.25)); }
+  .dock { width: 100%; max-width: 456px; border-radius: 22px; padding: 10px 12px; background: rgba(40,20,16,.28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.18); box-shadow: 0 10px 24px rgba(0,0,0,.25); flex: none; }
+  .dock .tempo { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .dock .tempo b { color: #ffe08a; }
+  .dock .row { flex-wrap: nowrap; gap: 8px; }
+  .dock .row button { padding: 10px 12px; font-size: 18px; border-radius: 14px; }
+  #rPlay { flex: 1; font-size: 22px !important; }
+  #rTts.off { --c: var(--gray); --cd: var(--gray-d); }
+  .tempo { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; color: #8f7a70; }
+  .tempo input { flex: 1; height: 34px; accent-color: var(--red); cursor: pointer; }
+  .tempo b { min-width: 92px; text-align: right; color: var(--red-d); font-size: 16px; white-space: nowrap; }
+
+  /* Spørsmål */
+  #qcard { max-width: 460px; position: relative; }
+  #candyPop { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; gap: 10px;
+    font-size: 64px; font-weight: 900; color: var(--brown); white-space: nowrap;
+    text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 3px 0 #fff, 0 6px 14px rgba(120,60,30,.35);
+    pointer-events: none; opacity: 0; z-index: 5; transform: translate(-50%, -50%); }
+  #candyPop img { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(120,60,30,.35)); }
+  #candyPop.on { animation: candyPop 1.8s ease-out forwards; }
+  @keyframes candyPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) translateY(20px) scale(.5); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    25% { transform: translate(-50%, -50%) scale(1); }
+    75% { opacity: 1; transform: translate(-50%, -50%) translateY(-10px); }
+    100% { opacity: 0; transform: translate(-50%, -50%) translateY(-40px); }
+  }
+  .qhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  #qtopic { font-size: 15px; color: #9c867b; text-align: left; }
+  .qbtns { display: flex; gap: 8px; flex: none; }
+  #speak, #qmute { font-size: 17px; padding: 8px 12px; border-radius: 14px; }
+  #qmute.off { --c: #e89a7e; --cd: #c0705a; }
+  #qtext { font-size: 28px; font-weight: 900; margin: 8px 0 14px; line-height: 1.3; }
+  .answers { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .answers button { --c: #fff; --cd: #ead8cc; color: var(--ink); font-size: 24px; padding: 14px 10px; min-height: 62px; border: 3px solid var(--line); }
+  .answers button.right { --c: #8fe3b0; --cd: #3fae6e; border-color: #4cc27f; }
+  .answers button.wrong { --c: #ffb0a8; --cd: #d26b60; border-color: #e88a80; }
+  .answers button.faded { opacity: .45; }
+  #qfeed { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 16px; font-size: 19px; font-weight: 700; line-height: 1.4; text-align: left; }
+  #qfeed.ok { display: block; background: #e3f8ea; }
+  #qfeed.no { display: block; background: #fff1dc; }
+  #qfeed b { font-size: 22px; font-weight: 900; display: block; margin-bottom: 4px; }
+  #qnext { margin-top: 14px; display: none; min-width: 240px; }
+  #qnext:disabled { --c: #a9dcc0; --cd: #86c2a4; cursor: default; transform: none; }
+  #qnext .ring { width: 1.3em; height: 1.3em; transform: rotate(-90deg); }
+  #qnext .ring circle { fill: none; stroke: rgba(255,255,255,.4); stroke-width: 4; }
+  #qnext .ring .fill { stroke: #fff; stroke-dasharray: 63; stroke-dashoffset: 63; stroke-linecap: round; animation: ring var(--dur) linear forwards; }
+  @keyframes ring { to { stroke-dashoffset: 0; } }
+  #qnext .ring.talk { animation: talkspin 1.1s linear infinite; }
+  #qnext .ring.talk .fill { stroke-dashoffset: 44; animation: none; }
+  @keyframes talkspin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+
+  /* Lister, butikk og innstillinger */
+  .list { text-align: left; max-height: 50vh; overflow-y: auto; margin: 8px 0 14px; }
+  .topic { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: #fff; margin-bottom: 8px; font-size: 18px; border: 2px solid var(--line); }
+  .topic .meta { margin-left: auto; font-size: 15px; color: #9c867b; white-space: nowrap; }
+  button.shopBig { --c: var(--green); --cd: var(--green-d); --g: linear-gradient(100deg, #3cb879, #2fa36b 55%, #2c8f86); width: 100%; margin-top: 16px; padding: 10px 12px; justify-content: flex-start; gap: 10px; text-align: left; }
+  button.shopBig > img { width: 48px; height: 48px; flex: none; }
+  .shopTxt { display: flex; flex-direction: column; line-height: 1.15; flex: 1; min-width: 0; }
+  .shopTxt b { font-size: 23px; font-weight: 900; }
+  .shopTxt span { font-size: 15px; font-weight: 700; opacity: .95; }
+  .wallet { background: #fff; color: var(--brown); border-radius: 14px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 22px; font-weight: 900; flex: none; }
+  .wallet img { width: 26px; height: 26px; }
+  button.shopBig.afford { animation: shopPulse 1.4s ease-in-out infinite; }
+  @keyframes shopPulse { 50% { transform: scale(1.035); } }
+  .calm button.shopBig.afford { animation: none; }
+  .shopIntro { font-size: 17px; color: #7a655c; margin: -4px 0 8px; }
+  .shopWallet { display: inline-flex; align-items: center; gap: 8px; background: #fff6ec; border: 3px solid #f2d2b2; border-radius: 18px; padding: 6px 16px; font-size: 22px; font-weight: 800; }
+  .shopWallet img { width: 36px; height: 36px; }
+  .shopWallet b { font-size: 30px; color: var(--brown); }
+  .shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 16px; }
+  .skin { background: #fff; border-radius: 18px; padding: 8px 4px; border: 3px solid var(--line); cursor: pointer; font-size: 16px; }
+  .skin.sel { border-color: var(--green); background: #eafaf1; }
+  .skin.can { border-color: var(--gold); background: #fff8e6; }
+  .skin.locked { opacity: .75; }
+  .skin img { width: 64px; height: 64px; object-fit: contain; display: block; margin: 0 auto 2px; }
+  .skin .price { font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .skin .price img { width: 20px; height: 20px; margin: 0; display: inline; }
+  .skin .buy { background: var(--gold); color: #fff; border-radius: 10px; padding: 2px 8px; margin-top: 3px; }
+  .skin .need { font-size: 13px; font-weight: 700; color: #9c867b; }
+  .shopHead { grid-column: 1 / -1; text-align: left; font-weight: 900; font-size: 18px; color: var(--red-d); margin: 6px 0 -2px; }
+  .stat { font-size: 22px; margin: 6px 0; } .stat b { color: var(--red-d); }
+  .overCandy { display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff6ec; border: 3px solid #f2d2b2; border-radius: 18px; padding: 8px 12px; margin: 10px 0 4px; font-size: 20px; font-weight: 800; }
+  .overCandy img { width: 40px; height: 40px; }
+  .overCandy b { color: var(--brown); }
+  .tip { background: #eafaf1; border-radius: 16px; padding: 10px 12px; margin-top: 10px; font-size: 17px; line-height: 1.35; }
+  .tip button { margin-top: 8px; font-size: 18px; padding: 8px 14px; }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4px; border-bottom: 2px solid var(--line); text-align: left; font-size: 19px; }
+  .setting:last-of-type { border-bottom: 0; }
+  .setting .hint { display: block; font-size: 14px; font-weight: 600; opacity: .7; }
+  .switch { position: relative; width: 62px; height: 34px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #e3d5cc; border-radius: 34px; transition: .2s; cursor: pointer; }
+  .switch span::before { content: ""; position: absolute; width: 26px; height: 26px; left: 4px; top: 4px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 2px 3px rgba(0,0,0,.2); }
+  .switch input:checked + span { background: var(--green); }
+  .switch input:checked + span::before { transform: translateX(28px); }
+  .setting:has(+ .vol) { border-bottom: 0; padding-bottom: 2px; }
+  .vol { display: flex; align-items: center; gap: 12px; padding: 0 4px 10px; border-bottom: 2px solid var(--line); font-size: 15px; color: #9c867b; }
+  .vol input { flex: 1; height: 34px; accent-color: var(--red); cursor: pointer; }
+  select { font: inherit; font-size: 16px; padding: 8px; border-radius: 12px; border: 2px solid var(--line); max-width: 100%; width: 100%; background: #fff; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+  <div id="toast"></div>
+  <div id="moreHint" role="button" aria-label="Bla ned for mer">▼ Bla ned for mer</div>
+
+  <!-- Start -->
+  <div class="screen on" id="sStart">
+    <img id="heroBig" src="assets/hero.png" alt="">
+    <h1>Polkahopp</h1>
+    <div class="sub">Les juleeventyr sammen med Polka</div>
+    <div class="card">
+      <div class="label">Hvilket trinn går du på?</div>
+      <div class="grades" id="grades"></div>
+      <button class="big" id="playBtn"></button>
+      <button class="shopBig" id="shopBtn">
+        <img src="assets/pepperkake.png" alt="">
+        <span class="shopTxt"><b>Julebutikken</b><span id="shopLine">Kjøp nye figurer for pepperkakene dine</span></span>
+        <span class="wallet"><img src="assets/pepperkake.png" alt="Pepperkaker"><span id="startCandy">0</span></span>
+      </button>
+      <div class="menu2">
+        <button class="soft" id="statsBtn">Fremgang</button>
+        <button class="soft" id="settingsBtn">Innstillinger</button>
+      </div>
+      <button class="home" onclick="location.href='../../'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>Tilbake til alle spill</button>
+      <div class="small" style="margin-top:12px" id="bestLine"></div>
+    </div>
+  </div>
+
+  <!-- Bokhylla -->
+  <div class="screen dim" id="sBooks">
+    <div class="card">
+      <h2>Velg et eventyr</h2>
+      <div class="levels" id="levels">
+        <button data-l="lett">Lett<span>Korte setninger</span></button>
+        <button data-l="vanlig">Vanlig<span>Lengre setninger</span></button>
+      </div>
+      <div class="books" id="bookList"></div>
+      <button class="gray" id="booksBack">Tilbake</button>
+    </div>
+  </div>
+
+  <!-- Lesing -->
+  <div class="screen" id="sRead">
+    <div class="rtop">
+      <button class="gray" id="rBack" aria-label="Tilbake til bokhylla"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="rtitle"><b id="rTitle"></b><div class="bar"><i id="rBar"></i></div></div>
+      <button class="gray" id="rSettings" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+    </div>
+    <div id="pic"></div>
+    <div id="sentCard"><img id="cane" src="assets/hero.png" alt=""><div id="sent"></div></div>
+    <div class="dock">
+      <div class="row">
+        <button class="gray" id="rPrev" aria-label="Forrige setning"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h2.5v14H6zM20 5.8v12.4c0 .8-.9 1.3-1.6.8L9.6 12.8a1 1 0 0 1 0-1.6l8.8-6.2c.7-.5 1.6 0 1.6.8z"/></svg></button>
+        <button class="green" id="rPlay"></button>
+        <button class="gray" id="rNext" aria-label="Neste setning"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 5h-2.5v14H18zM4 5.8v12.4c0 .8.9 1.3 1.6.8l8.8-6.2a1 1 0 0 0 0-1.6L5.6 5c-.7-.5-1.6 0-1.6.8z"/></svg></button>
+        <button class="blue" id="rTts"></button>
+      </div>
+      <div class="tempo"><span>Sakte</span><input type="range" id="tempo" min="0" max="100" step="0.5" aria-label="Hvor fort Polka hopper"><span>Fort</span><b id="tempoVal"></b></div>
+    </div>
+  </div>
+
+  <!-- Spørsmål -->
+  <div class="screen dim" id="sQuestion">
+    <div class="card" id="qcard">
+      <div id="candyPop"><img src="assets/pepperkake.png" alt=""><span></span></div>
+      <div class="qhead"><div id="qtopic"></div><div class="qbtns"><button class="gray" id="qmute"></button><button class="green" id="speak"></button></div></div>
+      <div id="qtext"></div>
+      <div class="answers" id="answers"></div>
+      <div id="qfeed"></div>
+      <button class="big green" id="qnext">Les videre</button>
+    </div>
+  </div>
+
+  <!-- Ferdig -->
+  <div class="screen dim" id="sDone">
+    <div class="card">
+      <img id="doneHero" src="assets/hero_happy.png" alt="" style="width:110px;height:110px;object-fit:contain">
+      <h2 id="doneTitle">Eventyret er ferdig!</h2>
+      <div class="stat" id="doneName" style="margin-top:-6px"></div>
+      <div class="stat">Ord du har lest: <b id="doneWords">0</b></div>
+      <div class="stat">Riktige svar: <b id="doneRight">0</b> av <b id="doneTotal">0</b></div>
+      <div class="overCandy"><img src="assets/pepperkake.png" alt=""><span>Du fikk <b id="doneCandy">0</b> pepperkaker!<br><span class="small" id="doneWallet"></span></span></div>
+      <div class="tip" id="doneTip"></div>
+      <div class="row" style="margin-top:16px"><button class="big" id="nextTale">Nytt eventyr</button></div>
+      <div class="row" style="margin-top:12px"><button class="gray" id="againBtn2">Les igjen</button><button class="gray" id="menuBtn">Meny</button></div>
+    </div>
+  </div>
+
+  <!-- Butikk -->
+  <div class="screen dim" id="sShop">
+    <div class="card">
+      <h2>Julebutikken</h2>
+      <div class="shopIntro">Du får pepperkaker når du leser og svarer. Bruk dem her til å kjøpe nye figurer!</div>
+      <div class="shopWallet"><img src="assets/pepperkake.png" alt="">Du har <b id="shopCandy">0</b> pepperkaker</div>
+      <div class="shop" id="shopList"></div>
+      <button id="shopBack">Ferdig</button>
+    </div>
+  </div>
+
+  <!-- Fremgang -->
+  <div class="screen dim" id="sStats">
+    <div class="card">
+      <h2>Fremgang</h2>
+      <div class="list" id="statList"></div>
+      <div class="row"><button class="gray" id="statsReset">Nullstill</button><button id="statsBack">Ferdig</button></div>
+    </div>
+  </div>
+
+  <!-- Info for voksne -->
+  <div class="screen dim" id="sInfo">
+    <div class="card info">
+      <h2>Om spillet</h2>
+      <div class="small">For foreldre og lærere</div>
+      <p><b>Hva:</b> Et lesespill med ti juleeventyr. Polka (en polkagris) hopper fra ord til ord i det tempoet du velger, så eleven kan lese med i jevn fart. Bare én setning vises om gangen, så det blir lettere å holde fokus.</p>
+      <p><b>Lesefart:</b> Tempoet stilles med glideren nederst på leseskjermen, i ord per minutt. Det lagres for hvert trinn. Starter på 20 ord i minuttet på 1. trinn, 30 på 3. trinn og 90 på 7. trinn. Trykk på et ord for å høre det og hoppe dit.</p>
+      <p><b>Les for meg:</b> Stemmen leser setningen mens Polka hopper med. Fint for de yngste, eller for å høre en setning en gang til.</p>
+      <p><b>Leseforståelse:</b> Underveis kommer det spørsmål om det man nettopp har lest. Feil svar gir ingen straff, bare en forklaring.</p>
+      <p><b>Tekstene:</b> Sju eventyr er gjenfortalt med egne ord etter gamle eventyr og fortellinger som er fri for opphavsrett (Asbjørnsen og Moe, Grimm, Dickens, Moore, Rydberg). Tre er nye fortellinger skrevet for spillet. Alle finnes i en lett og en vanlig versjon.</p>
+      <p><b>Personvern:</b> Ingen innlogging. Fremgangen lagres bare på denne enheten.</p>
+      <button id="infoBack">Ferdig</button>
+    </div>
+  </div>
+
+  <!-- Innstillinger -->
+  <div class="screen dim" id="sSettings">
+    <div class="card">
+      <h2>Innstillinger</h2>
+      <label class="setting"><span>Peisknitring<span class="hint">Lyden av bål i peisen</span></span><span class="switch"><input type="checkbox" id="optFire"><span></span></span></label>
+      <div class="vol"><span>Volum</span><input type="range" id="volFire" min="0" max="100" step="5" aria-label="Volum for peisknitring"></div>
+      <label class="setting"><span>Julemusikk<span class="hint">Spilledåse i menyene</span></span><span class="switch"><input type="checkbox" id="optMusic"><span></span></span></label>
+      <div class="vol"><span>Volum</span><input type="range" id="volMusic" min="0" max="100" step="5" aria-label="Volum for musikk"></div>
+      <label class="setting"><span>Musikk mens jeg leser<span class="hint">Av gir best ro til å lese</span></span><span class="switch"><input type="checkbox" id="optReadMusic"><span></span></span></label>
+      <label class="setting"><span>Lydeffekter<span class="hint">Lyd når du svarer og får pepperkaker</span></span><span class="switch"><input type="checkbox" id="optSfx"><span></span></span></label>
+      <div class="vol"><span>Volum</span><input type="range" id="volSfx" min="0" max="100" step="5" aria-label="Volum for lydeffekter"></div>
+      <label class="setting"><span>Lyd når Polka hopper<span class="hint">Et lite pling på hvert ord</span></span><span class="switch"><input type="checkbox" id="optHop"><span></span></span></label>
+      <div class="setting" style="display:block">
+        <div>Tekststørrelse</div>
+        <div class="vol" style="border:0;padding:6px 0 0"><span>Liten</span><input type="range" id="textSize" min="0.8" max="1.3" step="0.05" aria-label="Tekststørrelse"><span>Stor</span></div>
+      </div>
+      <label class="setting"><span>Les spørsmålene høyt<span class="hint">Spørsmål og svar leses opp av seg selv</span></span><span class="switch"><input type="checkbox" id="optRead"><span></span></span></label>
+      <label class="setting"><span>Rolig modus<span class="hint">Mindre snø og rolige animasjoner</span></span><span class="switch"><input type="checkbox" id="optCalm"><span></span></span></label>
+      <div class="setting" style="display:block">
+        <div>Stemme<span class="hint" id="voiceHint">Velg den stemmen som høres best ut</span></div>
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap"><select id="optVoice"></select><button class="blue" id="voiceTest" style="flex:none">Prøv</button></div>
+      </div>
+      <div class="stack" style="margin-top:14px"><button class="soft" id="infoBtn">Info</button><button id="settingsBack">Ferdig</button></div>
+    </div>
+  </div>
+</div>
+<script src="lyd.js?v=5"></script>
+<script src="eventyr_1.js?v=5"></script>
+<script src="eventyr_2.js?v=5"></script>
+<script src="eventyr_3.js?v=5"></script>
+<script src="game.js?v=5"></script>
+</body>
+</html>
