@@ -78,9 +78,15 @@ ASSETS = {
     "fig_enhjorning": ("a cute chibi white unicorn with a golden spiral horn and a pastel rainbow mane and tail, big "
                        "sparkling eyes, rosy cheeks, full body standing on all four hooves, side view facing right",
                        1024, 1024),
-    "fig_jente": ("a cute chibi little girl character with brown hair in two pigtails with pink bows, big sparkling "
-                  "eyes, rosy cheeks, happy smile, wearing a pink t-shirt, a purple skirt and sneakers, waving, "
-                  "full body standing, three-quarter view facing right", 1024, 1024),
+    # Jente og gutt: blanding av strekmannen (rundt hode, tynne strekarmer og -bein) og den gamle jenta.
+    "fig_jente": ("a cute chibi stick figure girl character, a big round head with skin-colored face, long bright "
+                  "blonde hair in two pigtails with pink bows, big sparkling eyes, rosy cheeks, happy smile, "
+                  "a small pink t-shirt and a purple skirt on a slim body, simple thick dark stick arms and legs, "
+                  "small pink sneakers, waving, full body standing, three-quarter view facing right", 1024, 1024),
+    "fig_gutt": ("a cute chibi stick figure boy character, a big round head with skin-colored face, short messy "
+                 "brown hair, wearing a red baseball cap, big sparkling eyes, rosy cheeks, happy smile, a small "
+                 "blue t-shirt and green shorts on a slim body, simple thick dark stick arms and legs, small red "
+                 "sneakers, waving, full body standing, three-quarter view facing right", 1024, 1024),
     "fig_mainecoon": ("a cute chibi fluffy maine coon mix kitten with long fur, grey white and black tabby stripes, "
                       "white chest and white paws, tufted pointy ears, big bushy striped tail, big sparkling eyes, "
                       "rosy cheeks, full body standing on all four paws, side view facing right", 1024, 1024),

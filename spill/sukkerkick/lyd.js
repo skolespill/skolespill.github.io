@@ -41,10 +41,19 @@
   }
   function applyVolumes(now) {
     if (!ctx) return;
-    const t = ctx.currentTime, k = now ? 0.01 : 0.4;
-    musicBus.gain.setTargetAtTime(st.music && !st.paused ? (st.calm ? 0.16 : 0.24) * volK(st.musicVol) : 0, t, k);
-    duckGain.gain.setTargetAtTime(st.duck ? 0.35 : 1, t, k);
-    sfxBus.gain.setTargetAtTime(st.sfx ? (st.calm ? 0.5 : 0.75) * volK(st.sfxVol) : 0, t, 0.01);
+    const t = ctx.currentTime, k = 0.4;
+    const mv = st.music && !st.paused ? (st.calm ? 0.16 : 0.24) * volK(st.musicVol) : 0;
+    const dv = st.duck ? 0.35 : 1;
+    const sv = st.sfx ? (st.calm ? 0.5 : 0.75) * volK(st.sfxVol) : 0;
+    if (now) {
+      // Ved oppstart settes nivået direkte. En GainNode starter på 1 (full styrke), og en glidende overgang
+      // derfra gjorde at musikken først var høy og så sank.
+      [[musicBus, mv], [duckGain, dv], [sfxBus, sv]].forEach(([b, v]) => { b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(v, t); b.gain.value = v; });
+    } else {
+      musicBus.gain.setTargetAtTime(mv, t, k);
+      duckGain.gain.setTargetAtTime(dv, t, k);
+      sfxBus.gain.setTargetAtTime(sv, t, 0.01);
+    }
     syncFile();
   }
 

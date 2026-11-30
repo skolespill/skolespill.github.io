@@ -98,10 +98,29 @@
   #gameOver.on img { opacity: 1; }
   .calm #gameOver div { transition: opacity .4s; transform: none; }
   #toast { position: absolute; left: 50%; top: 22%; transform: translate(-50%, 0); font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 #5b3f8c, 0 5px 8px rgba(0,0,0,.3); pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; }
+  /* Hint nederst når en meny er lengre enn skjermen og kan blas ned */
+  #moreHint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; align-items: center; gap: 6px; padding: 8px 18px;
+    border-radius: 999px; background: var(--purple-d); color: #fff; font-weight: 900; font-size: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.2), 0 8px 18px rgba(40,20,80,.35);
+    cursor: pointer; z-index: 20; animation: moreBob 1.2s ease-in-out infinite; }
+  #moreHint.on { display: flex; }
+  @keyframes moreBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
   #toast.on { opacity: 1; transform: translate(-50%, -12px); }
   #touchHint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #fff; font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,.4); pointer-events: none; transition: opacity 1s; opacity: 0; }
   /* Oppgave */
-  #qcard { max-width: 460px; }
+  #qcard { max-width: 460px; position: relative; }
+  /* Liten «+10»/«+2»-popup med godteribilde når eleven svarer */
+  #candyPop { position: absolute; right: 18px; top: 70px; display: flex; align-items: center; gap: 6px; padding: 6px 14px 6px 8px; border-radius: 999px;
+    background: #fff3f9; border: 3px solid #ffc2dd; font-size: 26px; font-weight: 900; color: #d2367f; box-shadow: 0 6px 16px rgba(91,63,140,.25);
+    pointer-events: none; opacity: 0; z-index: 5; }
+  #candyPop img { width: 34px; height: 34px; object-fit: contain; }
+  #candyPop.on { animation: candyPop 1.8s ease-out forwards; }
+  @keyframes candyPop {
+    0% { opacity: 0; transform: translateY(14px) scale(.5); }
+    15% { opacity: 1; transform: translateY(0) scale(1.15); }
+    25% { transform: scale(1); }
+    75% { opacity: 1; transform: translateY(-6px); }
+    100% { opacity: 0; transform: translateY(-26px); }
+  }
   .qhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
   #qtopic { font-size: 15px; color: #8d7c9c; text-align: left; }
   .qbtns { display: flex; gap: 8px; flex: none; }
@@ -207,6 +226,7 @@
   <div id="zoneName"></div>
   <div id="gameOver"><img src="assets/hero_happy.png" alt="" id="gameOverHero"><div>Game over</div></div>
   <div id="toast"></div>
+  <div id="moreHint" role="button" aria-label="Bla ned for mer">▼ Bla ned for mer</div>
   <div id="touchHint">Trykk på venstre eller høyre side for å styre</div>
 
   <!-- Start -->
@@ -310,6 +330,7 @@
   <!-- Oppgave -->
   <div class="screen dim" id="sQuestion">
     <div class="card" id="qcard">
+      <div id="candyPop"><img src="assets/candy.png" alt=""><span></span></div>
       <div class="qhead"><div id="qtopic"></div><div class="qbtns"><button class="gray" id="qmute"></button><button class="mint" id="speak"></button></div></div>
       <div id="qtext"></div>
       <canvas id="qvis" width="760" height="340"></canvas>

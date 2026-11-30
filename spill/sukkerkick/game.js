@@ -43,6 +43,7 @@
     // Dyr og venner: genererte bilder (fig_*), med tegnede figurer (figurer.js) som reserve
     { id: "strekmann", name: "Strekmann", img: "fig_strekmann", draw: "stick", price: 350, group: 1 },
     { id: "jente", name: "Jente", img: "fig_jente", draw: "stick", price: 450, group: 1 },
+    { id: "gutt", name: "Gutt", img: "fig_gutt", draw: "stick", price: 450, group: 1 },
     { id: "kanin", name: "Kanin", img: "fig_kanin", draw: "rabbit", price: 600, group: 1 },
     { id: "katt", name: "Katt", img: "fig_katt", draw: "cat", price: 800, group: 1 },
     { id: "mainecoon", name: "Maine coon", img: "fig_mainecoon", draw: "cat", price: 900, group: 1 },
@@ -60,7 +61,7 @@
   const NAMES = ["hero", "hero_happy", "hero_rainbow", "cake", "muffin", "donut", "macaron", "chocolate", "cotton", "spring",
     "star", "candy", "gummy", "heart", "rocket", "bg", "bg_sky", "bg_sunset", "bg_space",
     "fig_strekmann", "fig_kanin", "fig_katt", "fig_hund", "fig_hest", "fig_enhjorning",
-    "fig_jente", "fig_mainecoon", "fig_husky"];
+    "fig_jente", "fig_gutt", "fig_mainecoon", "fig_husky"];
   NAMES.forEach((n) => {
     const im = new Image();
     im.onload = () => { im.ok = true; if (n === "bg") makeFadedCake(); };
@@ -124,7 +125,8 @@
   const SFX = new Proxy({}, { get: (_, name) => (...a) => Lyd.sfx(name, ...a) });
   function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm, musicVol: save.musicVol ?? 33, sfxVol: save.sfxVol ?? 33 }); }
   // Nettleseren tillater lyd først etter at brukeren har trykket eller tastet.
-  ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { Lyd.init(); soundSettings(); }, { capture: true }));
+  // Innstillingene settes før init, slik at musikken starter på riktig volum med en gang.
+  ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { soundSettings(); Lyd.init(); }, { capture: true }));
 
   // ---------- Skjermstørrelse ----------
   function resize() {
@@ -555,15 +557,22 @@
     $("hud").classList.toggle("on", ["play", "question", "pause"].includes(G.state));
     fitScreen();
   }
+  // Viser «bla ned»-hintet når menyen som vises har mer innhold under kanten
+  function moreHint() {
+    const el = document.querySelector(".screen.on");
+    const more = !!el && el.scrollHeight - el.clientHeight - el.scrollTop > 40;
+    $("moreHint").classList.toggle("on", more);
+  }
   // Krymper innholdet på skjermen som vises hvis det er høyere enn spillflaten, så ingenting må scrolles.
   function fitScreen() {
     const el = document.querySelector(".screen.on");
-    if (!el) return;
+    if (!el) return moreHint();
     const kids = [...el.children];
     kids.forEach((c) => (c.style.zoom = 1));
     const cs = getComputedStyle(el), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const need = el.scrollHeight;
     if (need > el.clientHeight + 1) kids.forEach((c) => (c.style.zoom = Math.max(0.6, (el.clientHeight - pad - 6) / (need - pad)).toFixed(3)));
+    moreHint();
   }
   let toastTimer = 0, zoneTimer = 0;
   function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1600); }
@@ -668,7 +677,7 @@
   }
   // Talefarten kan stilles i innstillingene. Teksten deles i setninger som leses hver for seg,
   // så stemmen tar en naturlig pause mellom dem i stedet for å rase gjennom alt i ett.
-  const voiceRate = () => (save.voiceRate ?? 0.8) * (save.calm ? 0.9 : 1);
+  const voiceRate = () => (save.voiceRate ?? 0.65) * (save.calm ? 0.9 : 1);
   // onDone(true) kalles når stemmen har lest ferdig, onDone(false) hvis den blir avbrutt
   // (stemmen skrus av, ny tekst leses opp, eller nettleseren ikke kan snakke).
   // Setningene leses én om gangen (neste startes når forrige er ferdig). Hvis noe ble avbrutt
@@ -738,7 +747,7 @@
   // ---------- Matteoppgaven ----------
   let curQ = null;
   const chosenTopics = () => save.topics["t" + save.grade] || [];
-  const autoRead = () => (save.read === null ? save.grade <= 3 : save.read);
+  const autoRead = () => (save.read === null ? save.grade <= 4 : save.read);
 
   function askQuestion() {
     G.state = "question";
@@ -757,7 +766,7 @@
       b.onclick = () => answer(b, c);
       box.appendChild(b);
     });
-    $("qfeed").className = ""; $("qfeed").innerHTML = ""; $("qnext").style.display = "none";
+    $("qfeed").className = ""; $("qfeed").innerHTML = ""; $("qnext").style.display = "none"; $("candyPop").classList.remove("on");
     syncMute(); show("sQuestion"); Lyd.set({ duck: true });
     if (autoRead()) speak(questionSpeech(curQ));
   }
@@ -779,21 +788,33 @@
       if (G.streak % 3 === 0) { G.hearts = Math.min(5, G.hearts + 1); extra = " Tre riktige på rad gir et ekstra hjerte."; }
       const word = pick(["Riktig!", "Helt riktig!", "Bra jobbet!", "Flott!"]);
       G.candy += CANDY_RIGHT;
-      fb.className = "ok"; fb.innerHTML = `<b>${word}</b>Du får ${CANDY_RIGHT} godterier og en sukkerrakett.${extra}`;
-      if (autoRead()) speak(`${word} Du får ${CANDY_RIGHT} godterier og en sukkerrakett.${extra}`);
+      fb.className = "ok"; fb.innerHTML = `<b>${word}</b>Du får en sukkerrakett.${extra}`;
+      candyPop(CANDY_RIGHT);
+      if (autoRead()) speak(`${word} Du får en sukkerrakett.${extra}`);
     } else {
       btn.classList.add("wrong"); G.streak = 0; G.candy += CANDY_TRY;
       SFX.wrong();
       const praise = pick(["Bra forsøk!", "Godt prøvd!", "Fint forsøk!"]);
       fb.className = "no";
-      fb.innerHTML = `<b>${praise}</b>Du får ${CANDY_TRY} godterier for at du prøvde. Det ble ikke helt riktig denne gangen. Det riktige svaret er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${rich(curQ.ex)}`;
-      lockNext(curQ.ex, autoRead() ? `${praise} Du får ${CANDY_TRY} godterier for at du prøvde. Det ble ikke helt riktig denne gangen. Det riktige svaret er ${curQ.a}. ${curQ.ex}` : "");
+      // Linjeskift etter forklarende kolon («… grupper med 4: 4 + 4 …»), så det ikke ser ut som deling.
+      // Delingstegnet har mellomrom på begge sider («12 : 3»), og blir ikke berørt.
+      const exHtml = rich(curQ.ex).replace(/(\S): /g, "$1:<br>");
+      fb.innerHTML = `<b>${praise}</b>Det ble ikke helt riktig denne gangen. Det riktige svaret er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${exHtml}`;
+      candyPop(CANDY_TRY);
+      lockNext(curQ.ex, autoRead() ? `${praise} Det ble ikke helt riktig denne gangen. Det riktige svaret er ${curQ.a}. ${curQ.ex}` : "");
     }
     curQ.ok = ok;
     $("qnext").style.display = "inline-flex";
     if (ok) unlockNext();
     updateHud();
     fitScreen();
+  }
+
+  // Liten popup med godteribilde og «+N» når eleven får godterier for et svar.
+  function candyPop(n) {
+    const el = $("candyPop");
+    el.querySelector("span").textContent = `+${n}`;
+    el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
   }
 
   // Ved feil svar er «Fortsett» låst til eleven har fått med seg forklaringen.
@@ -1105,7 +1126,7 @@
     settingsReturn = from;
     $("optMusic").checked = save.music; $("optSfx").checked = save.sfx;
     $("volMusic").value = save.musicVol ?? 33; $("volSfx").value = save.sfxVol ?? 33; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
-    $("voiceRate").value = save.voiceRate ?? 0.8;
+    $("voiceRate").value = save.voiceRate ?? 0.65;
     loadVoices();
     show("sSettings");
   }
@@ -1159,6 +1180,12 @@
   $("voiceTest").onclick = () => { save.voice = $("optVoice").value; persist(); speak("Hei! Hva er 3 · 4? Er det 7, 12 eller 15?"); };
   document.addEventListener("visibilitychange", () => { if (document.hidden && G.state === "play") pause(); });
   document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#answers")) SFX.click(); });
+  // Trykk på den mørke bakgrunnen utenfor kortet lukker menyen, som om man trykket Ferdig/Tilbake.
+  // Klikk kommer ikke når fingeren drar for å bla, så det lukker ikke ved et uhell under scrolling.
+  const outsideBack = { sWorlds: "worldsBack", sTopics: "topicsBack", sShop: "shopBack", sStats: "statsBack", sInfo: "infoBack", sSettings: "settingsBack" };
+  Object.entries(outsideBack).forEach(([scr, btn]) => $(scr).addEventListener("click", (e) => { if (e.target === e.currentTarget) $(btn).click(); }));
+  document.querySelectorAll(".screen").forEach((s) => s.addEventListener("scroll", moreHint, { passive: true }));
+  $("moreHint").onclick = () => { const el = document.querySelector(".screen.on"); if (el) el.scrollBy({ top: el.clientHeight * 0.7, behavior: "smooth" }); };
 
   // Startskjermen viser plattformer som glir forbi i bakgrunnen
   newGame(startZone()); G.state = "menu";
