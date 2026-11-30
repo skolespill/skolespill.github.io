@@ -1,0 +1,883 @@
+/* Squishy-jump: hoppespill der stjernene gir matteoppgaver. Ren JavaScript og canvas, ingen avhengigheter. */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const wrap = $("wrap"), cv = $("game"), ctx = cv.getContext("2d");
+  const W = 480;
+  let H = 800, scale = 1, dpr = 1;
+
+  // ---------- Ikoner (enkle SVG-er i stedet for emojier) ----------
+  const SPK = '<path fill="currentColor" d="M3 9.2v5.6c0 .4.3.7.7.7H7l4.6 3.8c.5.4 1.2 0 1.2-.6V5.3c0-.6-.7-1-1.2-.6L7 8.5H3.7c-.4 0-.7.3-.7.7z"/>';
+  const ICON = {
+    play: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6v14.8c0 .8.9 1.3 1.6.9l11.6-7.4c.6-.4.6-1.4 0-1.8L8.6 3.7C7.9 3.3 7 3.8 7 4.6z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24"><rect fill="currentColor" x="5" y="4" width="5" height="16" rx="1.6"/><rect fill="currentColor" x="14" y="4" width="5" height="16" rx="1.6"/></svg>',
+    soundOn: `<svg viewBox="0 0 24 24">${SPK}<path d="M16 8.6a4.8 4.8 0 0 1 0 6.8M18.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    soundOff: `<svg viewBox="0 0 24 24">${SPK}<path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    music: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 17.5V6.2c0-.5.3-.9.8-1l9-2c.6-.1 1.2.3 1.2 1v11.3a3 3 0 1 1-2-2.8V7.6l-7 1.6v8.3a3 3 0 1 1-2-2.8z"/></svg>',
+    musicOff: '<svg viewBox="0 0 24 24"><path fill="currentColor" opacity=".45" d="M9 17.5V6.2c0-.5.3-.9.8-1l9-2c.6-.1 1.2.3 1.2 1v11.3a3 3 0 1 1-2-2.8V7.6l-7 1.6v8.3a3 3 0 1 1-2-2.8z"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  };
+
+  // ---------- Lagring ----------
+  const SKEY = "squishyjump.spiller.v1";
+  const FREE = ["jordbaer", "blabaer", "eple"];
+  const save = Object.assign({ grade: 3, candy: 0, owned: [], skin: "jordbaer", best: {}, topics: {}, music: true, sfx: true, read: null, calm: false, voice: "" }, (() => {
+    try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch { return {}; }
+  })());
+  FREE.forEach((id) => save.owned.includes(id) || save.owned.push(id));
+  const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch { /* privat modus */ } };
+
+  const SKINS = [
+    { id: "jordbaer", name: "Jordbær", hue: 0, price: 0 },
+    { id: "blabaer", name: "Blåbær", hue: 205, price: 0 },
+    { id: "eple", name: "Eple", hue: 95, price: 0 },
+    { id: "appelsin", name: "Appelsin", hue: 30, price: 60 },
+    { id: "drue", name: "Drue", hue: 265, price: 120 },
+    { id: "regnbue", name: "Regnbue", img: "hero_rainbow", price: 250 },
+  ];
+  const skin = () => SKINS.find((k) => k.id === save.skin) || SKINS[0];
+  const skinCss = (s) => (s.hue ? `hue-rotate(${s.hue}deg)` : "none");
+
+  // ---------- Bilder ----------
+  const IMG = {};
+  const NAMES = ["hero", "hero_happy", "hero_rainbow", "cake", "muffin", "donut", "macaron", "chocolate", "cotton", "spring",
+    "star", "candy", "gummy", "heart", "rocket", "bg", "bg_sky", "bg_sunset", "bg_space"];
+  NAMES.forEach((n) => {
+    const im = new Image();
+    im.onload = () => { im.ok = true; if (n === "bg") makeFadedCake(); };
+    im.src = `assets/${n}.${n.startsWith("bg") ? "jpg" : "png"}`;
+    IMG[n] = im;
+  });
+  const has = (n) => IMG[n] && IMG[n].ok && IMG[n].naturalWidth > 0;
+
+  // Kakeland-bildet får en myk, gjennomsiktig overkant, så himmelen over glir inn.
+  let fadedCake = null;
+  function makeFadedCake() {
+    const im = IMG.bg, c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext("2d");
+    x.drawImage(im, 0, 0);
+    x.globalCompositeOperation = "destination-in";
+    const g = x.createLinearGradient(0, 0, 0, c.height * 0.45);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,1)");
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    fadedCake = c;
+  }
+
+  // ---------- Verdener ----------
+  // Plattformtyper: bredde for treff, tegnebredde og hvor mye av bildet som stikker opp over flaten.
+  const PT = {
+    cake: { w: 118, dw: 138, lift: 0.2 },
+    muffin: { w: 78, dw: 88, lift: 0.16 },
+    donut: { w: 92, dw: 100, lift: 0.14 },
+    macaron: { w: 96, dw: 104, lift: 0.12 },
+    chocolate: { w: 120, dw: 136, lift: 0.18 },
+    cotton: { w: 104, dw: 126, lift: 0.25 },
+  };
+  const ZONES = [
+    { from: 0, name: "Kakeland", bg: "bg", plats: ["cake", "cake", "muffin"] },
+    { from: 120, name: "Sukkerskyene", bg: "bg_sky", plats: ["macaron", "donut", "cake"] },
+    { from: 380, name: "Regnbuelandet", bg: "bg_sunset", plats: ["chocolate", "donut", "muffin"] },
+    { from: 750, name: "Godterirommet", bg: "bg_space", plats: ["donut", "macaron", "chocolate"] },
+  ];
+  const zoneAt = (m) => { let i = 0; ZONES.forEach((z, k) => { if (m >= z.from) i = k; }); return i; };
+
+  // ---------- Lyd (lyd.js) ----------
+  const SFX = new Proxy({}, { get: (_, name) => (...a) => Lyd.sfx(name, ...a) });
+  const SONG_FOR_ZONE = ["kake", "sky", "regnbue", "rom"];
+  function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm }); }
+  // Nettleseren tillater lyd først etter at brukeren har trykket eller tastet.
+  ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { Lyd.init(); soundSettings(); }, { capture: true }));
+
+  // ---------- Skjermstørrelse ----------
+  function resize() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    H = Math.round(Math.min(1040, Math.max(640, (W * vh) / vw)));
+    scale = Math.min(vw / W, vh / H);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    wrap.style.width = W + "px"; wrap.style.height = H + "px";
+    wrap.style.left = (vw - W * scale) / 2 + "px"; wrap.style.top = (vh - H * scale) / 2 + "px";
+    wrap.style.transform = `scale(${scale})`;
+    cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+    if (typeof fitScreen === "function") fitScreen();
+  }
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", () => setTimeout(resize, 200));
+  resize();
+
+  // ---------- Spilltilstand ----------
+  const G = {
+    state: "menu", // menu | play | question | pause | over
+    t: 0, camY: 0, startY: 0, maxH: 0, stars: 0, candy: 0, hearts: 3, right: 0, total: 0, streak: 0, zone: 0,
+    plats: [], items: [], parts: [], texts: [], lastY: 0, nextStarY: 0, shake: 0,
+  };
+  const P = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 46, face: 1, squash: 0, rocket: 0, safe: 0 };
+  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -1500, SPEED = 380;
+
+  const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
+  const metersAt = (y) => Math.max(0, (G.startY - y) / 12);
+  const diff = () => Math.min(1, meters() / 700);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  function newGame() {
+    G.t = 0; G.stars = 0; G.candy = 0; G.hearts = 3; G.right = 0; G.total = 0; G.streak = 0; G.zone = 0;
+    G.plats = []; G.items = []; G.parts = []; G.texts = [];
+    G.startY = 0; G.camY = -H + 120; G.maxH = 0;
+    P.x = W / 2; P.y = -40; P.vx = 0; P.vy = JUMP; P.rocket = 0; P.safe = 0; P.squash = 0;
+    G.plats.push({ x: 0, y: 0, w: W, h: 30, type: "ground" });
+    G.lastY = 0; G.nextStarY = -520;
+    generate();
+    updateHud();
+  }
+
+  // Plattformene i hovedkjeden er alltid faste, så det alltid finnes en vei opp.
+  // Sukkerspinn (forsvinner etter ett hopp) legges i tillegg, mellom dem.
+  function generate() {
+    while (G.lastY > G.camY - H) {
+      const d = diff();
+      const gap = rnd(75, 95 + 95 * d);
+      G.lastY -= gap;
+      const zone = ZONES[zoneAt(metersAt(G.lastY))];
+      const type = pick(zone.plats), t = PT[type];
+      const p = { x: rnd(4, W - t.w - 4), y: G.lastY, w: t.w, h: 34, type, vx: 0 };
+      const moveChance = save.calm ? 0.04 + 0.12 * d : 0.08 + 0.3 * d;
+      if (metersAt(G.lastY) > 60 && Math.random() < moveChance) p.vx = rnd(50, (save.calm ? 70 : 90) + 90 * d) * (Math.random() < 0.5 ? -1 : 1);
+      G.plats.push(p);
+      if (Math.random() < 0.07) G.items.push({ type: "spring", plat: p, ox: rnd(8, t.w - 40), y: p.y });
+      else if (Math.random() < 0.28) G.items.push({ type: "candy", x: p.x + t.w / 2, y: p.y - 34, bob: Math.random() * 6 });
+      else if (G.hearts < 3 && Math.random() < 0.015) G.items.push({ type: "heart", x: p.x + t.w / 2, y: p.y - 36, bob: 0 });
+      if (Math.random() < 0.12 + 0.25 * d) {
+        G.plats.push({ x: rnd(4, W - PT.cotton.w - 4), y: G.lastY + gap * 0.5, w: PT.cotton.w, h: 34, type: "cotton", vx: 0 });
+      }
+      if (G.lastY < G.nextStarY) {
+        G.items.push({ type: "star", x: rnd(50, W - 50), y: G.lastY - rnd(40, 90), bob: 0 });
+        G.nextStarY = G.lastY - rnd(650, 950);
+      }
+    }
+    const cut = G.camY + H + 200;
+    G.plats = G.plats.filter((p) => p.y < cut);
+    G.items = G.items.filter((it) => (it.plat ? it.plat.y : it.y) < cut && !it.gone);
+  }
+
+  // ---------- Styring ----------
+  const keys = { left: false, right: false };
+  let touchDir = 0;
+  const isPause = (k) => k === "Escape" || k === "p" || k === "P";
+  window.addEventListener("keydown", (e) => {
+    if (["ArrowLeft", "a", "A"].includes(e.key)) keys.left = true;
+    if (["ArrowRight", "d", "D"].includes(e.key)) keys.right = true;
+    if (isPause(e.key) && G.state === "play") pause();
+    else if (isPause(e.key) && G.state === "pause") resume();
+    if (G.state === "question" && /^[1-4]$/.test(e.key)) { const b = $("answers").children[+e.key - 1]; if (b && !b.disabled) b.click(); }
+    if (G.state === "question" && (e.key === "Enter" || e.key === " ") && $("qnext").style.display === "inline-flex") $("qnext").click();
+  });
+  window.addEventListener("keyup", (e) => {
+    if (["ArrowLeft", "a", "A"].includes(e.key)) keys.left = false;
+    if (["ArrowRight", "d", "D"].includes(e.key)) keys.right = false;
+  });
+  const pointers = new Map();
+  function setTouch() {
+    let d = 0;
+    for (const x of pointers.values()) d = x < window.innerWidth / 2 ? -1 : 1;
+    touchDir = d;
+  }
+  cv.addEventListener("pointerdown", (e) => { pointers.set(e.pointerId, e.clientX); setTouch(); $("touchHint").style.opacity = 0; });
+  cv.addEventListener("pointermove", (e) => { if (pointers.has(e.pointerId)) { pointers.set(e.pointerId, e.clientX); setTouch(); } });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => cv.addEventListener(ev, (e) => { pointers.delete(e.pointerId); setTouch(); }));
+
+  // ---------- Oppdatering ----------
+  function update(dt) {
+    G.t += dt;
+    const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) || touchDir;
+    P.vx += (dir * SPEED - P.vx) * Math.min(1, dt * (dir ? 9 : 6));
+    if (dir) P.face = dir;
+    P.x += P.vx * dt;
+    if (P.x < -24) P.x = W + 24; else if (P.x > W + 24) P.x = -24;
+
+    if (P.rocket > 0) {
+      P.rocket -= dt; P.vy = ROCKET;
+      if (P.rocket <= 0) P.safe = 0.5;
+      if (!save.calm || Math.random() < 0.4) for (let i = 0; i < 2; i++) G.parts.push({ x: P.x + rnd(-8, 8), y: P.y + 50, vx: rnd(-60, 60), vy: rnd(150, 320), life: 0.6, max: 0.6, c: ["#ffd23f", "#ff9a3c", "#4aa3ff"][i % 3], r: rnd(4, 9) });
+    } else P.vy += GRAV * dt;
+    const prevBottom = P.y + P.h / 2;
+    P.y += P.vy * dt;
+    P.squash = Math.max(0, P.squash - dt * 4);
+    P.safe = Math.max(0, P.safe - dt);
+
+    for (const p of G.plats) {
+      if (p.vx) { p.x += p.vx * dt; if (p.x < 0 || p.x + p.w > W) { p.vx *= -1; p.x = Math.max(0, Math.min(W - p.w, p.x)); } }
+      if (p.broken) { p.fall = (p.fall || 0) + dt; p.y += 300 * dt; continue; }
+      if (P.vy > 0 && P.rocket <= 0) {
+        const bottom = P.y + P.h / 2, top = p.y - p.h / 2 + 6;
+        if (prevBottom <= top + 2 && bottom >= top && P.x > p.x - 14 && P.x < p.x + p.w + 14) {
+          P.y = top - P.h / 2; P.vy = JUMP; P.squash = 1;
+          if (p.type === "cotton") { p.broken = true; SFX.poof(); burst(P.x, top, ["#ffc8e4", "#bfe6ff", "#fff"], 12); }
+          else SFX.jump();
+        }
+      }
+    }
+    for (const it of G.items) {
+      if (it.gone) continue;
+      if (it.type === "spring") {
+        it.y = it.plat.y; const sx = it.plat.x + it.ox + 16, sy = it.plat.y - it.plat.h / 2 - 18;
+        if (P.vy > 0 && Math.abs(P.x - sx) < 30 && Math.abs(P.y + P.h / 2 - sy) < 18) { P.vy = SPRING; P.squash = 1.2; it.boing = 0.4; SFX.spring(); }
+        it.boing = Math.max(0, (it.boing || 0) - dt);
+        continue;
+      }
+      it.bob = (it.bob || 0) + dt * 3;
+      // Stjernen utløses når Squishy passerer høyden dens, så den ikke kan hoppes forbi.
+      // Under raketten gir den bare en bonus, så oppgavene ikke kommer rett etter hverandre.
+      if (it.type === "star") {
+        if (P.y > it.y + 10) continue;
+        it.gone = true;
+        burst(it.x, it.y, ["#ffd23f", "#fff3a0"], 16);
+        if (P.rocket > 0 || P.safe > 0) { G.candy += 3; floatText(it.x, it.y, "+3"); SFX.candy(); updateHud(); }
+        else { SFX.star(); askQuestion(); }
+        continue;
+      }
+      const dx = P.x - it.x, dy = P.y - it.y, r = 36;
+      if (dx * dx + dy * dy < r * r) {
+        it.gone = true;
+        if (it.type === "candy") { G.candy++; SFX.candy(); burst(it.x, it.y, ["#ff9a3c", "#4aa3ff", "#ffe066"], 8); floatText(it.x, it.y, "+1"); }
+        if (it.type === "heart") { G.hearts = Math.min(5, G.hearts + 1); SFX.candy(); floatText(it.x, it.y, "+1 hjerte"); }
+        updateHud();
+      }
+    }
+
+    const want = P.y - H * 0.42;
+    if (want < G.camY) G.camY += (want - G.camY) * Math.min(1, dt * 10);
+    G.maxH = Math.max(G.maxH, meters());
+    const z = zoneAt(meters());
+    if (z > G.zone) { G.zone = z; showZone(ZONES[z].name); Lyd.song(SONG_FOR_ZONE[z]); }
+    generate();
+
+    if (P.y - P.h > G.camY + H) {
+      G.hearts--; SFX.hurt(); SFX.resetCombo(); if (!save.calm) G.shake = 0.4;
+      if (G.hearts <= 0) { gameOver(); return; }
+      P.y = G.camY + H - 40; P.vy = SPRING; P.safe = 1.5;
+      G.parts.push({ cloud: true, x: P.x, y: P.y + 40, life: 1.2, max: 1.2 });
+      toast("Redningssky!");
+      updateHud();
+    }
+
+    for (const q of G.parts) { q.life -= dt; if (!q.cloud) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; } }
+    G.parts = G.parts.filter((q) => q.life > 0);
+    for (const tx of G.texts) { tx.life -= dt; tx.y -= 40 * dt; }
+    G.texts = G.texts.filter((tx) => tx.life > 0);
+    G.shake = Math.max(0, G.shake - dt);
+    if ((G.t * 10 | 0) % 3 === 0) $("hudHeight").textContent = meters() + " m";
+  }
+
+  function burst(x, y, colors, n) {
+    if (save.calm) n = Math.ceil(n * 0.35);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = rnd(80, 260);
+      G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, life: 0.8, max: 0.8, c: colors[i % colors.length], r: rnd(3, 7) });
+    }
+  }
+  function floatText(x, y, s) { G.texts.push({ x, y, s, life: 1, max: 1 }); }
+
+  // ---------- Tegning ----------
+  // Tegner et bakgrunnsbilde som dekker skjermen. p (0–1) flytter det litt opp eller ned.
+  function drawCover(name, alpha, p) {
+    if (!has(name) || alpha <= 0) return false;
+    const im = IMG[name];
+    let w = W, h = (im.naturalHeight / im.naturalWidth) * W;
+    if (h < H) { h = H; w = (im.naturalWidth / im.naturalHeight) * H; }
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(im, (W - w) / 2, -(h - H) * (1 - p), w, h);
+    ctx.globalAlpha = 1;
+    return true;
+  }
+
+  function drawBackground() {
+    const m = Math.max(0, (G.startY - G.camY - H * 0.6) / 12);
+    const zi = zoneAt(m);
+    // Ensfarget bunn i tilfelle et bilde ikke er lastet
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8fd3ff"); g.addColorStop(1, "#d9f1ff");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // Verden over Kakeland ligger bak, og neste verden tones inn de siste 60 meterne.
+    const base = Math.max(1, zi);
+    const zb = ZONES[base], zn = ZONES[base + 1];
+    const prog = zn ? Math.min(1, Math.max(0, (m - zb.from) / (zn.from - zb.from))) : 0.5;
+    drawCover(zb.bg, 1, prog);
+    const fadeIn = zn ? Math.min(1, Math.max(0, (m - (zn.from - 60)) / 60)) : 0;
+    if (zn) drawCover(zn.bg, fadeIn, 0);
+    // Demper bakgrunnen litt, så plattformer og stjerner skiller seg ut. Rommet er travelt og dempes mer.
+    const spaceA = base === 3 ? 1 : base === 2 ? fadeIn : 0;
+    ctx.fillStyle = `rgba(255,255,255,${0.14 * (1 - spaceA)})`; ctx.fillRect(0, 0, W, H);
+    if (spaceA > 0) { ctx.fillStyle = `rgba(18,10,48,${0.42 * spaceA})`; ctx.fillRect(0, 0, W, H); }
+
+    // Kakeland ligger nederst og glir bort når du hopper oppover.
+    const cake = fadedCake || (has("bg") ? IMG.bg : null);
+    if (cake) {
+      const bw = W, bh = (cake.height / cake.width) * W;
+      const by = H - bh - (G.camY + H - 120) * 0.5;
+      if (by < H) ctx.drawImage(cake, 0, by, bw, bh);
+    }
+
+    // Skyer som driver forbi, eller blinkende stjerner i rommet
+    if (zi >= 3) {
+      for (let i = 0; i < 40; i++) {
+        const sx = (i * 97.3) % W, sy = ((i * 61.7 - G.camY * 0.05) % H + H) % H;
+        ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(G.t * 1.5 + i));
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(sx, sy, 1.5 + (i % 3) * 0.6, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,.5)";
+      for (let i = 0; i < 5; i++) {
+        const y = ((i * 211 - G.camY * 0.35) % (H + 200) + H + 200) % (H + 200) - 100;
+        const x = (i * 157 + 40) % (W + 100) - 50;
+        cloud(x, y, 0.7 + (i % 3) * 0.25);
+      }
+    }
+  }
+  function cloud(x, y, s) {
+    ctx.beginPath();
+    ctx.arc(x, y, 26 * s, 0, 7); ctx.arc(x + 30 * s, y - 12 * s, 32 * s, 0, 7); ctx.arc(x + 64 * s, y, 26 * s, 0, 7); ctx.rect(x, y, 64 * s, 26 * s * 0.9);
+    ctx.fill();
+  }
+
+  function drawImg(name, x, y, w, h, fallback) {
+    if (has(name)) ctx.drawImage(IMG[name], x, y, w, h);
+    else fallback();
+  }
+  // Bilde med riktig forhold, bredde w, sentrert på cx med bunnen på bottom.
+  function drawFit(name, cx, bottom, w, fallback) {
+    if (!has(name)) return fallback();
+    const im = IMG[name], h = (im.naturalHeight / im.naturalWidth) * w;
+    ctx.drawImage(im, cx - w / 2, bottom - h, w, h);
+  }
+  // Plattform: toppen av bildet litt over flaten Squishy lander på (lift = andel av bildehøyden).
+  function drawTop(name, cx, top, w, lift, fallback) {
+    if (!has(name)) return fallback();
+    const im = IMG[name], h = (im.naturalHeight / im.naturalWidth) * w;
+    ctx.drawImage(im, cx - w / 2, top - h * lift, w, h);
+  }
+  function round(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+
+  function drawPlatform(p) {
+    const sy = p.y - G.camY;
+    if (sy < -90 || sy > H + 90) return;
+    ctx.save();
+    if (p.broken) ctx.globalAlpha = Math.max(0, 1 - p.fall * 2.5);
+    const cx = p.x + p.w / 2, top = sy - p.h / 2;
+    if (p.type === "ground") {
+      ctx.fillStyle = "#f7c9a0"; ctx.fillRect(0, top, W, 400);
+      ctx.fillStyle = "#fff"; for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.arc(x + 20, top + 4, 22, 0, Math.PI); ctx.fill(); }
+      ctx.fillRect(0, top - 6, W, 10);
+    } else {
+      const t = PT[p.type];
+      drawTop(p.type, cx, top, t.dw, t.lift, () => {
+        ctx.fillStyle = p.type === "cotton" ? "#ffd6ec" : "#f6c28b"; round(p.x, top, p.w, 26, 12); ctx.fill();
+      });
+    }
+    ctx.restore();
+  }
+
+  function drawItem(it) {
+    if (it.gone) return;
+    if (it.type === "spring") {
+      const p = it.plat, sx = p.x + it.ox + 16, sy = p.y - G.camY - p.h / 2 + 4;
+      const k = 1 + Math.sin((it.boing || 0) * 30) * (it.boing || 0) * 0.6;
+      ctx.save(); ctx.translate(sx, sy); ctx.scale(1 / k, k);
+      drawFit("spring", 0, 0, 44, () => { ctx.fillStyle = "#34c39c"; ctx.beginPath(); ctx.ellipse(0, -18, 20, 12, 0, 0, 7); ctx.fill(); });
+      ctx.restore();
+      return;
+    }
+    const sy = it.y - G.camY + Math.sin(it.bob) * 5;
+    if (sy < -60 || sy > H + 60) return;
+    if (it.type === "star") {
+      ctx.save(); ctx.translate(it.x, sy); ctx.rotate(Math.sin(it.bob * 0.7) * 0.15);
+      const pulse = 1 + Math.sin(it.bob * 2) * 0.06; ctx.scale(pulse, pulse);
+      ctx.shadowColor = "#ffe066"; ctx.shadowBlur = 25;
+      drawImg("star", -36, -36, 72, 72, () => starShape(0, 0, 32, "#ffd23f"));
+      ctx.restore();
+    } else if (it.type === "candy") drawImg("candy", it.x - 20, sy - 14, 40, 29, () => { ctx.fillStyle = "#ff9a3c"; ctx.beginPath(); ctx.arc(it.x, sy, 12, 0, 7); ctx.fill(); });
+    else if (it.type === "heart") drawImg("heart", it.x - 19, sy - 16, 38, 33, () => { ctx.fillStyle = "#e84a5f"; ctx.beginPath(); ctx.arc(it.x, sy, 14, 0, 7); ctx.fill(); });
+  }
+  function starShape(x, y, r, c) {
+    ctx.fillStyle = c; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    ctx.fill();
+  }
+
+  function drawPlayer() {
+    const sx = P.x, sy = P.y - G.camY;
+    if (P.safe > 0.5 && (G.t * 12 | 0) % 2) ctx.globalAlpha = 0.5;
+    ctx.save(); ctx.translate(sx, sy + P.h / 2);
+    const stretch = P.vy < 0 ? Math.min(0.12, -P.vy / 8000) : 0;
+    const sq = P.squash * 0.22;
+    ctx.scale((1 + sq - stretch) * P.face, 1 - sq + stretch);
+    if (P.rocket > 0) drawFit("rocket", 0, 52, 46, () => { ctx.fillStyle = "#ff9a3c"; ctx.fillRect(-10, 0, 20, 40); });
+    const s = skin();
+    let name = "hero", w = 76;
+    if (s.img && has(s.img)) { name = s.img; w = 80; }
+    else if ((P.rocket > 0 || P.vy < -1100) && has("hero_happy")) { name = "hero_happy"; w = 86; }
+    if (!s.img) ctx.filter = skinCss(s);
+    drawFit(name, 0, 4, w, () => {
+      ctx.fillStyle = "#ff6fa8"; ctx.beginPath(); ctx.ellipse(0, -28, 28, 26, 0, 0, 7); ctx.fill();
+    });
+    ctx.filter = "none";
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    if (G.shake > 0) ctx.translate(rnd(-6, 6) * G.shake, rnd(-6, 6) * G.shake);
+    drawBackground();
+    for (const p of G.plats) drawPlatform(p);
+    for (const it of G.items) drawItem(it);
+    for (const q of G.parts) {
+      const sy = q.y - G.camY;
+      ctx.globalAlpha = Math.max(0, q.life / q.max);
+      if (q.cloud) { ctx.fillStyle = "#fff"; cloud(q.x - 50, sy, 1.2); }
+      else { ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, sy, q.r, 0, 7); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    if (G.state !== "menu") drawPlayer();
+    ctx.font = "900 24px Nunito, 'Segoe UI', system-ui, sans-serif"; ctx.textAlign = "center";
+    for (const tx of G.texts) { ctx.globalAlpha = tx.life / tx.max; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#5b3f8c"; ctx.lineWidth = 5; ctx.strokeText(tx.s, tx.x, tx.y - G.camY); ctx.fillText(tx.s, tx.x, tx.y - G.camY); }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- Hovedløkke ----------
+  let last = performance.now();
+  function loop(now) {
+    let dt = Math.min(0.033, (now - last) / 1000); last = now;
+    if (save.calm) dt *= 0.8;
+    if (G.state === "play") update(dt);
+    else if (G.state === "menu") { G.t += dt; G.camY -= 30 * dt; generate(); }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- HUD og skjermer ----------
+  function updateHud() {
+    $("hudStars").textContent = G.stars;
+    $("hudCandy").textContent = G.candy;
+    $("hudHearts").innerHTML = Array(Math.max(0, G.hearts)).fill('<img src="assets/heart.png" alt="">').join("") || "0";
+    $("hudHeight").textContent = meters() + " m";
+  }
+  function show(id) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
+    $("hud").classList.toggle("on", ["play", "question", "pause"].includes(G.state));
+    fitScreen();
+  }
+  // Krymper innholdet på skjermen som vises hvis det er høyere enn spillflaten, så ingenting må scrolles.
+  function fitScreen() {
+    const el = document.querySelector(".screen.on");
+    if (!el) return;
+    const kids = [...el.children];
+    kids.forEach((c) => (c.style.zoom = 1));
+    const cs = getComputedStyle(el), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const need = el.scrollHeight;
+    if (need > el.clientHeight + 1) kids.forEach((c) => (c.style.zoom = Math.max(0.6, (el.clientHeight - pad - 6) / (need - pad)).toFixed(3)));
+  }
+  let toastTimer = 0, zoneTimer = 0;
+  function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1600); }
+  function showZone(name) {
+    const z = $("zoneName"); z.textContent = name; z.classList.add("on"); SFX.zone();
+    clearTimeout(zoneTimer); zoneTimer = setTimeout(() => z.classList.remove("on"), 2200);
+  }
+
+  function startGame() {
+    newGame(); G.state = "play"; show(null); last = performance.now();
+    showZone(ZONES[0].name); Lyd.song("kake"); Lyd.set({ duck: false, paused: false });
+    $("touchHint").style.opacity = 1; setTimeout(() => ($("touchHint").style.opacity = 0), 3500);
+  }
+  function pause() { G.state = "pause"; show("sPause"); Lyd.set({ paused: true }); }
+  function resume() { G.state = "play"; show(null); last = performance.now(); Lyd.set({ paused: false }); }
+  function gameOver() {
+    G.state = "over";
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    Lyd.set({ duck: false, paused: false }); Lyd.song("meny");
+    save.candy += G.candy;
+    const key = "t" + save.grade, prev = save.best[key] || 0, h = G.maxH;
+    if (h > prev) save.best[key] = h;
+    persist();
+    $("overHeight").textContent = h;
+    $("overRecord").innerHTML = h > prev && prev > 0 ? "<b>Ny rekord!</b>" : prev ? `Rekorden din: <b>${Math.max(prev, h)}</b> m` : "";
+    $("overRight").textContent = G.right; $("overTotal").textContent = G.total;
+    $("overCandy").textContent = G.candy;
+    $("overTitle").textContent = G.total && G.right === G.total ? "Alle svarene var riktige!" : h > 300 ? "Kjempehopp!" : "Bra hoppet!";
+    setHeroImg($("overHero"), true);
+    show("sOver");
+  }
+
+  // ---------- Opplesning ----------
+  // Bruker den beste norske stemmen maskinen har. «Natural»/«Online»-stemmene i Edge og
+  // «forbedret»-stemmene på iPad høres mye bedre ut enn standardstemmene.
+  let voices = [];
+  function voiceScore(v) {
+    let s = 0;
+    if (/^(nb|no|nn)\b/i.test(v.lang) || /norsk|norwegian|bokmål/i.test(v.name)) s += 100;
+    if (/natural|online|neural|premium|enhanced|forbedret/i.test(v.name)) s += 20;
+    if (/google/i.test(v.name)) s += 8;
+    if (/microsoft/i.test(v.name)) s += 3;
+    return s;
+  }
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) return;
+    voices = speechSynthesis.getVoices().slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+    const norsk = voices.filter((v) => voiceScore(v) >= 100);
+    const sel = $("optVoice");
+    const list = norsk.length ? norsk : voices.slice(0, 20);
+    sel.innerHTML = list.map((v) => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join("") || "<option>Ingen stemmer funnet</option>";
+    if (save.voice && list.some((v) => v.voiceURI === save.voice)) sel.value = save.voice;
+    $("voiceHint").textContent = norsk.length
+      ? "Velg den stemmen som høres best ut. Edge på PC har de mest naturlige norske stemmene."
+      : "Fant ingen norsk stemme på denne maskinen. Prøv nettleseren Edge, eller legg til norsk tale i systeminnstillingene.";
+  }
+  if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
+  function chosenVoice() {
+    return voices.find((v) => v.voiceURI === save.voice) || voices.find((v) => voiceScore(v) >= 100) || null;
+  }
+  function speak(text) {
+    if (!("speechSynthesis" in window) || !text) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(Matte.speakText(text));
+    const v = chosenVoice();
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : "nb-NO";
+    u.rate = save.calm ? 0.85 : 0.95;
+    speechSynthesis.speak(u);
+  }
+  function questionSpeech(q) {
+    const ch = q.choices.slice();
+    return `${q.q} … Er det ${ch.slice(0, -1).join(", ")} eller ${ch[ch.length - 1]}?`;
+  }
+
+  // ---------- Matteoppgaven ----------
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const rich = (s) => esc(s).replace(/\{f:([^/}]+)\/([^}]+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+  let curQ = null;
+  const chosenTopics = () => save.topics["t" + save.grade] || [];
+  const autoRead = () => (save.read === null ? save.grade <= 3 : save.read);
+
+  function askQuestion() {
+    G.state = "question";
+    keys.left = keys.right = false; pointers.clear(); touchDir = 0;
+    curQ = Matte.next(save.grade, chosenTopics());
+    $("qtopic").textContent = `${curQ.topicName}, nivå ${curQ.level}`;
+    const qt = $("qtext"); qt.innerHTML = rich(curQ.q); qt.classList.toggle("long", curQ.q.length > 60);
+    const vis = $("qvis");
+    vis.style.display = curQ.vis ? "block" : "none";
+    $("qcap").textContent = curQ.vis ? drawVis(vis, curQ.vis) || "" : "";
+    const box = $("answers"); box.innerHTML = "";
+    box.classList.toggle("text", curQ.choices.some((c) => c.length > 8));
+    box.classList.toggle("four", curQ.choices.every((c) => c.length <= 4 && !c.includes("{")));
+    curQ.choices.forEach((c) => {
+      const b = document.createElement("button"); b.innerHTML = rich(c); b.dataset.v = c;
+      b.onclick = () => answer(b, c);
+      box.appendChild(b);
+    });
+    $("qfeed").className = ""; $("qfeed").innerHTML = ""; $("qnext").style.display = "none";
+    show("sQuestion"); Lyd.set({ duck: true });
+    if (autoRead()) speak(questionSpeech(curQ));
+  }
+
+  function answer(btn, c) {
+    const ok = c === curQ.a;
+    G.total++;
+    Matte.record(curQ.topic, ok);
+    [...$("answers").children].forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.v === curQ.a) b.classList.add("right");
+      else if (b !== btn) b.classList.add("faded");
+    });
+    const fb = $("qfeed");
+    if (ok) {
+      G.right++; G.stars++; G.streak++;
+      SFX.right();
+      let extra = "";
+      if (G.streak % 3 === 0) { G.hearts = Math.min(5, G.hearts + 1); extra = " Tre riktige på rad gir et ekstra hjerte."; }
+      const word = pick(["Riktig!", "Helt riktig!", "Bra jobbet!", "Flott!"]);
+      fb.className = "ok"; fb.innerHTML = `<b>${word}</b>Du får en sukkerrakett.${extra}`;
+      if (autoRead()) speak(word);
+    } else {
+      btn.classList.add("wrong"); G.streak = 0;
+      SFX.wrong();
+      fb.className = "no"; fb.innerHTML = `<b>Ikke helt. Svaret er ${rich(curQ.a)}</b>${rich(curQ.ex)}`;
+      if (autoRead()) speak("Svaret er " + curQ.a + ". " + curQ.ex);
+    }
+    curQ.ok = ok;
+    $("qnext").style.display = "inline-flex";
+    updateHud();
+    fitScreen();
+  }
+
+  $("qnext").onclick = () => {
+    if (!curQ || G.state !== "question") return;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
+    if (curQ.ok) { P.rocket = 1.1; SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
+    else { P.vy = SPRING * 0.8; P.safe = 1; }
+  };
+  $("speak").onclick = () => curQ && speak(questionSpeech(curQ));
+
+  // ---------- Bilder i oppgavene ----------
+  // Tegnes i dobbel oppløsning (760x340) med koordinater 380x170. Returnerer en kort bildetekst.
+  const INK = "#3b2a4a";
+  function drawVis(c, v) {
+    const w = 380, h = v.t === "groups" && v.g > 3 ? 240 : 170;
+    if (c.height !== h * 2) c.height = h * 2;
+    const x = c.getContext("2d");
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.clearRect(0, 0, w, h);
+    x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
+    const font = (px) => `800 ${px}px Nunito, 'Segoe UI', system-ui, sans-serif`;
+    const rr = (X, Y, W2, H2, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, W2, H2, r) : x.rect(X, Y, W2, H2); };
+    const sweet = (kind, cx, cy, size, faded) => {
+      x.save(); if (faded) x.globalAlpha = 0.28;
+      const im = IMG[kind];
+      if (has(kind)) {
+        const ar = im.naturalWidth / im.naturalHeight, dw = ar >= 1 ? size : size * ar, dh = ar >= 1 ? size / ar : size;
+        x.drawImage(im, cx - dw / 2, cy - dh / 2, dw, dh);
+      } else { x.fillStyle = kind === "gummy" ? "#34c39c" : "#ff9a3c"; x.beginPath(); x.arc(cx, cy, size * 0.4, 0, 7); x.fill(); }
+      x.restore();
+      if (faded) { x.strokeStyle = "#d95b4f"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); x.moveTo(cx - size * 0.4, cy + size * 0.4); x.lineTo(cx + size * 0.4, cy - size * 0.4); x.stroke(); }
+    };
+    // Legger n ting i rader på 5 (som en tierramme), sentrert i et felt.
+    const grid = (n, kind, cx, cy, maxW, maxH, opts = {}) => {
+      const cols = opts.cols || Math.min(n, 5), rows = Math.ceil(n / cols);
+      const cell = Math.min(opts.max || 34, maxW / cols, maxH / rows);
+      for (let i = 0; i < n; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        const px = cx + (col - (cols - 1) / 2) * cell, py = cy + (row - (rows - 1) / 2) * cell;
+        sweet(kind, px, py, cell * 0.95, opts.fadeFrom != null && i >= opts.fadeFrom);
+      }
+    };
+    const tray = (X, Y, W2, H2) => { rr(X, Y, W2, H2, 14); x.fillStyle = "#fff3e2"; x.fill(); x.strokeStyle = "#efd7b8"; x.lineWidth = 2.5; x.stroke(); };
+
+    if (v.t === "count") {
+      const rows = Math.ceil(v.n / 5);
+      for (let r = 0; r < rows; r++) {
+        const k = Math.min(5, v.n - r * 5);
+        grid(k, "candy", w / 2, h / 2 + (r - (rows - 1) / 2) * 40, 210, 40, { cols: 5, max: 40 });
+      }
+      return "";
+    }
+    if (v.t === "two") {
+      tray(8, 10, 160, 150); tray(212, 10, 160, 150);
+      grid(v.a, "candy", 88, 85, 150, 140, { max: 30 });
+      grid(v.b, "gummy", 292, 85, 150, 140, { max: 30 });
+      x.fillStyle = INK; x.font = font(40); x.fillText("+", 190, 85);
+      return `${v.a} godterier og ${v.b} gummibjørner`;
+    }
+    if (v.t === "take") {
+      tray(20, 10, 340, 150);
+      grid(v.a, "candy", w / 2, 85, 320, 130, { max: 46, fadeFrom: v.a - v.b });
+      return `${v.a} godterier. ${v.b} er spist opp.`;
+    }
+    if (v.t === "ten") {
+      const s = 48, x0 = w / 2 - s * 2.5, y0 = (h - 2 * s) / 2 - 8;
+      for (let i = 0; i < 10; i++) {
+        const cx = x0 + (i % 5) * s + s / 2, cy = y0 + Math.floor(i / 5) * s + s / 2;
+        rr(cx - s / 2 + 2, cy - s / 2 + 2, s - 4, s - 4, 8); x.fillStyle = "#fff"; x.fill(); x.strokeStyle = "#d8c7e6"; x.lineWidth = 2; x.stroke();
+        if (i < v.a) sweet("candy", cx, cy, s * 0.78);
+      }
+      return "Hvor mange tomme ruter er det?";
+    }
+    if (v.t === "groups") {
+      const g = v.g, e = v.e;
+      const perRow = g <= 3 ? g : Math.ceil(g / 2), trayRows = g <= 3 ? 1 : 2, gap = 10;
+      const tw = (w - gap * (perRow + 1)) / perRow, th = (h - gap * (trayRows + 1)) / trayRows;
+      const cols = e <= 3 ? e : e === 4 ? 2 : e <= 6 ? 3 : e <= 8 ? 4 : 5;
+      for (let i = 0; i < g; i++) {
+        const row = Math.floor(i / perRow), inRow = row === trayRows - 1 ? g - perRow * (trayRows - 1) : perRow;
+        const offset = (perRow - inRow) * (tw + gap) / 2;
+        const X = gap + offset + (i % perRow) * (tw + gap), Y = gap + row * (th + gap);
+        tray(X, Y, tw, th);
+        grid(e, "candy", X + tw / 2, Y + th / 2, tw - 12, th - 12, { cols, max: 40 });
+      }
+      return `${g} ${g === 1 ? "gruppe" : "grupper"} med ${e} i hver`;
+    }
+    if (v.t === "frac") {
+      const cx = w / 2, cy = h / 2, r = 70;
+      for (let i = 0; i < v.b; i++) {
+        const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / v.b, a1 = a0 + (2 * Math.PI) / v.b;
+        x.fillStyle = i < v.a ? "#ffb347" : "#fff"; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, r, a0, a1); x.closePath(); x.fill();
+        x.strokeStyle = "#c79a6a"; x.lineWidth = 3; x.stroke();
+      }
+      return `${v.a} av ${v.b} like store deler er farget`;
+    }
+    if (v.t === "clock") {
+      const cx = w / 2, cy = h / 2, r = 74;
+      x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = "#4aa3ff"; x.lineWidth = 7; x.stroke();
+      x.fillStyle = INK; x.font = font(16);
+      for (let i = 1; i <= 12; i++) { const a = (i * Math.PI) / 6 - Math.PI / 2; x.fillText(i, cx + Math.cos(a) * (r - 17), cy + Math.sin(a) * (r - 17)); }
+      const hand = (ang, len, wd, col) => { x.strokeStyle = col; x.lineWidth = wd; x.lineCap = "round"; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len); x.stroke(); };
+      hand(((v.h % 12) + v.m / 60) * (Math.PI / 6) - Math.PI / 2, r * 0.48, 8, INK);
+      hand((v.m / 60) * 2 * Math.PI - Math.PI / 2, r * 0.78, 5, "#ff9a3c");
+      x.fillStyle = INK; x.beginPath(); x.arc(cx, cy, 6, 0, 7); x.fill();
+      return "Den korte viseren viser timen. Den lange viser minuttene.";
+    }
+    if (v.t === "line") {
+      const lo = Math.min(-10, v.from, v.to), hi = Math.max(10, v.from, v.to);
+      const X = (n) => 22 + ((n - lo) / (hi - lo)) * (w - 44);
+      x.strokeStyle = INK; x.lineWidth = 3; x.beginPath(); x.moveTo(12, 95); x.lineTo(w - 12, 95); x.stroke();
+      x.font = font(13); x.fillStyle = INK;
+      for (let n = lo; n <= hi; n++) {
+        x.lineWidth = n % 5 === 0 ? 3 : 1.5; x.beginPath(); x.moveTo(X(n), n % 5 === 0 ? 86 : 90); x.lineTo(X(n), n % 5 === 0 ? 104 : 100); x.stroke();
+        if (n % 5 === 0) x.fillText(Matte.fmt(n), X(n), 120);
+      }
+      x.fillStyle = "#4aa3ff"; x.beginPath(); x.arc(X(v.from), 95, 9, 0, 7); x.fill();
+      x.font = font(15); x.fillStyle = "#2a78cc"; x.fillText("start", X(v.from), 70);
+      return "";
+    }
+    if (v.t === "rect") {
+      const s = Math.min(24, 120 / v.h, 300 / v.w), rw = v.w * s, rh = v.h * s, x0 = (w - rw) / 2, y0 = (h - rh) / 2 - 6;
+      x.fillStyle = "#e5f3ff"; x.fillRect(x0, y0, rw, rh);
+      x.strokeStyle = "rgba(42,120,204,.3)"; x.lineWidth = 1;
+      for (let i = 1; i < v.w; i++) { x.beginPath(); x.moveTo(x0 + i * s, y0); x.lineTo(x0 + i * s, y0 + rh); x.stroke(); }
+      for (let i = 1; i < v.h; i++) { x.beginPath(); x.moveTo(x0, y0 + i * s); x.lineTo(x0 + rw, y0 + i * s); x.stroke(); }
+      x.strokeStyle = "#2a78cc"; x.lineWidth = 3; x.strokeRect(x0, y0, rw, rh);
+      x.fillStyle = INK; x.font = font(15);
+      x.fillText(v.w + " cm", w / 2, y0 + rh + 14); x.fillText(v.h + " cm", x0 - 28, y0 + rh / 2);
+      return "";
+    }
+    if (v.t === "tri") {
+      const s = Math.min(12, 120 / v.h, 300 / v.g), gw = v.g * s, hh = v.h * s, x0 = (w - gw) / 2, yb = h - 22;
+      x.fillStyle = "#e5f3ff"; x.strokeStyle = "#2a78cc"; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(x0, yb); x.lineTo(x0 + gw, yb); x.lineTo(x0 + gw * 0.3, yb - hh); x.closePath(); x.fill(); x.stroke();
+      x.setLineDash([5, 4]); x.beginPath(); x.moveTo(x0 + gw * 0.3, yb); x.lineTo(x0 + gw * 0.3, yb - hh); x.stroke(); x.setLineDash([]);
+      x.fillStyle = INK; x.font = font(15);
+      x.fillText(v.g + " cm", w / 2, yb + 13); x.fillText(v.h + " cm", x0 + gw * 0.3 - 28, yb - hh / 2);
+      return "";
+    }
+    return "";
+  }
+
+  // ---------- Meny ----------
+  function setHeroImg(img, happy) {
+    const s = skin();
+    img.src = s.img ? `assets/${s.img}.png` : happy ? "assets/hero_happy.png" : "assets/hero.png";
+    img.style.filter = s.img ? "none" : skinCss(s);
+  }
+  function buildGrades() {
+    const g = $("grades"); g.innerHTML = "";
+    for (let i = 1; i <= 7; i++) {
+      const b = document.createElement("button"); b.textContent = i;
+      b.className = i === save.grade ? "sel" : "";
+      b.onclick = () => { save.grade = i; persist(); buildGrades(); };
+      g.appendChild(b);
+    }
+    const best = save.best["t" + save.grade];
+    const n = chosenTopics().length;
+    $("bestLine").textContent = `${save.grade}. trinn, ${n === 1 ? "1 valgt tema" : n ? n + " valgte temaer" : "alle temaer"}${best ? `. Rekord: ${best} m` : ""}`;
+    setHeroImg($("heroBig"));
+  }
+  function buildTopics() {
+    $("topicsTitle").textContent = `Temaer for ${save.grade}. trinn`;
+    const list = $("topicList"); list.innerHTML = "";
+    const chosen = chosenTopics();
+    Matte.topicsFor(save.grade).forEach((t) => {
+      const l = document.createElement("label"); l.className = "topic";
+      const s = Matte.progress[t.id];
+      l.innerHTML = `<input type="checkbox" ${chosen.includes(t.id) ? "checked" : ""}> ${esc(t.name)} <span class="meta">${s ? "nivå " + s.lv : ""}</span>`;
+      l.querySelector("input").onchange = (e) => {
+        const arr = new Set(chosenTopics());
+        e.target.checked ? arr.add(t.id) : arr.delete(t.id);
+        save.topics["t" + save.grade] = [...arr]; persist();
+      };
+      list.appendChild(l);
+    });
+  }
+  function buildShop() {
+    $("shopCandy").textContent = save.candy;
+    const list = $("shopList"); list.innerHTML = "";
+    SKINS.forEach((s) => {
+      const owned = save.owned.includes(s.id);
+      const d = document.createElement("div"); d.className = "skin" + (save.skin === s.id ? " sel" : "");
+      const src = s.img ? `assets/${s.img}.png` : "assets/hero.png";
+      const price = owned ? (save.skin === s.id ? "Valgt" : "Velg") : `<img src="assets/candy.png" alt="">${s.price}`;
+      d.innerHTML = `<img src="${src}" style="filter:${s.img ? "none" : skinCss(s)}" alt="">${esc(s.name)}<div class="price">${price}</div>`;
+      d.onclick = () => {
+        if (owned) save.skin = s.id;
+        else if (save.candy >= s.price) { save.candy -= s.price; save.owned.push(s.id); save.skin = s.id; SFX.right(); }
+        else { SFX.wrong(); d.querySelector(".price").textContent = `Mangler ${s.price - save.candy}`; return; }
+        persist(); buildShop();
+      };
+      list.appendChild(d);
+    });
+  }
+  function buildStats() {
+    const list = $("statList"); list.innerHTML = "";
+    let any = false;
+    for (let g = 1; g <= 7; g++) {
+      const rows = Matte.topicsFor(g).filter((t) => Matte.progress[t.id] && Matte.progress[t.id].t > 0);
+      if (!rows.length) continue;
+      any = true;
+      const hd = document.createElement("div"); hd.style.cssText = "font-weight:900;margin:10px 0 6px"; hd.textContent = `${g}. trinn`; list.appendChild(hd);
+      rows.forEach((t) => {
+        const s = Matte.progress[t.id]; const pct = Math.round((100 * s.c) / s.t);
+        const d = document.createElement("div"); d.className = "topic";
+        d.innerHTML = `${esc(t.name)}<span class="meta">nivå ${s.lv}, ${s.c} av ${s.t} riktige (${pct} %)</span>`;
+        list.appendChild(d);
+      });
+    }
+    if (!any) list.innerHTML = '<div class="topic">Ingen oppgaver løst ennå. Fang en stjerne i spillet.</div>';
+  }
+
+  let settingsReturn = "sStart";
+  function openSettings(from) {
+    settingsReturn = from;
+    $("optMusic").checked = save.music; $("optSfx").checked = save.sfx; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
+    loadVoices();
+    show("sSettings");
+  }
+  function syncIcons() {
+    $("hudSound").innerHTML = save.sfx ? ICON.soundOn : ICON.soundOff;
+    $("hudSound").setAttribute("aria-label", save.sfx ? "Slå av lydeffekter" : "Slå på lydeffekter");
+    $("hudMusic").innerHTML = save.music ? ICON.music : ICON.musicOff;
+    $("hudMusic").setAttribute("aria-label", save.music ? "Slå av musikk" : "Slå på musikk");
+    soundSettings();
+    document.body.classList.toggle("calm", save.calm);
+  }
+
+  $("playBtn").innerHTML = ICON.play + "Spill";
+  $("pauseBtn").innerHTML = ICON.pause;
+  $("speak").innerHTML = ICON.soundOn + "Les opp";
+  $("playBtn").onclick = startGame;
+  $("againBtn").onclick = startGame;
+  $("menuBtn").onclick = () => { G.state = "menu"; buildGrades(); show("sStart"); Lyd.song("meny"); };
+  $("quitBtn").onclick = () => gameOver();
+  $("resumeBtn").onclick = resume;
+  $("pauseBtn").onclick = () => G.state === "play" && pause();
+  $("hudSound").onclick = () => { save.sfx = !save.sfx; persist(); syncIcons(); };
+  $("hudMusic").onclick = () => { save.music = !save.music; persist(); syncIcons(); };
+  $("topicsBtn").onclick = () => { buildTopics(); show("sTopics"); };
+  $("topicsBack").onclick = () => { buildGrades(); show("sStart"); };
+  $("topicsNone").onclick = () => { save.topics["t" + save.grade] = []; persist(); buildTopics(); };
+  $("shopBtn").onclick = () => { buildShop(); show("sShop"); };
+  $("shopBack").onclick = () => { buildGrades(); show("sStart"); };
+  $("statsBtn").onclick = () => { buildStats(); show("sStats"); };
+  $("statsBack").onclick = () => show("sStart");
+  $("statsReset").onclick = () => { if (confirm("Vil du slette all fremgang i matteoppgavene på denne maskinen?")) { Matte.reset(); buildStats(); } };
+  $("settingsBtn").onclick = () => openSettings("sStart");
+  $("pauseSettings").onclick = () => openSettings("sPause");
+  $("settingsBack").onclick = () => show(settingsReturn);
+  $("optMusic").onchange = (e) => { save.music = e.target.checked; persist(); syncIcons(); };
+  $("optSfx").onchange = (e) => { save.sfx = e.target.checked; persist(); syncIcons(); };
+  $("optRead").onchange = (e) => { save.read = e.target.checked; persist(); };
+  $("optCalm").onchange = (e) => { save.calm = e.target.checked; persist(); syncIcons(); };
+  $("optVoice").onchange = (e) => { save.voice = e.target.value; persist(); };
+  $("voiceTest").onclick = () => { save.voice = $("optVoice").value; persist(); speak("Hei! Hva er 3 · 4? Er det 7, 12 eller 15?"); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && G.state === "play") pause(); });
+  document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#answers")) SFX.click(); });
+
+  // Startskjermen viser plattformer som glir forbi i bakgrunnen
+  newGame(); G.state = "menu";
+  buildGrades(); syncIcons(); fitScreen();
+  window.addEventListener("load", fitScreen);
+  if (document.fonts) document.fonts.ready.then(fitScreen);
+  requestAnimationFrame(loop);
+
+  // For testing i nettleserkonsollen
+  window.Squishy = { G, P, askQuestion, ZONES };
+})();

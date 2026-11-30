@@ -90,6 +90,32 @@
     return Q("Hva er klokka?", "klokka " + ans, textChoices("klokka " + ans, wrong.map((w) => "klokka " + w)), ex, { t: "clock", h, m });
   }
 
+  // ---------- Pluss og minus med «vanlige» tall (34 + 13, 52 − 27) ----------
+  // Deler tallet i hundrere, tiere og enere: 285 -> [200, 80, 5]
+  function partsOf(b) { const out = []; let m = 1; while (b > 0) { const d = b % 10; if (d) out.unshift(d * m); b = Math.floor(b / 10); m *= 10; } return out; }
+  // Vanlig feil: trekker minste siffer fra største i hver kolonne (52 − 27 blir 35)
+  function digitSubErr(a, b) { let r = 0, m = 1; while (a > 0 || b > 0) { r += Math.abs((a % 10) - (b % 10)) * m; a = Math.floor(a / 10); b = Math.floor(b / 10); m *= 10; } return r; }
+  // Vanlig feil: glemmer mentet (47 + 28 blir 65)
+  function noCarry(a, b) { let r = 0, m = 1; while (a > 0 || b > 0) { r += (((a % 10) + (b % 10)) % 10) * m; a = Math.floor(a / 10); b = Math.floor(b / 10); m *= 10; } return r; }
+  function addSubEx(a, b, minus) {
+    const op = minus ? "−" : "+", res = minus ? a - b : a + b;
+    if (b < 10) {
+      const e = a % 10, ten = a - e;
+      if (minus && b > e) return `${fmt(a)} − ${b}: Først ned til ${fmt(ten)}: ${fmt(a)} − ${e} = ${fmt(ten)}. Så ${fmt(ten)} − ${b - e} = ${fmt(res)}.`;
+      if (!minus && e + b >= 10) { const fill = 10 - e; return `${fmt(a)} + ${b}: Først opp til ${fmt(ten + 10)}: ${fmt(a)} + ${fill} = ${fmt(ten + 10)}. Så ${fmt(ten + 10)} + ${b - fill} = ${fmt(res)}.`; }
+      return `Se på enerne: ${e} ${op} ${b} = ${minus ? e - b : e + b}. Da blir ${fmt(a)} ${op} ${b} = ${fmt(res)}.`;
+    }
+    let cur = a; const steps = [];
+    for (const p of partsOf(b)) { const nx = minus ? cur - p : cur + p; steps.push(`${fmt(cur)} ${op} ${fmt(p)} = ${fmt(nx)}`); cur = nx; }
+    const ps = partsOf(b).map(fmt);
+    return `Del opp ${fmt(b)} i ${ps.slice(0, -1).join(", ")} og ${ps[ps.length - 1]}. ${steps.join(". ")}.` + (minus ? ` Sjekk: ${fmt(res)} + ${fmt(b)} = ${fmt(a)}.` : "");
+  }
+  function addSubQ(a, b, minus) {
+    if (minus) { const d = a - b; return Q(`${fmt(a)} − ${fmt(b)} = ?`, d, numChoices(d, [digitSubErr(a, b), d + 10, d - 10, d + 1, d - 1]), addSubEx(a, b, true)); }
+    const s = a + b;
+    return Q(`${fmt(a)} + ${fmt(b)} = ?`, s, numChoices(s, [noCarry(a, b), s + 10, s - 10, s + 1, s - 1]), addSubEx(a, b, false));
+  }
+
   // ---------- Temaer ----------
   const T = [];
   const add = (grade, id, name, gen) => T.push({ grade, id, name, gen });
@@ -141,15 +167,17 @@
     return Q(`${a} − ${b} = ?`, d, numChoices(d, [d + 1, d - 1, d + 10, b - (a % 10)]), subEx(a, b));
   });
   add(2, "pluss100", "Pluss og minus til 100", (lv) => {
-    const minus = Math.random() < 0.4;
-    let a, b;
-    if (lv === 1) { a = R(1, 8) * 10; b = R(1, 9 - a / 10) * 10; }
-    else if (lv === 2) { a = R(2, 8) * 10 + R(0, 5); b = R(1, 4); }
-    else { a = R(2, 6) * 10 + R(0, 4); b = R(1, 3) * 10 + R(1, 5); }
-    if (minus) { const s = a + b; return Q(`${s} − ${b} = ?`, a, numChoices(a, [a + 10, a - 10, a + 1]), `Ta tierne for seg og enerne for seg. ${s} − ${b} = ${a}. Sjekk: ${a} + ${b} = ${s}.`); }
-    const s = a + b;
-    return Q(`${a} + ${b} = ?`, s, numChoices(s, [s + 10, s - 10, s + 1]),
-      `Tiere for seg: ${Math.floor(a / 10) * 10} + ${Math.floor(b / 10) * 10}. Enere for seg: ${a % 10} + ${b % 10}. Til sammen ${s}.`);
+    const minus = Math.random() < 0.45;
+    // Nivå 1: 34 + 5 uten tierovergang. Nivå 2: 34 + 8 og 21 − 7 med tierovergang. Nivå 3: 34 + 13 og 52 − 27.
+    for (;;) {
+      const a = R(11, 89), b = lv === 3 ? R(11, 59) : R(2, 9);
+      if (b % 10 === 0) continue;
+      const cross = minus ? a % 10 < b % 10 : (a % 10) + (b % 10) >= 10;
+      if (lv === 1 && cross) continue;
+      if (lv === 2 && !cross) continue;
+      if (minus ? a - b < 1 : a + b > 100) continue;
+      return addSubQ(a, b, minus);
+    }
   });
   add(2, "hopp", "Telle med 2, 5 og 10", () => {
     const step = pick([2, 5, 10]); const start = step * R(0, 5);
@@ -175,17 +203,15 @@
 
   // ===== 3. trinn =====
   add(3, "pluss1000", "Pluss og minus til 1000", (lv) => {
-    let a, b;
-    if (lv === 1) { a = R(1, 6) * 100; b = R(1, 3) * 100; }
-    else if (lv === 2) { a = R(1, 7) * 100 + R(1, 8) * 10 + R(2, 9); b = R(11, 89); }
-    else { a = R(2, 6) * 100 + R(10, 99); b = R(1, 3) * 100 + R(10, 99); }
-    if (Math.random() < 0.45) {
-      const s = a + b;
-      return Q(`${s} − ${b} = ?`, a, numChoices(a, [a + 10, a - 10, a + 100, a + 1]), `Trekk fra i deler: ${s} − ${b} = ${a}. Sjekk med pluss: ${a} + ${b} = ${s}.`);
+    const minus = Math.random() < 0.45;
+    // Nivå 1: 47 + 28 og 63 − 27. Nivå 2: 245 + 38 og 312 − 47. Nivå 3: 467 + 285 og 803 − 356.
+    for (;;) {
+      const a = lv === 1 ? R(21, 98) : R(101, 899), b = lv === 3 ? R(101, 499) : R(11, 99);
+      if (a % 10 === 0 || b % 10 === 0) continue;
+      if (minus ? a - b < 1 : a + b > 999) continue;
+      if (lv === 1 && !(minus ? a % 10 < b % 10 : (a % 10) + (b % 10) >= 10)) continue;
+      return addSubQ(a, b, minus);
     }
-    const s = a + b;
-    return Q(`${a} + ${b} = ?`, s, numChoices(s, [s - 10, s + 10, s + 100, s - 1]),
-      `Hundrere, tiere og enere for seg: ${Math.floor(a / 100) * 100 + Math.floor(b / 100) * 100} + ${(Math.floor(a / 10) % 10 + Math.floor(b / 10) % 10) * 10} + ${(a % 10) + (b % 10)} = ${s}.`);
   });
   add(3, "gange2510", "Gangetabellen 2, 5 og 10", (lv) => {
     const a = pick([2, 5, 10]); const b = lv === 1 ? R(1, 5) : R(1, 10);
@@ -238,10 +264,15 @@
       a === 1 ? `Del ${n} i ${b} like deler: ${n} : ${b} = ${per}.` : `Én ${b}-del av ${n} er ${n} : ${b} = ${per}. ${a} slike deler er ${a} · ${per} = ${ans}.`, { t: "frac", a, b });
   });
   add(4, "pluss10000", "Pluss og minus til 10 000", (lv) => {
-    const a = lv === 1 ? R(1, 6) * 1000 : R(10, 60) * 100 + (lv === 3 ? R(10, 99) : 0);
-    const b = lv === 1 ? R(1, 3) * 1000 : R(5, 30) * 100 + (lv === 3 ? R(10, 99) : 0);
-    if (Math.random() < 0.5) return Q(`${fmt(a)} + ${fmt(b)} = ?`, a + b, numChoices(a + b, [a + b + 100, a + b - 100, a + b + 1000]), `Legg sammen tusener, hundrere, tiere og enere for seg. ${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}.`);
-    const s = a + b; return Q(`${fmt(s)} − ${fmt(b)} = ?`, a, numChoices(a, [a + 100, a - 100, a + 1000]), `${fmt(s)} − ${fmt(b)} = ${fmt(a)}. Sjekk: ${fmt(a)} + ${fmt(b)} = ${fmt(s)}.`);
+    const minus = Math.random() < 0.45;
+    // Nivå 1: 2350 + 475. Nivå 2: 3456 + 2178. Nivå 3: med nuller, som 5003 − 1278.
+    for (;;) {
+      let a = R(1001, 8999), b = lv === 1 ? R(101, 999) : R(1001, 4999);
+      if (lv === 3) a = R(2, 9) * 1000 + pick([0, R(1, 9) * 100]) + R(1, 9);
+      if (b % 10 === 0) continue;
+      if (minus ? a - b < 1 : a + b > 9999) continue;
+      return addSubQ(a, b, minus);
+    }
   });
   add(4, "klokke2", "Klokka: kvart over og kvart på", () => clockQ([0, 15, 30, 45]));
   add(4, "maling", "Måling: m, cm, kg, liter", (lv) => {
@@ -400,7 +431,7 @@
   });
 
   // ---------- Elevens fremgang og adaptivt nivå ----------
-  const KEY = "jellyhopp.fremgang.v1";
+  const KEY = "squishyjump.fremgang.v1";
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const prog = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* privat modus */ } };
@@ -438,11 +469,24 @@
 
   // Leser oppgaven høyt på norsk.
   const BROK = { 2: "del", 3: "tredel", 4: "firedel", 5: "femtedel", 6: "sjettedel", 7: "sjudel", 8: "åttendedel", 9: "niendedel", 10: "tidel", 12: "tolvdel", 20: "tjuendedel" };
+  // Gjør oppgaveteksten om til naturlig talespråk, så stemmen ikke leser tegn rart.
   function speakText(s) {
     return s
-      .replace(/\{f:(\?|\d+)\/(\?|\d+)\}/g, (_, a, b) => (b === "2" && a === "1" ? "en halv" : `${a === "?" ? "hvor mange" : a} ${BROK[b] || b + "-del"}${a !== "1" && BROK[b] ? "er" : ""}`))
-      .replace(/·/g, " ganger ").replace(/ : /g, " delt på ").replace(/−/g, " minus ").replace(/=\s*\?/g, " er lik hva").replace(/=/g, " er lik ")
-      .replace(/%/g, " prosent").replace(/\(|\)/g, " ").replace(/\?/g, "?");
+      .replace(/\{f:(\?|\d+)\/(\?|\d+)\}/g, (_, a, b) => (b === "2" && a === "1" ? "en halv" : `${a === "?" ? "hvor mange" : a === "1" ? "en" : a} ${BROK[b] || b + "-del"}${a !== "1" && BROK[b] ? "er" : ""}`))
+      .replace(/(\d) (\d{3})/g, "$1$2")                 // 10 000 -> 10000
+      .replace(/(\d+) rest (\d+)/g, "$1 med $2 i rest")
+      .replace(/Målestokk 1 : ([\d ]+)/g, "Målestokk 1 til $1")
+      .replace(/=\s*\?\s*(%|[a-zæøå]+)/gi, (_, u) => ` er hvor mange ${u === "%" ? "prosent" : u}?`)
+      .replace(/cm²/g, "kvadratcentimeter").replace(/\bcm\b/g, "centimeter").replace(/\bkr\b/g, "kroner")
+      .replace(/\bkm\b/g, "kilometer").replace(/\bm\b/g, "meter").replace(/\bdl\b/g, "desiliter")
+      .replace(/\s*\+\s*/g, " pluss ")
+      .replace(/(\d)x\b/g, "$1 x").replace(/\bx\b/g, "x")
+      .replace(/\s*·\s*/g, " ganger ").replace(/ : /g, " delt på ").replace(/−\s*\(−/g, "minus minus ")
+      .replace(/\(−/g, "minus ").replace(/−/g, " minus ")
+      .replace(/=\s*\?/g, " er lik hva?").replace(/\?\s*=/g, "hva er lik").replace(/=/g, " er lik ")
+      .replace(/%/g, " prosent").replace(/[()]/g, " ")
+      .replace(/, \?/g, ", hva")
+      .replace(/\s+/g, " ").trim();
   }
 
   window.Matte = {

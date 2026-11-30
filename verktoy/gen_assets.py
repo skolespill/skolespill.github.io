@@ -1,4 +1,4 @@
-"""Lager 2D-bilder til Jelly-hopp med lokal ComfyUI (Qwen-Image 2512).
+"""Lager 2D-bilder til Squishy-jump med lokal ComfyUI (Qwen-Image 2512).
 
 Kjør med ComfyUIs egen Python mens ComfyUI kjører på 127.0.0.1:8188:
   python gen_assets.py [navn ...] [--count 2]
@@ -43,7 +43,80 @@ ASSETS = {
     "bg": ("vertical background for a candy land jumping game: soft pastel pink and lavender sky with fluffy "
            "clouds, distant hills made of ice cream and lollipop trees at the very bottom, dreamy, gentle, "
            "no characters, no objects in the middle, lots of empty sky", 768, 1344),
+    # Verdenene over kakeland. Balanserte farger: blått, grønt, oransje og lilla, ikke bare rosa.
+    "bg_sky": ("vertical background for a cartoon jumping game, high up in a bright clear blue daytime sky, "
+               "big fluffy white clouds, small hot air balloons shaped like candy and a few floating lollipops "
+               "far away near the edges, cheerful, turquoise and sky blue colors, open empty middle, "
+               "children's book illustration, soft painted style", 768, 1344),
+    "bg_sunset": ("vertical background for a cartoon jumping game, very high in the sky at golden hour, warm "
+                  "orange and teal gradient sky, a big rainbow arc, floating gummy bear shaped clouds and "
+                  "small candy islands far away at the edges, open empty middle, children's book illustration, "
+                  "soft painted style", 768, 1344),
+    "bg_space": ("vertical background for a cartoon jumping game in friendly outer space made of sweets, deep "
+                 "blue and purple, a planet shaped like a donut with sprinkles, a planet like a swirl candy, "
+                 "twinkling stars, a few small comets, bright and friendly not scary, open empty middle, "
+                 "children's book illustration, soft painted style", 768, 1344),
+    "donut": ("a wide donut seen from the side and a bit from above, blue icing with colorful sprinkles",
+              1024, 1024),
+    "chocolate": ("a long horizontal chocolate bar with square pieces, wrapped in shiny green and gold foil "
+                  "at one end, side view, very wide and short shape", 1472, 640),
+    "macaron": ("a big mint green macaron cookie with cream filling, side view, wide shape", 1024, 1024),
+    "gummy": ("a single cute green gummy bear candy standing, translucent and shiny", 1024, 1024),
 }
+
+# Redigering av et eksisterende bilde med Qwen-Image-Edit, så figuren beholder formen.
+EDITS = {
+    "hero_rainbow": ("hero_623737149.png",
+                     "Recolor the jelly character in rainbow colors: soft horizontal rainbow bands from top to "
+                     "bottom, red, orange, yellow, green, blue and purple, still translucent and glossy like "
+                     "gummy jelly. Keep exactly the same character, face, eyes, pose, arms, feet, dark outline "
+                     "and the plain white background."),
+}
+
+
+def upload(path):
+    import uuid
+    boundary = uuid.uuid4().hex
+    data = Path(path).read_bytes()
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{Path(path).name}\"\r\n"
+            f"Content-Type: image/png\r\n\r\n").encode() + data + (
+        f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"overwrite\"\r\n\r\ntrue\r\n--{boundary}--\r\n").encode()
+    req = urllib.request.Request(SERVER + "/upload/image", data=body,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(req) as r:
+        return json.loads(r.read())["name"]
+
+
+def edit_workflow(image_name, prompt, seed):
+    """Qwen-Image-Edit-2511 med Lightning (8 steg), samme oppsett som AssetFactory/scripts/gen_views.py."""
+    return {
+        "unet": {"class_type": "UNETLoader", "inputs": {
+            "unet_name": "qwen_image_edit_2511_fp8mixed.safetensors", "weight_dtype": "default"}},
+        "lightning": {"class_type": "LoraLoaderModelOnly", "inputs": {
+            "model": ["unet", 0], "lora_name": "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
+            "strength_model": 1.0}},
+        "shift": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["lightning", 0], "shift": 3.1}},
+        "norm": {"class_type": "CFGNorm", "inputs": {"model": ["shift", 0], "strength": 1.0}},
+        "clip": {"class_type": "CLIPLoader", "inputs": {
+            "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors", "type": "qwen_image", "device": "default"}},
+        "vae": {"class_type": "VAELoader", "inputs": {"vae_name": "qwen_image_vae.safetensors"}},
+        "load": {"class_type": "LoadImage", "inputs": {"image": image_name}},
+        "scale": {"class_type": "FluxKontextImageScale", "inputs": {"image": ["load", 0]}},
+        "pos": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {
+            "clip": ["clip", 0], "prompt": prompt, "vae": ["vae", 0], "image1": ["scale", 0]}},
+        "neg": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {
+            "clip": ["clip", 0], "prompt": "", "vae": ["vae", 0], "image1": ["scale", 0]}},
+        "posref": {"class_type": "FluxKontextMultiReferenceLatentMethod", "inputs": {
+            "conditioning": ["pos", 0], "reference_latents_method": "index_timestep_zero"}},
+        "negref": {"class_type": "FluxKontextMultiReferenceLatentMethod", "inputs": {
+            "conditioning": ["neg", 0], "reference_latents_method": "index_timestep_zero"}},
+        "latent": {"class_type": "VAEEncode", "inputs": {"pixels": ["scale", 0], "vae": ["vae", 0]}},
+        "sample": {"class_type": "KSampler", "inputs": {
+            "model": ["norm", 0], "positive": ["posref", 0], "negative": ["negref", 0], "latent_image": ["latent", 0],
+            "seed": seed, "steps": 8, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+        "decode": {"class_type": "VAEDecode", "inputs": {"samples": ["sample", 0], "vae": ["vae", 0]}},
+        "save": {"class_type": "SaveImage", "inputs": {"images": ["decode", 0], "filename_prefix": "squishyjump_edit"}},
+    }
 
 
 def workflow(prompt, negative, seed, width, height, steps=30, cfg=4.0):
@@ -61,7 +134,7 @@ def workflow(prompt, negative, seed, width, height, steps=30, cfg=4.0):
             "model": ["shift", 0], "positive": ["pos", 0], "negative": ["neg", 0], "latent_image": ["latent", 0],
             "seed": seed, "steps": steps, "cfg": cfg, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
         "decode": {"class_type": "VAEDecode", "inputs": {"samples": ["sample", 0], "vae": ["vae", 0]}},
-        "save": {"class_type": "SaveImage", "inputs": {"images": ["decode", 0], "filename_prefix": "jellyhopp"}},
+        "save": {"class_type": "SaveImage", "inputs": {"images": ["decode", 0], "filename_prefix": "squishyjump"}},
     }
 
 
@@ -99,12 +172,17 @@ def main():
     RAW.mkdir(parents=True, exist_ok=True)
     jobs = [(n, i) for n in args.names for i in range(args.count)]
     for k, (name, i) in enumerate(jobs, 1):
-        subject, w, h = ASSETS[name]
-        prompt = subject if name == "bg" else f"{subject}. {STYLE}"
-        neg = NEG.replace("scenery", "") if name == "bg" else NEG
         seed = random.randint(0, 2**31)
         t0 = time.time()
-        img = run_one(workflow(prompt, neg, seed, w, h))[0]
+        if name in EDITS:
+            src, prompt = EDITS[name]
+            img = run_one(edit_workflow(upload(RAW / src), prompt, seed))[0]
+        else:
+            subject, w, h = ASSETS[name]
+            bg = name.startswith("bg")
+            prompt = subject if bg else f"{subject}. {STYLE}"
+            neg = NEG.replace("scenery", "") if bg else NEG
+            img = run_one(workflow(prompt, neg, seed, w, h))[0]
         out = RAW / f"{name}_{seed}.png"
         out.write_bytes(img)
         print(f"[{k}/{len(jobs)} {100*k//len(jobs)}%] {out.name} ({time.time()-t0:.0f}s)", flush=True)

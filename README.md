@@ -9,13 +9,31 @@ legges ut på GitHub Pages og åpnes av hele klassen på Chromebook, iPad eller 
 
 ## Spill
 
-### Jelly-hopp (matte, 1.–7. trinn)
-Jelly hopper oppover på kaker, muffins og sukkerspinn. Styr med piltastene, A/D eller ved å trykke på venstre og
-høyre side av skjermen. Når Jelly treffer en stjerne, kommer en matteoppgave:
+### Squishy-jump (matte, 1.–7. trinn)
+Squishy hopper oppover gjennom fire verdener: Kakeland, Sukkerskyene, Regnbuelandet og Godterirommet. Hver verden
+har egne plattformer (kake, muffins, donut, makron, sjokolade) og egen musikk. Styr med piltastene, A/D eller ved å
+trykke på venstre og høyre side av skjermen. Når Squishy passerer høyden til en stjerne, kommer en matteoppgave
+(stjernene kan ikke hoppes forbi):
 - **Riktig svar** gir sukkerrakett (et stort hopp oppover). Tre riktige på rad gir et ekstra hjerte.
-- **Feil svar** viser riktig svar og en forklaring, ofte med bilde (grupper, brøksirkel, klokke, tallinje).
+- **Feil svar** viser riktig svar og en forklaring, ofte med bilde (grupper med godterier, tierramme, brøksirkel,
+  klokke, tallinje).
 
-Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (se `spill/jelly-hopp/matte.js`):
+Laget for at alle skal kunne være med, også elever med konsentrasjonsvansker (ADHD/ADD) eller lesevansker:
+- **Les opp:** oppgaven og svaralternativene leses høyt (på som standard for 1.–3. trinn, eller med knappen
+  «Les opp»). Under Innstillinger kan du velge stemme. Edge på PC har de mest naturlige norske stemmene
+  (for eksempel «Pernille» eller «Finn», merket «Natural»). På iPad kan du laste ned den forbedrede norske stemmen i
+  Innstillinger > Tilgjengelighet > Opplest innhold.
+- **Rolig modus:** saktere spill, færre effekter, ingen risting og lavere lyd.
+- Ingen tidspress på oppgavene, én ting om gangen, store knapper og tydelig lyd for riktig og feil.
+- Musikken dempes mens en oppgave er åpen.
+
+**Lyd:** All musikk og alle lydeffekter lages i nettleseren (`lyd.js`), uten lydfiler. Hver verden og menyen har
+sin egen sang. Sangene har et fast hovedtema som kommer tilbake, men formen (intro, A, B, C, pause) og
+instrumentene velges på nytt hele tiden, og temaet endres litt hver gang, så musikken blir ikke en fast sløyfe.
+Lydeffektene får litt ny tonehøyde hver gang, og hoppelyden går oppover i en skala når du hopper flere ganger på
+rad. Musikk og lydeffekter slås av og på hver for seg.
+
+Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (se `spill/squishy-jump/matte.js`):
 
 | Trinn | Temaer |
 |---|---|
@@ -31,7 +49,6 @@ Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (
 - Temaer eleven bommer på, kommer oftere. 15 % av oppgavene er repetisjon fra trinnet under.
 - Under **Temaer** kan læreren eller eleven krysse av for det klassen øver på nå (for eksempel bare
   gangetabellen 3 og 4).
-- Oppgavene kan leses opp på norsk (på som standard for 1. og 2. trinn).
 - Norsk skrivemåte: desimalkomma, `·` for gange, `:` for deling, og «halv tre» betyr 2.30.
 - Fremgang, godterier og rekorder lagres i nettleseren på maskinen (localStorage). Ingenting sendes noe sted.
 
@@ -39,7 +56,7 @@ Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (
 Åpne `index.html` i nettleseren. Ingen bygging trengs.
 
 ## Lage nye bilder
-Bildene i `spill/jelly-hopp/assets/` er laget lokalt med Qwen-Image (ComfyUI i `D:\DeveloperArea\AssetFactory`) og
+Bildene i `spill/squishy-jump/assets/` er laget lokalt med Qwen-Image (ComfyUI i `D:\DeveloperArea\AssetFactory`) og
 klippet ut med BiRefNet i WSL:
 ```powershell
 # Start ComfyUI først: D:\DeveloperArea\AssetFactory\scripts\start_comfyui.ps1
