@@ -59,7 +59,7 @@
     return `Start på ${a} og tell ${b} bakover. Du kommer til ${d}. Sjekk: ${d} + ${b} = ${a}.`;
   }
   function mulEx(a, b) {
-    if (a <= 5) return `${a} · ${b} betyr ${a} grupper med ${b}: ${Array(a).fill(b).join(" + ")} = ${a * b}.`;
+    if (a <= 5) return `${a} · ${b} betyr ${a} ${a === 1 ? "gruppe" : "grupper"} med ${b}: ${Array(a).fill(b).join(" + ")} = ${a * b}.`;
     if (b <= 5) return `${a} · ${b} er det samme som ${b} · ${a}: ${Array(b).fill(a).join(" + ")} = ${a * b}.`;
     return `${a} · ${b}: Tenk ${a} · ${b - 1} = ${a * (b - 1)}, og legg til én ${a} til: ${a * (b - 1)} + ${a} = ${a * b}.`;
   }

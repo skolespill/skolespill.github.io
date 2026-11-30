@@ -25,7 +25,13 @@
   .tag { background: #e2fbea; color: #2c7a54; border-radius: 10px; padding: 2px 10px; font-size: 14px; font-weight: 700; }
   .tag.fag { background: #e6f0ff; color: #3858a8; }
   .soon { opacity: .55; pointer-events: none; }
-  footer { text-align: center; font-size: 14px; padding: 20px; opacity: .75; }
+  footer { text-align: center; font-size: 14px; padding: 20px; }
+  .om { max-width: 640px; margin: 12px auto 0; text-align: left; }
+  .om summary { cursor: pointer; text-align: center; color: #6f53d4; text-decoration: underline; }
+  .om > div { background: rgba(255,255,255,.75); border-radius: 16px; padding: 12px 18px; margin-top: 10px; font-weight: 600; line-height: 1.45; }
+  .om p { margin: 0 0 8px; }
+  .om ul { margin: 0; padding-left: 20px; }
+  .om li { margin-bottom: 6px; }
 </style>
 </head>
 <body>
@@ -34,7 +40,21 @@
   <p>Gratis læringsspill for 1.–7. trinn. Velg et spill!</p>
 </header>
 <main id="games"></main>
-<footer>Laget for elevene på barneskolen. Fremgangen lagres bare på denne maskinen. Ingen innlogging, ingen reklame.</footer>
+<footer>
+  Laget for elevene på barneskolen. Fremgangen lagres bare på denne maskinen. Ingen innlogging, ingen reklame.
+  <details class="om">
+    <summary>Om spillet og personvern</summary>
+    <div>
+      <p>Skolespill er gratis og ikke-kommersielt, og er laget for å øve på skolefag.</p>
+      <ul>
+        <li><b>Ingen personopplysninger:</b> Vi spør ikke etter navn, e-post eller annen informasjon, og det finnes ingen innlogging.</li>
+        <li><b>Ingen cookies eller sporing:</b> Vi bruker ikke analyseverktøy, reklame eller innhold fra tredjeparter.</li>
+        <li><b>Lagring på egen enhet:</b> Fremgang og innstillinger lagres bare i nettleseren på maskinen du spiller på, og sendes ikke noe sted. Du kan slette dem ved å tømme nettleserdata for denne siden.</li>
+        <li><b>Nettstedet:</b> Som alle nettsider kan tjenesten som leverer sidene, føre tekniske logger (f.eks. IP-adresse). Vi bruker ikke disse loggene.</li>
+      </ul>
+    </div>
+  </details>
+</footer>
 <script>
   // Nye spill legges til her. Mappen ligger i spill/<id>/ med en index.html.
   const GAMES = [

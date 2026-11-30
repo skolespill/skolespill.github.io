@@ -62,6 +62,32 @@ ASSETS = {
                   "at one end, side view, very wide and short shape", 1472, 640),
     "macaron": ("a big mint green macaron cookie with cream filling, side view, wide shape", 1024, 1024),
     "gummy": ("a single cute green gummy bear candy standing, translucent and shiny", 1024, 1024),
+    # Dyr og venner i butikken. Hele kroppen, står og ser mot høyre (spillet speiler dem).
+    "fig_strekmann": ("a cute chibi stick figure kid character with a round white head, big sparkling eyes, rosy cheeks, "
+                      "happy smile, wearing a red baseball cap, simple thick dark stick arms and legs, waving, "
+                      "full body standing, three-quarter view facing right", 1024, 1024),
+    "fig_kanin": ("a cute chibi white bunny rabbit with long upright ears with pink insides, big sparkling eyes, rosy "
+                  "cheeks, fluffy round tail, full body standing on hind legs, three-quarter view facing right",
+                  1024, 1024),
+    "fig_katt": ("a cute chibi orange tabby kitten with stripes, big sparkling eyes, rosy cheeks, curled tail, "
+                 "full body standing on all four paws, side view facing right", 1024, 1024),
+    "fig_hund": ("a cute chibi small brown toy poodle puppy with curly fluffy fur, big sparkling eyes, rosy cheeks, "
+                 "tiny pink tongue, full body standing on all four paws, side view facing right", 1024, 1024),
+    "fig_hest": ("a cute chibi brown pony horse with a dark brown mane and tail, big sparkling eyes, rosy cheeks, "
+                 "full body standing on all four hooves, side view facing right", 1024, 1024),
+    "fig_enhjorning": ("a cute chibi white unicorn with a golden spiral horn and a pastel rainbow mane and tail, big "
+                       "sparkling eyes, rosy cheeks, full body standing on all four hooves, side view facing right",
+                       1024, 1024),
+    "fig_jente": ("a cute chibi little girl character with brown hair in two pigtails with pink bows, big sparkling "
+                  "eyes, rosy cheeks, happy smile, wearing a pink t-shirt, a purple skirt and sneakers, waving, "
+                  "full body standing, three-quarter view facing right", 1024, 1024),
+    "fig_mainecoon": ("a cute chibi fluffy maine coon mix kitten with long fur, grey white and black tabby stripes, "
+                      "white chest and white paws, tufted pointy ears, big bushy striped tail, big sparkling eyes, "
+                      "rosy cheeks, full body standing on all four paws, side view facing right", 1024, 1024),
+    "fig_husky": ("a cute chibi husky mix puppy with black and white fur: black back and black upright ears, "
+                  "white face mask and white nose area, white fur around the neck and chest, white legs and paws, "
+                  "curled fluffy tail, big sparkling eyes, rosy cheeks, full body standing on all four paws, "
+                  "side view facing right", 1024, 1024),
 }
 
 # Redigering av et eksisterende bilde med Qwen-Image-Edit, så figuren beholder formen.

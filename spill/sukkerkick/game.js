@@ -40,22 +40,27 @@
     { id: "bringebaer", name: "Bringebær", hue: 320, price: 300 },
     { id: "lakris", name: "Lakris", hue: 0, price: 400, f: "grayscale(1) brightness(.55) contrast(1.3)" },
     { id: "regnbue", name: "Regnbue", img: "hero_rainbow", price: 500 },
-    // Tegnede figurer (figurer.js)
-    { id: "strekmann", name: "Strekmann", draw: "stick", price: 350, group: 1 },
-    { id: "kanin", name: "Kanin", draw: "rabbit", price: 600, group: 1 },
-    { id: "katt", name: "Katt", draw: "cat", price: 800, group: 1 },
-    { id: "hund", name: "Puddelvalp", draw: "dog", price: 1000, group: 1 },
-    { id: "hest", name: "Hest", draw: "horse", price: 1400, group: 1 },
-    { id: "enhjorning", name: "Enhjørning", draw: "unicorn", price: 2000, group: 1 },
+    // Dyr og venner: genererte bilder (fig_*), med tegnede figurer (figurer.js) som reserve
+    { id: "strekmann", name: "Strekmann", img: "fig_strekmann", draw: "stick", price: 350, group: 1 },
+    { id: "jente", name: "Jente", img: "fig_jente", draw: "stick", price: 450, group: 1 },
+    { id: "kanin", name: "Kanin", img: "fig_kanin", draw: "rabbit", price: 600, group: 1 },
+    { id: "katt", name: "Katt", img: "fig_katt", draw: "cat", price: 800, group: 1 },
+    { id: "mainecoon", name: "Maine coon", img: "fig_mainecoon", draw: "cat", price: 900, group: 1 },
+    { id: "hund", name: "Puddelvalp", img: "fig_hund", draw: "dog", price: 1000, group: 1 },
+    { id: "husky", name: "Huskyvalp", img: "fig_husky", draw: "dog", price: 1200, group: 1 },
+    { id: "hest", name: "Hest", img: "fig_hest", draw: "horse", price: 1400, group: 1 },
+    { id: "enhjorning", name: "Enhjørning", img: "fig_enhjorning", draw: "unicorn", price: 2000, group: 1 },
   ];
   const skin = () => SKINS.find((k) => k.id === save.skin) || SKINS[0];
   const skinCss = (s) => [s.hue ? `hue-rotate(${s.hue}deg)` : "", s.f || ""].join(" ").trim() || "none";
-  const skinSrc = (s, happy) => (s.draw ? Figurer.thumb(s.draw) : s.img ? `assets/${s.img}.png` : happy ? "assets/hero_happy.png" : "assets/hero.png");
+  const skinSrc = (s, happy) => (s.img ? `assets/${s.img}.png` : s.draw ? Figurer.thumb(s.draw) : happy ? "assets/hero_happy.png" : "assets/hero.png");
 
   // ---------- Bilder ----------
   const IMG = {};
   const NAMES = ["hero", "hero_happy", "hero_rainbow", "cake", "muffin", "donut", "macaron", "chocolate", "cotton", "spring",
-    "star", "candy", "gummy", "heart", "rocket", "bg", "bg_sky", "bg_sunset", "bg_space"];
+    "star", "candy", "gummy", "heart", "rocket", "bg", "bg_sky", "bg_sunset", "bg_space",
+    "fig_strekmann", "fig_kanin", "fig_katt", "fig_hund", "fig_hest", "fig_enhjorning",
+    "fig_jente", "fig_mainecoon", "fig_husky"];
   NAMES.forEach((n) => {
     const im = new Image();
     im.onload = () => { im.ok = true; if (n === "bg") makeFadedCake(); };
@@ -150,7 +155,7 @@
   const P = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 46, face: 1, squash: 0, rocket: 0, safe: 0 };
   // Sukkerraketten (riktig svar) løfter ca. 600 px = 50 m: 850·0,42 under brenningen + 850²/(2·1500) etterpå.
   // Det er en firedel av den første raketten (1500 i 1,1 s ≈ 2400 px = 200 m). Vanlig hopp er ca. 230 px = 19 m.
-  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, ROCKET_TIME = 0.42, SPEED = 380;
+  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, ROCKET_TIME = 0.42, SPEED = 410;
   const CANDY_RIGHT = 10, CANDY_TRY = 2; // godterier for riktig svar og for å prøve
 
   const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
@@ -167,21 +172,33 @@
     G.startM = ZONES[start].from; G.startY = G.startM * 12; G.camY = -H + 120; G.maxH = G.startM; G.top = false;
     P.x = W / 2; P.y = -40; P.vx = 0; P.vy = JUMP; P.rocket = 0; P.safe = 0; P.squash = 0;
     G.plats.push({ x: 0, y: 0, w: W, h: 30, type: "ground" });
-    G.lastY = 0; G.nextStarY = -520;
+    G.lastY = 0; G.nextStarY = -520; G.need = 0; G.got = 0;
     generate();
     updateHud();
   }
 
   // Avstand mellom stjernene (px, 12 px = 1 m). Omtrent 5–7 sekunder hopping mellom hver oppgave.
   const STAR_GAP = [900, 1200];
-  // Etter en oppgave holdes det fritt for stjerner et stykke, så det blir tid til å bare spille.
-  // Riktig svar: raketten (ca. 600 px) + ca. 1100 px hopping. Feil svar: det lille hoppet (ca. 390 px) + ca. 600 px,
-  // så man får prøve igjen ganske snart uten at det kommer rett i fleisen.
-  const FREE_RIGHT = 1700, FREE_WRONG = 1000;
-  function clearStarsAbove(free) {
-    const limit = P.y - free;
-    G.items.forEach((it) => { if (it.type === "star" && !it.gone && it.y < P.y && it.y > limit) it.gone = true; });
-    G.nextStarY = Math.min(G.nextStarY, limit);
+  // Etter en oppgave må eleven hoppe et stykke selv før neste stjerne dukker opp, uansett om svaret var riktig
+  // eller feil. Høyden fra raketten og det lille hoppet etter feil svar teller ikke, bare egen hopping.
+  // Når målet er nådd (100 %), kommer stjernen rett over skjermkanten.
+  const PLAY_RIGHT = 1100, PLAY_WRONG = 700;
+  function startPlayTime(need) {
+    G.items.forEach((it) => { if (it.type === "star" && !it.gone && it.y < P.y) it.gone = true; });
+    G.need = need; G.got = 0; G.bestY = P.y; G.nextStarY = -Infinity;
+  }
+  function trackPlayTime() {
+    if (!G.need) return;
+    if (P.y < G.bestY) {
+      if (P.rocket <= 0 && P.safe <= 0) G.got += G.bestY - P.y;
+      G.bestY = P.y;
+    }
+    if (G.got < G.need) return;
+    G.need = 0;
+    const y = G.camY - 60;
+    G.items.push({ type: "star", x: rnd(50, W - 50), y, bob: 0 });
+    // Reserve i tilfelle stjernen blir tatt under en redningssky: da kommer en ny etter vanlig avstand.
+    G.nextStarY = y - rnd(STAR_GAP[0], STAR_GAP[1]);
   }
 
   // Plattformene i hovedkjeden er alltid faste, så det alltid finnes en vei opp.
@@ -229,21 +246,34 @@
     if (["ArrowLeft", "a", "A"].includes(e.key)) keys.left = false;
     if (["ArrowRight", "d", "D"].includes(e.key)) keys.right = false;
   });
+  // Mus via pointer-hendelser, fingre via touch-hendelser. Touch-hendelsene stoppes med preventDefault,
+  // så nettleseren ikke avbryter trykket (pointercancel ved langt trykk/gester) og styringen slipper.
   const pointers = new Map();
   function setTouch() {
     let d = 0;
     for (const x of pointers.values()) d = x < window.innerWidth / 2 ? -1 : 1;
     touchDir = d;
   }
-  cv.addEventListener("pointerdown", (e) => { pointers.set(e.pointerId, e.clientX); setTouch(); $("touchHint").style.opacity = 0; });
-  cv.addEventListener("pointermove", (e) => { if (pointers.has(e.pointerId)) { pointers.set(e.pointerId, e.clientX); setTouch(); } });
-  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => cv.addEventListener(ev, (e) => { pointers.delete(e.pointerId); setTouch(); }));
+  cv.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") return; pointers.set(e.pointerId, e.clientX); setTouch(); });
+  cv.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch" && pointers.has(e.pointerId)) { pointers.set(e.pointerId, e.clientX); setTouch(); } });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => cv.addEventListener(ev, (e) => { if (e.pointerType === "touch") return; pointers.delete(e.pointerId); setTouch(); }));
+  function onTouch(e) {
+    e.preventDefault();
+    for (const k of [...pointers.keys()]) if (typeof k === "string") pointers.delete(k);
+    for (const t of e.touches) pointers.set("t" + t.identifier, t.clientX);
+    setTouch();
+    $("touchHint").style.opacity = 0;
+  }
+  ["touchstart", "touchmove", "touchend", "touchcancel"].forEach((ev) => cv.addEventListener(ev, onTouch, { passive: false }));
+  cv.addEventListener("contextmenu", (e) => e.preventDefault());
 
   // ---------- Oppdatering ----------
   function update(dt) {
     G.t += dt;
     const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) || touchDir;
-    P.vx += (dir * SPEED - P.vx) * Math.min(1, dt * (dir ? 9 : 6));
+    // Full fart med en gang man trykker (ingen akselerasjon); glir litt ut når man slipper.
+    if (dir) P.vx = dir * SPEED;
+    else P.vx += (0 - P.vx) * Math.min(1, dt * 6);
     if (dir) P.face = dir;
     P.x += P.vx * dt;
     if (P.x < -24) P.x = W + 24; else if (P.x > W + 24) P.x = -24;
@@ -303,6 +333,7 @@
     G.maxH = Math.max(G.maxH, meters());
     const z = zoneAt(meters());
     if (z > G.zone) { G.zone = z; newZone(z); }
+    trackPlayTime();
     generate();
 
     if (P.y - P.h > G.camY + H) {
@@ -460,6 +491,13 @@
     ctx.scale((1 + sq - stretch) * P.face, 1 - sq + stretch);
     if (P.rocket > 0) drawFit("rocket", 0, 52, 46, () => { ctx.fillStyle = "#ff9a3c"; ctx.fillRect(-10, 0, 20, 40); });
     const s = skin();
+    if (s.draw && has(s.img)) {
+      // Figurbilde: passer inn i en boks på maks 84 høy og 100 bred, bunnen litt under føttene
+      const im = IMG[s.img], k = Math.min(84 / im.naturalHeight, 100 / im.naturalWidth);
+      const w = im.naturalWidth * k, h = im.naturalHeight * k;
+      ctx.drawImage(im, -w / 2, 4 - h, w, h);
+      ctx.restore(); ctx.globalAlpha = 1; return;
+    }
     if (s.draw) { ctx.scale(1.12, 1.12); Figurer.draw(ctx, s.draw, P.rocket > 0 || P.vy < -300); ctx.restore(); ctx.globalAlpha = 1; return; }
     let name = "hero", w = 76;
     if (s.img && has(s.img)) { name = s.img; w = 80; }
@@ -633,30 +671,64 @@
   const voiceRate = () => (save.voiceRate ?? 0.8) * (save.calm ? 0.9 : 1);
   // onDone(true) kalles når stemmen har lest ferdig, onDone(false) hvis den blir avbrutt
   // (stemmen skrus av, ny tekst leses opp, eller nettleseren ikke kan snakke).
-  let speechDone = null;
+  // Setningene leses én om gangen (neste startes når forrige er ferdig). Hvis noe ble avbrutt
+  // rett før, venter vi til nettleseren faktisk har stoppet: cancel() er treg i mange nettlesere
+  // (særlig Edge med nettstemmer), og setninger som legges i kø for tidlig blir ellers kastet,
+  // så barnet hører bare slutten av teksten.
+  let speechDone = null, speechGen = 0, speechTimer = 0;
   function stopSpeech() {
+    speechGen++;
+    clearTimeout(speechTimer);
     const done = speechDone; speechDone = null;
     if (window.speechSynthesis) speechSynthesis.cancel();
     if (done) done(false);
   }
   function speak(text, onDone) {
+    const wasBusy = !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
     stopSpeech();
     const parts = text ? Matte.speakText(text).split(/(?<=[.!?:…])\s+/).filter((s) => /[\wæøå]/i.test(s)) : [];
     if (!("speechSynthesis" in window) || !parts.length) { if (onDone) onDone(false); return; }
+    const gen = speechGen;
     const v = chosenVoice();
     const done = onDone || null;
     speechDone = done;
     const finish = (ok) => { if (done && speechDone === done) { speechDone = null; done(ok); } };
     Lyd.set({ duck: true });
-    parts.forEach((p, i) => {
-      const u = new SpeechSynthesisUtterance(p);
+    let i = 0, retries = 0;
+    const say = () => {
+      if (gen !== speechGen) return;
+      const u = new SpeechSynthesisUtterance(parts[i]);
       if (v) u.voice = v;
       u.lang = v ? v.lang : "nb-NO";
       u.rate = voiceRate();
-      if (i === parts.length - 1) u.addEventListener("end", () => { if (G.state !== "question") Lyd.set({ duck: false }); finish(true); });
-      u.addEventListener("error", () => finish(false));
+      let started = false;
+      const t0 = performance.now();
+      u.addEventListener("start", () => { started = true; });
+      u.addEventListener("end", () => {
+        if (gen !== speechGen) return;
+        // Noen nettlesere sier «ferdig» med en gang om en setning de kastet uten å lese den. Prøv den igjen.
+        if (!started && performance.now() - t0 < 300 && retries < 2) { retries++; speechTimer = setTimeout(say, 200); return; }
+        i++; retries = 0;
+        if (i < parts.length) { say(); return; }
+        if (G.state !== "question") Lyd.set({ duck: false });
+        finish(true);
+      });
+      u.addEventListener("error", (e) => {
+        if (gen !== speechGen) return;
+        // Avbrutt av en gammel cancel() som ikke var ferdig ennå: prøv samme setning på nytt.
+        if ((e.error === "interrupted" || e.error === "canceled") && retries < 2) { retries++; speechTimer = setTimeout(say, 200); return; }
+        finish(false);
+      });
       speechSynthesis.speak(u);
-    });
+    };
+    // Vent til den forrige opplesingen virkelig har stoppet (maks ca. ett sekund).
+    let waited = 0;
+    const begin = () => {
+      if (gen !== speechGen) return;
+      if ((speechSynthesis.speaking || speechSynthesis.pending) && waited < 1000) { waited += 50; speechTimer = setTimeout(begin, 50); return; }
+      say();
+    };
+    speechTimer = setTimeout(begin, wasBusy ? 150 : 0);
   }
   function questionSpeech(q) {
     const ch = q.choices.slice();
@@ -708,14 +780,14 @@
       const word = pick(["Riktig!", "Helt riktig!", "Bra jobbet!", "Flott!"]);
       G.candy += CANDY_RIGHT;
       fb.className = "ok"; fb.innerHTML = `<b>${word}</b>Du får ${CANDY_RIGHT} godterier og en sukkerrakett.${extra}`;
-      if (autoRead()) speak(word);
+      if (autoRead()) speak(`${word} Du får ${CANDY_RIGHT} godterier og en sukkerrakett.${extra}`);
     } else {
       btn.classList.add("wrong"); G.streak = 0; G.candy += CANDY_TRY;
       SFX.wrong();
       const praise = pick(["Bra forsøk!", "Godt prøvd!", "Fint forsøk!"]);
       fb.className = "no";
       fb.innerHTML = `<b>${praise}</b>Du får ${CANDY_TRY} godterier for at du prøvde. Det ble ikke helt riktig denne gangen. Det riktige svaret er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${rich(curQ.ex)}`;
-      lockNext(curQ.ex, autoRead() ? `${praise} Det ble ikke helt riktig denne gangen. Det riktige svaret er ${curQ.a}. ${curQ.ex}` : "");
+      lockNext(curQ.ex, autoRead() ? `${praise} Du får ${CANDY_TRY} godterier for at du prøvde. Det ble ikke helt riktig denne gangen. Det riktige svaret er ${curQ.a}. ${curQ.ex}` : "");
     }
     curQ.ok = ok;
     $("qnext").style.display = "inline-flex";
@@ -761,7 +833,7 @@
     if (!curQ || G.state !== "question" || $("qnext").disabled) return;
     stopSpeech();
     G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
-    clearStarsAbove(curQ.ok ? FREE_RIGHT : FREE_WRONG);
+    startPlayTime(curQ.ok ? PLAY_RIGHT : PLAY_WRONG);
     if (curQ.ok) { P.rocket = ROCKET_TIME; floatText(P.x, P.y - 50, `+${CANDY_RIGHT}`); SFX.candy(); SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
     else { P.vy = SPRING * 0.8; P.safe = 1; }
   };
@@ -919,14 +991,8 @@
     $("bestLine").textContent = `${save.grade}. trinn, ${n === 1 ? "1 valgt tema" : n ? n + " valgte temaer" : "alle temaer"}${best ? `. Rekord: ${best} m` : ""}`;
     setHeroImg($("heroBig"));
     updateShopButton();
-    updateWorldButton();
   }
   // ---------- Verdenskart: velg hvilken verden du vil starte i ----------
-  function updateWorldButton() {
-    const zi = startZone();
-    $("worldLine").innerHTML = `Start fra: <b>${esc(ZONES[zi].name)}</b>`;
-    $("worldCount").textContent = `${(save.reached || 0) + 1} av ${NZ}`;
-  }
   function chooseWorld(zi) {
     save.startZone = zi; persist();
     newGame(zi); G.state = "menu"; // bakgrunnen på menyen viser verdenen du har valgt
@@ -1058,7 +1124,6 @@
   $("playBtn").onclick = startGame;
   $("againBtn").onclick = startGame;
   $("menuBtn").onclick = () => { newGame(startZone()); G.state = "menu"; buildGrades(); show("sStart"); Lyd.song("meny"); };
-  $("worldBtn").onclick = () => { buildWorlds(); show("sWorlds"); };
   $("worldsBack").onclick = () => { buildGrades(); show("sStart"); };
   $("worldsPlay").onclick = startGame;
   $("quitBtn").onclick = () => gameOver(false);
@@ -1073,7 +1138,7 @@
   $("overShop").onclick = () => { G.state = "menu"; buildShop(); show("sShop"); };
   $("shopBack").onclick = () => { buildGrades(); show("sStart"); };
   $("statsBtn").onclick = () => { buildStats(); show("sStats"); };
-  $("statsBack").onclick = () => show("sStart");
+  $("statsBack").onclick = () => show("sSettings");
   $("statsReset").onclick = () => { if (confirm("Vil du slette all fremgang i matteoppgavene på denne maskinen?")) { Matte.reset(); buildStats(); } };
   $("settingsBtn").onclick = () => openSettings("sStart");
   $("pauseSettings").onclick = () => openSettings("sPause");

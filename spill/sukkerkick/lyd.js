@@ -11,12 +11,15 @@
   const st = { music: true, sfx: true, calm: false, duck: false, paused: false, musicVol: 40, sfxVol: 70 };
   // Skyveren går fra 0 til 100. 70 er standardnivået; kurven gjør at endringen høres jevn ut.
   const volK = (v) => Math.pow(Math.max(0, v) / 70, 1.6);
+  // Samlet utgangsnivå. Holdes lavt fordi mobiler spiller høyt; skyverne går fra stille opp til dette taket.
+  const OUT = 0.35;
+  let hidden = false; // siden er skjult (låst skjerm, annen app/fane)
   const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
   const rand = (a, b) => a + Math.random() * (b - a);
   const vary = (f, cents = 40) => f * 2 ** (rand(-cents, cents) / 1200);
 
   function init() {
-    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+    if (ctx) { if (ctx.state === "suspended" && !document.hidden) ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
@@ -24,7 +27,8 @@
     comp.threshold.value = -16; comp.ratio.value = 4;
     master = ctx.createGain(); master.gain.value = 0.9;
     const warm = ctx.createBiquadFilter(); warm.type = "lowpass"; warm.frequency.value = 4200; warm.Q.value = 0.5;
-    master.connect(warm).connect(comp).connect(ctx.destination);
+    const out = ctx.createGain(); out.gain.value = OUT;
+    master.connect(warm).connect(comp).connect(out).connect(ctx.destination);
     duckGain = ctx.createGain(); duckGain.connect(master);
     musicBus = ctx.createGain(); musicBus.connect(duckGain);
     sfxBus = ctx.createGain(); sfxBus.connect(master);
@@ -162,7 +166,7 @@
     }, 50);
   }
   // Nivå for en sang: med Web Audio styrer musicBus/duckGain lydstyrken, ellers må vi gjøre det selv.
-  const fileLevel = () => (viaWebAudio ? 1.8 : st.music && !st.paused ? Math.min(1, (st.calm ? 0.3 : 0.45) * (st.duck ? 0.35 : 1) * volK(st.musicVol)) : 0);
+  const fileLevel = () => (viaWebAudio ? 1.8 : st.music && !st.paused ? Math.min(1, OUT * 2 * (st.calm ? 0.3 : 0.45) * (st.duck ? 0.35 : 1) * volK(st.musicVol)) : 0);
   function playWorld(name) {
     if (!hasFiles(name)) { stopFile(); return; }
     if (curWorld === name && cur) return;
@@ -179,13 +183,13 @@
     el.addEventListener("ended", () => { if (cur === trk) { curWorld = ""; playWorld(name); } });
     const old = cur; cur = trk;
     if (old) fade(old, 0, 1.5, () => old.el.pause());
-    if (!st.paused) el.play().catch(() => {});
+    if (!st.paused && !hidden) el.play().catch(() => {});
     fade(trk, fileLevel(), 1.5);
   }
   function stopFile() { if (cur) { const o = cur; cur = null; curWorld = ""; fade(o, 0, 1, () => o.el.pause()); } }
   function syncFile() {
     if (!cur) return;
-    if (st.paused || !st.music) cur.el.pause(); else if (cur.el.paused) cur.el.play().catch(() => {});
+    if (st.paused || !st.music || hidden) cur.el.pause(); else if (cur.el.paused) cur.el.play().catch(() => {});
     fade(cur, fileLevel(), 0.4);
   }
 
@@ -336,6 +340,21 @@
   function kick(t) { tone(musicBus, { type: "sine", f: 150, slide: 45, slideT: 0.12, t, dur: 0.16, vol: 0.32, r: 0.05 }); }
   function snare(t, v = 1) { noise(musicBus, { t, dur: 0.12, vol: 0.06 * v, type: "bandpass", f: 1600, q: 0.6 }); tone(musicBus, { type: "triangle", f: 210, t, dur: 0.05, vol: 0.05 * v }); }
   function hat(t, open) { noise(musicBus, { t, dur: open ? 0.1 : 0.03, vol: 0.018, type: "bandpass", f: 5000, q: 0.7 }); }
+
+  // Når siden skjules (skjermen låses, bytter app eller fane), stopper all lyd. Den starter igjen når siden vises.
+  function onHide() {
+    if (hidden) return; hidden = true;
+    if (cur) cur.el.pause();
+    if (ctx && ctx.state === "running") ctx.suspend().catch(() => {});
+  }
+  function onShow() {
+    if (!hidden) return; hidden = false;
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    syncFile();
+  }
+  document.addEventListener("visibilitychange", () => (document.hidden ? onHide() : onShow()));
+  window.addEventListener("pagehide", onHide);
+  window.addEventListener("pageshow", () => { if (!document.hidden) onShow(); });
 
   window.Lyd = {
     init,
