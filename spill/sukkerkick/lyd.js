@@ -8,8 +8,8 @@
 (function () {
   "use strict";
   let ctx = null, master, musicBus, sfxBus, duckGain, noiseBuf;
-  const st = { music: true, sfx: true, calm: false, duck: false, paused: false, musicVol: 40, sfxVol: 70 };
-  // Skyveren går fra 0 til 100. 70 er standardnivået; kurven gjør at endringen høres jevn ut.
+  const st = { music: true, sfx: true, calm: false, duck: false, paused: false, musicVol: 33, sfxVol: 33 };
+  // Skyveren går fra 0 til 100 (standard 33, i tilfelle enheten står på full lyd). 70 er referansenivået; kurven gjør at endringen høres jevn ut.
   const volK = (v) => Math.pow(Math.max(0, v) / 70, 1.6);
   // Samlet utgangsnivå. Holdes lavt fordi mobiler spiller høyt; skyverne går fra stille opp til dette taket.
   const OUT = 0.35;

@@ -122,7 +122,7 @@
 
   // ---------- Lyd (lyd.js) ----------
   const SFX = new Proxy({}, { get: (_, name) => (...a) => Lyd.sfx(name, ...a) });
-  function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm, musicVol: save.musicVol ?? 40, sfxVol: save.sfxVol ?? 70 }); }
+  function soundSettings() { Lyd.set({ music: save.music, sfx: save.sfx, calm: save.calm, musicVol: save.musicVol ?? 33, sfxVol: save.sfxVol ?? 33 }); }
   // Nettleseren tillater lyd først etter at brukeren har trykket eller tastet.
   ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { Lyd.init(); soundSettings(); }, { capture: true }));
 
@@ -765,7 +765,7 @@
   function answer(btn, c) {
     const ok = c === curQ.a;
     G.total++;
-    Matte.record(curQ.topic, ok);
+    Matte.record(curQ.topic, ok, curQ.level);
     [...$("answers").children].forEach((b) => {
       b.disabled = true;
       if (b.dataset.v === curQ.a) b.classList.add("right");
@@ -1104,7 +1104,7 @@
   function openSettings(from) {
     settingsReturn = from;
     $("optMusic").checked = save.music; $("optSfx").checked = save.sfx;
-    $("volMusic").value = save.musicVol ?? 40; $("volSfx").value = save.sfxVol ?? 70; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
+    $("volMusic").value = save.musicVol ?? 33; $("volSfx").value = save.sfxVol ?? 33; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
     $("voiceRate").value = save.voiceRate ?? 0.8;
     loadVoices();
     show("sSettings");
@@ -1139,6 +1139,8 @@
   $("shopBack").onclick = () => { buildGrades(); show("sStart"); };
   $("statsBtn").onclick = () => { buildStats(); show("sStats"); };
   $("statsBack").onclick = () => show("sSettings");
+  $("infoBtn").onclick = () => show("sInfo");
+  $("infoBack").onclick = () => show("sSettings");
   $("statsReset").onclick = () => { if (confirm("Vil du slette all fremgang i matteoppgavene på denne maskinen?")) { Matte.reset(); buildStats(); } };
   $("settingsBtn").onclick = () => openSettings("sStart");
   $("pauseSettings").onclick = () => openSettings("sPause");

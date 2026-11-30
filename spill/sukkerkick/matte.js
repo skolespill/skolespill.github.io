@@ -430,13 +430,19 @@
 
   function topicsFor(grade) { return T.filter((t) => t.grade === grade); }
 
+  // Midlertidig lettelse etter feil svar (gjelder alle temaer, bare denne økten). Hver feil gjør de neste
+  // oppgavene litt lettere, og hvert riktige svar tar halvparten av et steg tilbake. Nivået i fremgangen
+  // røres ikke av én feil, så eleven får mestring på lette oppgaver før de vanskelige kommer igjen.
+  let ease = 0;
+  const MAX_EASE = 2;
+
   // Velger tema: valgte temaer fra eget trinn, litt repetisjon fra trinnet under, og oftere temaer eleven bommer på.
   function next(grade, chosen) {
     let pool = T.filter((t) => chosen.includes(t.id));
     if (!pool.length) pool = topicsFor(grade).filter((t) => !t.extra);
     const below = topicsFor(grade - 1).filter((t) => !t.extra);
     let topic;
-    if (below.length && Math.random() < 0.15) topic = pick(below);
+    if (below.length && Math.random() < 0.15 + ease * 0.2) topic = pick(below); // flere repetisjonsoppgaver når det går tungt
     else {
       const weights = pool.map((t) => { const s = stat(t.id); return 1 + s.miss * 0.6 + (s.t < 3 ? 0.5 : 0); });
       let r = Math.random() * weights.reduce((a, b) => a + b, 0);
@@ -444,17 +450,28 @@
       for (let i = 0; i < pool.length; i++) { r -= weights[i]; if (r <= 0) { topic = pool[i]; break; } }
     }
     const s = stat(topic.id);
+    const lv = Math.max(1, s.lv - Math.round(ease));
     let q, tries = 0;
-    do { q = topic.gen(s.lv); } while (tries++ < 20 && (!q.choices.includes(q.a) || new Set(q.choices).size < Math.min(4, q.choices.length)));
-    q.topic = topic.id; q.topicName = topic.name; q.level = s.lv;
+    do { q = topic.gen(lv); } while (tries++ < 20 && (!q.choices.includes(q.a) || new Set(q.choices).size < Math.min(4, q.choices.length)));
+    q.topic = topic.id; q.topicName = topic.name; q.level = lv;
     return q;
   }
 
-  function record(topicId, correct) {
+  // level: nivået oppgaven faktisk ble laget på. Lettere oppgaver (etter feil) teller ikke mot neste nivå.
+  function record(topicId, correct, level) {
     const s = stat(topicId);
+    const eased = level != null && level < s.lv;
     s.t++;
-    if (correct) { s.c++; s.streak = Math.max(1, s.streak + 1); s.miss = Math.max(0, s.miss - 0.5); if (s.streak >= 3 && s.lv < 3) { s.lv++; s.streak = 0; } }
-    else { s.streak = Math.min(-1, s.streak - 1); s.miss++; if (s.streak <= -2 && s.lv > 1) { s.lv--; s.streak = 0; } }
+    if (correct) {
+      s.c++; s.miss = Math.max(0, s.miss - 0.5);
+      ease = Math.max(0, ease - 0.5);
+      if (!eased) { s.streak = Math.max(1, s.streak + 1); if (s.streak >= 3 && s.lv < 3) { s.lv++; s.streak = 0; } }
+      else s.streak = Math.max(0, s.streak);
+    } else {
+      ease = Math.min(MAX_EASE, ease + 1);
+      s.streak = Math.min(-1, s.streak - 1); s.miss++;
+      if (s.streak <= -3 && s.lv > 1) { s.lv--; s.streak = 0; } // nivået senkes først etter mange feil på rad
+    }
     save();
   }
 
