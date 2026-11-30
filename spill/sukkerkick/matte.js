@@ -504,6 +504,8 @@
       .replace(/=\s*\?/g, " er lik hva?").replace(/\?\s*=/g, "hva er lik").replace(/=/g, " er lik ")
       .replace(/%/g, " prosent").replace(/[()]/g, " ")
       .replace(/, \?/g, ", hva")
+      .replace(/(^|\s)én(?=[\s.,!?]|$)/g, "$1en").replace(/(^|\s)Én(?=[\s.,!?]|$)/g, "$1En") // aksent-é får stemmen til å snuble
+      .replace(/…/g, ".")
       .replace(/\s+/g, " ").trim();
   }
 

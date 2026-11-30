@@ -94,8 +94,11 @@
   // ---------- Skjermstørrelse ----------
   function resize() {
     const vw = window.innerWidth, vh = window.innerHeight;
-    H = Math.round(Math.min(1040, Math.max(640, (W * vh) / vw)));
-    scale = Math.min(vw / W, vh / H);
+    // På liggende skjerm (PC) holder vi litt luft over og under spillet.
+    const pad = vw > vh ? Math.round(vh * 0.05) : 0;
+    const ah = vh - 2 * pad;
+    H = Math.round(Math.min(1040, Math.max(640, (W * ah) / vw)));
+    scale = Math.min(vw / W, ah / H);
     dpr = Math.min(2, window.devicePixelRatio || 1);
     wrap.style.width = W + "px"; wrap.style.height = H + "px";
     wrap.style.left = (vw - W * scale) / 2 + "px"; wrap.style.top = (vh - H * scale) / 2 + "px";
@@ -115,7 +118,7 @@
     plats: [], items: [], parts: [], texts: [], lastY: 0, nextStarY: 0, shake: 0,
   };
   const P = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 46, face: 1, squash: 0, rocket: 0, safe: 0 };
-  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -1500, SPEED = 380;
+  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -950, SPEED = 380;
 
   const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
   const metersAt = (y) => Math.max(0, (G.startY - y) / 12);
@@ -558,18 +561,23 @@
   function chosenVoice() {
     return voices.find((v) => v.voiceURI === save.voice) || voices.find((v) => voiceScore(v) >= 100) || null;
   }
+  // Talefarten kan stilles i innstillingene. Teksten deles i setninger som leses hver for seg,
+  // så stemmen tar en naturlig pause mellom dem i stedet for å rase gjennom alt i ett.
+  const voiceRate = () => (save.voiceRate ?? 0.8) * (save.calm ? 0.9 : 1);
   function speak(text) {
     if (!("speechSynthesis" in window) || !text) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(Matte.speakText(text));
+    const parts = Matte.speakText(text).split(/(?<=[.!?:…])\s+/).filter((s) => /[\wæøå]/i.test(s));
     const v = chosenVoice();
-    if (v) u.voice = v;
-    u.lang = v ? v.lang : "nb-NO";
-    u.rate = save.calm ? 0.85 : 0.95;
     Lyd.set({ duck: true });
-    u.addEventListener("end", () => { if (G.state !== "question") Lyd.set({ duck: false }); });
-    speechSynthesis.speak(u);
-    return u;
+    parts.forEach((p, i) => {
+      const u = new SpeechSynthesisUtterance(p);
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : "nb-NO";
+      u.rate = voiceRate();
+      if (i === parts.length - 1) u.addEventListener("end", () => { if (G.state !== "question") Lyd.set({ duck: false }); });
+      speechSynthesis.speak(u);
+    });
   }
   function questionSpeech(q) {
     const ch = q.choices.slice();
@@ -599,7 +607,7 @@
       box.appendChild(b);
     });
     $("qfeed").className = ""; $("qfeed").innerHTML = ""; $("qnext").style.display = "none";
-    show("sQuestion"); Lyd.set({ duck: true });
+    syncMute(); show("sQuestion"); Lyd.set({ duck: true });
     if (autoRead()) speak(questionSpeech(curQ));
   }
 
@@ -626,8 +634,8 @@
       SFX.wrong();
       const praise = pick(["Bra forsøk!", "Godt prøvd!", "Fint forsøk!"]);
       fb.className = "no";
-      fb.innerHTML = `<b>${praise}</b>Det var dessverre ikke riktig. Riktig svar er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${rich(curQ.ex)}`;
-      if (autoRead()) speak(`${praise} Det var dessverre ikke riktig. Riktig svar er ${curQ.a}. ${curQ.ex}`);
+      fb.innerHTML = `<b>${praise}</b>Det ble ikke helt riktig denne gangen. Det riktige svaret er <b style="display:inline;font-size:inherit">${rich(curQ.a)}</b>.<br>${rich(curQ.ex)}`;
+      if (autoRead()) speak(`${praise} Det ble ikke helt riktig denne gangen. Det riktige svaret er ${curQ.a}. ${curQ.ex}`);
       lockNext(curQ.ex);
     }
     curQ.ok = ok;
@@ -660,10 +668,21 @@
     if (!curQ || G.state !== "question" || $("qnext").disabled) return;
     if (window.speechSynthesis) speechSynthesis.cancel();
     G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
-    if (curQ.ok) { P.rocket = 1.1; SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
+    if (curQ.ok) { P.rocket = 0.6; SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
     else { P.vy = SPRING * 0.8; P.safe = 1; }
   };
   $("speak").onclick = () => curQ && speak(questionSpeech(curQ));
+  // Skru stemmen av og på rett fra oppgavevinduet. Samme valg som «Les opp oppgavene» i innstillingene.
+  function syncMute() {
+    const on = autoRead(), b = $("qmute");
+    b.innerHTML = (on ? ICON.soundOn : ICON.soundOff) + (on ? "Stemme på" : "Stemme av");
+    b.classList.toggle("off", !on);
+    b.setAttribute("aria-label", on ? "Slå av stemmen" : "Slå på stemmen");
+  }
+  $("qmute").onclick = () => {
+    save.read = !autoRead(); persist(); syncMute();
+    if (!save.read && window.speechSynthesis) speechSynthesis.cancel();
+  };
 
   // ---------- Bilder i oppgavene ----------
   // Tegnes i dobbel oppløsning (760x340) med koordinater 380x170. Returnerer en kort bildetekst.
@@ -752,7 +771,13 @@
       return `${v.a} av ${v.b} like store deler er farget`;
     }
     if (v.t === "clock") {
-      const cx = w / 2, cy = h / 2, r = 74;
+      const cx = w / 2 - 84, cy = h / 2, r = 74;
+      // Digital klokke til høyre for den analoge
+      const dx = w / 2 + 92, dw = 136, dh = 64;
+      x.fillStyle = "#2b2140"; rr(dx - dw / 2, cy - dh / 2, dw, dh, 14); x.fill();
+      x.strokeStyle = "#4aa3ff"; x.lineWidth = 5; x.stroke();
+      x.fillStyle = "#7dffb0"; x.font = font(34);
+      x.fillText(String(v.h).padStart(2, "0") + ":" + String(v.m).padStart(2, "0"), dx, cy + 2);
       x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = "#4aa3ff"; x.lineWidth = 7; x.stroke();
       x.fillStyle = INK; x.font = font(16);
       for (let i = 1; i <= 12; i++) { const a = (i * Math.PI) / 6 - Math.PI / 2; x.fillText(i, cx + Math.cos(a) * (r - 17), cy + Math.sin(a) * (r - 17)); }
@@ -874,6 +899,7 @@
     settingsReturn = from;
     $("optMusic").checked = save.music; $("optSfx").checked = save.sfx;
     $("volMusic").value = save.musicVol ?? 70; $("volSfx").value = save.sfxVol ?? 70; $("optRead").checked = autoRead(); $("optCalm").checked = save.calm;
+    $("voiceRate").value = save.voiceRate ?? 0.8;
     loadVoices();
     show("sSettings");
   }
@@ -916,6 +942,7 @@
   $("volSfx").oninput = (e) => { save.sfxVol = +e.target.value; if (save.sfxVol > 0 && !save.sfx) save.sfx = true; soundSettings(); syncIcons(); $("optSfx").checked = save.sfx; };
   $("volSfx").onchange = () => { persist(); SFX.candy(); };
   $("optRead").onchange = (e) => { save.read = e.target.checked; persist(); };
+  $("voiceRate").onchange = (e) => { save.voiceRate = +e.target.value; persist(); speak("Slik snakker jeg nå. Hva er 3 · 4?"); };
   $("optCalm").onchange = (e) => { save.calm = e.target.checked; persist(); syncIcons(); };
   $("optVoice").onchange = (e) => { save.voice = e.target.value; persist(); };
   $("voiceTest").onclick = () => { save.voice = $("optVoice").value; persist(); speak("Hei! Hva er 3 · 4? Er det 7, 12 eller 15?"); };
