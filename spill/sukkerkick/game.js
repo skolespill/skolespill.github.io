@@ -150,7 +150,7 @@
   const P = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 46, face: 1, squash: 0, rocket: 0, safe: 0 };
   // Sukkerraketten (riktig svar) løfter ca. 135 px: 450·0,15 under brenningen + 450²/(2·1500) etterpå.
   // Det er en firedel av den gamle (850 i 0,35 s ≈ 540 px). Toppen av universet bruker fortsatt den store (ROCKET).
-  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, ROCKET_TIME = 0.15, ROCKET_SMALL = -450, SPEED = 380;
+  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, ROCKET_TIME = 0.15, ROCKET_SMALL = -450, WRONG_HOP = -520, SPEED = 380;
   const CANDY_RIGHT = 10, CANDY_TRY = 2; // godterier for riktig svar og for å prøve
 
   const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
@@ -750,7 +750,8 @@
     stopSpeech();
     G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
     if (curQ.ok) { P.rocket = ROCKET_TIME; P.rocketV = ROCKET_SMALL; floatText(P.x, P.y - 50, `+${CANDY_RIGHT}`); SFX.candy(); SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
-    else { P.vy = SPRING * 0.8; P.safe = 1; }
+    // Feil svar: et lite hopp (ca. 90 px), lavere enn sukkerraketten, så riktig svar alltid lønner seg mest.
+    else { P.vy = WRONG_HOP; P.safe = 1; }
   };
   $("speak").onclick = () => curQ && speak(questionSpeech(curQ));
   // Skru stemmen av og på rett fra oppgavevinduet. Samme valg som «Les opp oppgavene» i innstillingene.
