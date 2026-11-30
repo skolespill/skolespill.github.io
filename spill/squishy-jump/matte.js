@@ -118,7 +118,8 @@
 
   // ---------- Temaer ----------
   const T = [];
-  const add = (grade, id, name, gen) => T.push({ grade, id, name, gen });
+  // extra: temaet er med bare når det er krysset av under Temaer (ikke i den vanlige blandingen).
+  const add = (grade, id, name, gen, opts = {}) => T.push({ grade, id, name, gen, ...opts });
 
   // ===== 1. trinn =====
   add(1, "telle", "Telle", (lv) => {
@@ -227,13 +228,17 @@
     return Q(`${x} · ${y} = ?`, x * y, numChoices(x * y, [x + y, x * y + a, x * y - a, x * (y + 1)]), mulEx(x, y), groupsVis(x, y));
   });
   add(3, "dele3", "Deling (fordeling)", (lv) => {
-    const d = lv === 1 ? pick([2, 5, 10]) : pick([2, 3, 4, 5, 10]); const q = R(1, lv === 1 ? 5 : 10); const n = d * q;
-    if (Math.random() < 0.5) {
+    // 3. trinn begynner så vidt med deling: svaret er alltid 1–5, og det er alltid et bilde å telle på.
+    // Nivå 1: dele på 2 (halvparten). Nivå 2: dele på 2, 5 eller 10. Nivå 3: dele på 2, 3, 4, 5 eller 10.
+    const d = lv === 1 ? 2 : lv === 2 ? pick([2, 5, 10]) : pick([2, 3, 4, 5, 10]);
+    const q = R(1, 5), n = d * q;
+    const ex = d === 2 ? `Del ${n} i to like store deler. Halvparten av ${n} er ${q}, fordi ${q} + ${q} = ${n}.`
+      : `Del ${n} likt på ${d}. Hver får ${q}, fordi ${d} · ${q} = ${n}.`;
+    if (Math.random() < 0.65) {
       const name = pick(NAVN), ting = pick(TING);
-      return Q(`${name} har ${n} ${ting} og deler dem likt på ${d} venner. Hvor mange får hver?`, q, numChoices(q, [q + 1, q - 1, n - d, d]),
-        `Del ${n} likt på ${d}. Hver får ${q}, fordi ${d} · ${q} = ${n}.`, groupsVis(d, q));
+      return Q(`${name} har ${n} ${ting} og deler dem likt på ${d} venner. Hvor mange får hver?`, q, numChoices(q, [q + 1, q - 1, d, q + 2]), ex, groupsVis(d, q));
     }
-    return Q(`${n} : ${d} = ?`, q, numChoices(q, [q + 1, q - 1, n - d, d]), `${n} : ${d} spør: hvor mange ganger går ${d} opp i ${n}? ${d} · ${q} = ${n}, så svaret er ${q}.`, groupsVis(d, q));
+    return Q(`${n} : ${d} = ?`, q, numChoices(q, [q + 1, q - 1, d, q + 2]), ex, groupsVis(d, q));
   });
   add(3, "plass", "Plassverdi", (lv) => {
     const h = R(1, 9), t = R(0, 9), e = R(0, 9); const n = h * 100 + t * 10 + e;
@@ -249,12 +254,20 @@
     if (k === 0) { const a = R(12, 60), b = R(5, 30); return Q(`${name} har ${a} ${ting}. ${name} får ${b} til. Hvor mange har ${name} nå?`, a + b, numChoices(a + b, [a - b, a + b + 10, a + b - 1]), `Får til betyr pluss: ${a} + ${b} = ${a + b}.`); }
     if (k === 1) { const a = R(30, 80), b = R(5, 25); return Q(`${name} har ${a} ${ting} og gir bort ${b}. Hvor mange er igjen?`, a - b, numChoices(a - b, [a + b, a - b + 10, a - b - 1]), `Gir bort betyr minus: ${a} − ${b} = ${a - b}.`); }
     if (k === 2) { const g = R(2, 5), e = pick([2, 3, 4, 5, 10]); return Q(`Det er ${g} poser med ${e} ${ting} i hver. Hvor mange ${ting} er det til sammen?`, g * e, numChoices(g * e, [g + e, g * e + e, g * e - e]), mulEx(g, e), groupsVis(g, e)); }
-    const d = pick([2, 3, 4, 5]), q = R(2, 8); return Q(`${d * q} barn skal stå i ${d} like lange rekker. Hvor mange barn står i hver rekke?`, q, numChoices(q, [q + 1, d * q - d, q - 1]), `${d * q} : ${d} = ${q}, fordi ${d} · ${q} = ${d * q}.`, groupsVis(d, q));
+    const d = pick([2, 5]), q = R(2, 5); return Q(`${d * q} barn skal stå i ${d} like lange rekker. Hvor mange barn står i hver rekke?`, q, numChoices(q, [q + 1, d * q - d, q - 1]), `${d * q} : ${d} = ${q}, fordi ${d} · ${q} = ${d * q}.`, groupsVis(d, q));
   });
 
+  add(3, "gange110", "Hele gangetabellen 1–10 (ekstra)", (lv) => {
+    // Nivå 1: ganger med 1, 2, 5 og 10. Nivå 2: ganger med 1–5. Nivå 3: hele tabellen 1–10.
+    const a = R(1, 10), b = lv === 1 ? pick([1, 2, 5, 10]) : lv === 2 ? R(1, 5) : R(1, 10);
+    const [x, y] = Math.random() < 0.5 ? [a, b] : [b, a];
+    return Q(`${x} · ${y} = ?`, x * y, numChoices(x * y, [x + y, x * y + x, x * y - y, x * (y + 1)], { min: 0 }), mulEx(x, y), groupsVis(x, y));
+  }, { extra: true });
+
   // ===== 4. trinn =====
-  add(4, "gangetabell", "Hele gangetabellen", (lv) => {
-    const a = lv === 1 ? R(2, 5) : lv === 2 ? R(2, 9) : R(6, 9); const b = lv === 3 ? R(6, 9) : R(2, 10);
+  add(4, "gangetabell", "Hele gangetabellen 1–10", (lv) => {
+    // Nivå 1: 1–10 ganger 1–5. Nivå 2: hele tabellen 1–10. Nivå 3: de vanskelige (6–9 ganger 6–9).
+    const a = lv === 3 ? R(6, 9) : R(1, 10), b = lv === 1 ? R(1, 5) : lv === 2 ? R(1, 10) : R(6, 9);
     return Q(`${a} · ${b} = ?`, a * b, numChoices(a * b, [a * b + a, a * b - b, a + b, (a - 1) * b, a * (b + 1)]), mulEx(a, b), groupsVis(a, b));
   });
   add(4, "dele4", "Deling i gangetabellen", (lv) => {
@@ -447,8 +460,8 @@
   // Velger tema: valgte temaer fra eget trinn, litt repetisjon fra trinnet under, og oftere temaer eleven bommer på.
   function next(grade, chosen) {
     let pool = T.filter((t) => chosen.includes(t.id));
-    if (!pool.length) pool = topicsFor(grade);
-    const below = topicsFor(grade - 1);
+    if (!pool.length) pool = topicsFor(grade).filter((t) => !t.extra);
+    const below = topicsFor(grade - 1).filter((t) => !t.extra);
     let topic;
     if (below.length && Math.random() < 0.15) topic = pick(below);
     else {

@@ -31,6 +31,7 @@
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     applyVolumes(true);
     startScheduler();
+    playWorld(want);
   }
   function applyVolumes(now) {
     if (!ctx) return;
@@ -38,6 +39,7 @@
     musicBus.gain.setTargetAtTime(st.music && !st.paused ? (st.calm ? 0.16 : 0.24) : 0, t, k);
     duckGain.gain.setTargetAtTime(st.duck ? 0.35 : 1, t, k);
     sfxBus.gain.setTargetAtTime(st.sfx ? (st.calm ? 0.5 : 0.75) : 0, t, 0.01);
+    syncFile();
   }
 
   // ---------- Byggeklosser ----------
@@ -97,8 +99,11 @@
     },
     heart() { arp([60, 64, 67, 72], 0.08, "sine", 0.16); },
     star() {
-      const inv = Math.floor(rand(0, 3)), notes = [[64, 67, 72, 76], [67, 72, 76, 79], [60, 64, 67, 72, 76]][inv];
-      arp(notes, 0.06, "sine", 0.15, 0.2);
+      const t = ctx.currentTime, key = [0, 2, 5][Math.floor(rand(0, 3))];   // litt ulik toneart hver gang
+      [60, 64, 67, 72].forEach((n, i) => tone(sfxBus, { type: "triangle", f: vary(mtof(n + key), 6), t: t + i * 0.07, dur: 0.09, vol: 0.15, lp: 2600 }));
+      [64, 67, 72, 76].forEach((n) => tone(sfxBus, { type: "triangle", f: vary(mtof(n + key), 6), t: t + 0.3, dur: 0.45, vol: 0.09, lp: 2600, vib: 0.006, r: 0.25 }));
+      tone(sfxBus, { type: "sine", f: mtof(48 + key), t: t + 0.3, dur: 0.4, vol: 0.14, r: 0.2 });
+      [84, 88, 91].forEach((n, i) => tone(sfxBus, { type: "sine", f: vary(mtof(n + key), 10), t: t + 0.34 + i * 0.06, dur: 0.06, vol: 0.035 }));
     },
     right() {
       const v = [[60, 64, 67, 72], [62, 66, 69, 74], [59, 62, 67, 71, 74]][Math.floor(rand(0, 3))];
@@ -119,14 +124,60 @@
     zone() { arp([55, 60, 64, 67, 72], 0.13, "triangle", 0.12, 0.45, 1600); },
     hurt() {
       const t = ctx.currentTime;
-      tone(sfxBus, { type: "triangle", f: vary(392, 30), slide: 196, t, dur: 0.3, vol: 0.12 });
-      arp([60, 64, 67, 72], 0.08, "sine", 0.1, 0.15, null, 0.35);
+      noise(sfxBus, { t, dur: 0.22, vol: 0.08, f: 600, f2: 1400, q: 0.7, a: 0.03 });
+      tone(sfxBus, { type: "sine", f: vary(mtof(55), 15), slide: vary(mtof(67), 15), slideT: 0.35, t: t + 0.05, dur: 0.35, vol: 0.09, r: 0.15 });
     },
     click() { tone(sfxBus, { type: "sine", f: vary(440, 60), t: ctx.currentTime, dur: 0.05, vol: 0.08 }); },
   };
   function arp(notes, gap, type, vol, last = 0.1, lp, delay = 0) {
     const t = ctx.currentTime + delay;
     notes.forEach((n, i) => tone(sfxBus, { type, f: vary(mtof(n), 8), t: t + i * gap, dur: i === notes.length - 1 ? last : gap * 1.2, vol, lp }));
+  }
+
+
+  // ---------- Egne sanger (for eksempel laget med Suno) ----------
+  // Står det mp3-filer for en verden i assets/musikk/musikk.json, spilles de i stedet for den genererte musikken.
+  // Har en verden flere sanger, velges en ny (ikke den samme) hver gang en sang er ferdig.
+  let tracks = null, cur = null, curWorld = "", lastFile = "";
+  const viaWebAudio = location.protocol !== "file:"; // file:// gir stille lyd gjennom Web Audio
+  fetch("assets/musikk/musikk.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
+    .then((j) => { tracks = j; if (ctx) playWorld(want); }).catch(() => {});
+  const hasFiles = (name) => !!(tracks && tracks[name] && tracks[name].length);
+  function fade(trk, target, sec, done) {
+    if (trk.gain) { trk.gain.gain.cancelScheduledValues(ctx.currentTime); trk.gain.gain.setTargetAtTime(target, ctx.currentTime, sec / 4); if (done) setTimeout(done, sec * 1000); return; }
+    clearInterval(trk.iv); const start = trk.el.volume, t0 = performance.now();
+    trk.iv = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / (sec * 1000));
+      trk.el.volume = Math.max(0, Math.min(1, start + (target - start) * k));
+      if (k >= 1) { clearInterval(trk.iv); if (done) done(); }
+    }, 50);
+  }
+  // Nivå for en sang: med Web Audio styrer musicBus/duckGain lydstyrken, ellers må vi gjøre det selv.
+  const fileLevel = () => (viaWebAudio ? 1.8 : st.music && !st.paused ? (st.calm ? 0.3 : 0.45) * (st.duck ? 0.35 : 1) : 0);
+  function playWorld(name) {
+    if (!hasFiles(name)) { stopFile(); return; }
+    if (curWorld === name && cur) return;
+    curWorld = name;
+    const list = tracks[name];
+    let file = list[Math.floor(Math.random() * list.length)];
+    for (let i = 0; i < 5 && list.length > 1 && file === lastFile; i++) file = list[Math.floor(Math.random() * list.length)];
+    lastFile = file;
+    const el = new Audio("assets/musikk/" + file);
+    el.preload = "auto"; el.crossOrigin = "anonymous";
+    const trk = { el };
+    if (viaWebAudio) { trk.gain = ctx.createGain(); trk.gain.gain.value = 0; ctx.createMediaElementSource(el).connect(trk.gain).connect(musicBus); }
+    else el.volume = 0;
+    el.addEventListener("ended", () => { if (cur === trk) { curWorld = ""; playWorld(name); } });
+    const old = cur; cur = trk;
+    if (old) fade(old, 0, 1.5, () => old.el.pause());
+    if (!st.paused) el.play().catch(() => {});
+    fade(trk, fileLevel(), 1.5);
+  }
+  function stopFile() { if (cur) { const o = cur; cur = null; curWorld = ""; fade(o, 0, 1, () => o.el.pause()); } }
+  function syncFile() {
+    if (!cur) return;
+    if (st.paused || !st.music) cur.el.pause(); else if (cur.el.paused) cur.el.play().catch(() => {});
+    fade(cur, fileLevel(), 0.4);
   }
 
   // ---------- Musikk ----------
@@ -229,7 +280,7 @@
     while (nextT < ctx.currentTime + 0.12) {
       if (!state || (state.step === 0 && state.bar === 0 && want !== state.name)) { state = newSongState(want); nextSection(state); }
       const S = state, s = S.s, sp = 60 / s.bpm / 4;
-      if (st.music) playStep(S, nextT, sp);
+      if (st.music && !hasFiles(S.name)) playStep(S, nextT, sp);
       nextT += sp;
       S.step++;
       if (S.step >= 16) {
@@ -280,8 +331,10 @@
   window.Lyd = {
     init,
     sfx(name, ...args) { if (!ctx || !st.sfx) return; try { SFX[name](...args); } catch { /* ignorer */ } },
-    song(name) { if (SONGS[name]) want = name; },
+    song(name) { if (!SONGS[name]) return; want = name; if (ctx) playWorld(name); },
     set(opts) { Object.assign(st, opts); applyVolumes(); },
     get state() { return { ...st }; },
+    // For feilsøking i konsollen: hvilken sangfil som spilles nå
+    get fil() { return cur ? { fil: cur.el.src.split("/").pop(), pause: cur.el.paused, tid: +cur.el.currentTime.toFixed(1) } : null; },
   };
 })();

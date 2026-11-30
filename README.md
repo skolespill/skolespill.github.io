@@ -67,3 +67,23 @@ Kandidatene havner i `verktoy/raw/` (ikke i git). Den valgte kandidaten klippes 
 ## Legge til et nytt spill
 1. Lag `spill/<navn>/index.html`.
 2. Legg spillet inn i lista `GAMES` i `index.html` (navn, fag, trinn, bilde og tekst).
+
+## Egne sanger (for eksempel fra Suno)
+Spillet lager musikk selv, men kan i stedet spille ferdige sanger. Legg mp3-filene i
+`spill/squishy-jump/assets/musikk/` og skriv filnavnene inn i `musikk.json` under riktig verden:
+```json
+{
+  "meny": ["meny-1.mp3"],
+  "kake": ["kakeland-1.mp3", "kakeland-2.mp3"],
+  "sky": ["sukkerskyene-1.mp3"],
+  "regnbue": ["regnbuelandet-1.mp3"],
+  "rom": ["godterirommet-1.mp3"]
+}
+```
+- Har en verden flere sanger, spilles en ny tilfeldig sang (ikke den samme) når en er ferdig. To til tre sanger per
+  verden gjør at det ikke blir masete.
+- Verdener uten filer bruker den genererte musikken. Musikken tones over når du bytter verden, og dempes mens en
+  oppgave er åpen.
+- Bruk mp3 på 128 kbps (ca. 2–3 MB for 2–3 minutter), så spillet laster raskt på skolens nett.
+- Les lisensvilkårene til tjenesten før sangene legges ut. Hos Suno gir gratisplanen bare ikke-kommersiell bruk og
+  Suno eier sangene, mens betalte planer gir deg eierskap.
