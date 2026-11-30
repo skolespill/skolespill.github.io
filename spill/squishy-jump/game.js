@@ -2,6 +2,9 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  // Hjelpere for tekst i HTML (må stå øverst, de brukes tidlig)
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const rich = (s) => esc(s).replace(/\{f:([^/}]+)\/([^}]+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
   const wrap = $("wrap"), cv = $("game"), ctx = cv.getContext("2d");
   const W = 480;
   let H = 800, scale = 1, dpr = 1;
@@ -533,7 +536,6 @@
       ? "Velg den stemmen som høres best ut. Edge på PC har de mest naturlige norske stemmene."
       : "Fant ingen norsk stemme på denne maskinen. Prøv nettleseren Edge, eller legg til norsk tale i systeminnstillingene.";
   }
-  if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
   function chosenVoice() {
     return voices.find((v) => v.voiceURI === save.voice) || voices.find((v) => voiceScore(v) >= 100) || null;
   }
@@ -553,8 +555,6 @@
   }
 
   // ---------- Matteoppgaven ----------
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const rich = (s) => esc(s).replace(/\{f:([^/}]+)\/([^}]+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
   let curQ = null;
   const chosenTopics = () => save.topics["t" + save.grade] || [];
   const autoRead = () => (save.read === null ? save.grade <= 3 : save.read);
@@ -874,6 +874,7 @@
   // Startskjermen viser plattformer som glir forbi i bakgrunnen
   newGame(); G.state = "menu";
   buildGrades(); syncIcons(); fitScreen();
+  if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
   window.addEventListener("load", fitScreen);
   if (document.fonts) document.fonts.ready.then(fitScreen);
   requestAnimationFrame(loop);
