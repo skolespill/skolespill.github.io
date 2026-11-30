@@ -148,9 +148,9 @@
     plats: [], items: [], parts: [], texts: [], lastY: 0, nextStarY: 0, shake: 0,
   };
   const P = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 46, face: 1, squash: 0, rocket: 0, safe: 0 };
-  // Sukkerraketten (riktig svar) løfter ca. 135 px: 450·0,15 under brenningen + 450²/(2·1500) etterpå.
-  // Det er en firedel av den gamle (850 i 0,35 s ≈ 540 px). Toppen av universet bruker fortsatt den store (ROCKET).
-  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, ROCKET_TIME = 0.15, ROCKET_SMALL = -450, WRONG_HOP = -520, SPEED = 380;
+  // Sukkerraketten (riktig svar) løfter ca. 600 px = 50 m: 850·0,42 under brenningen + 850²/(2·1500) etterpå.
+  // Det er en firedel av den første raketten (1500 i 1,1 s ≈ 2400 px = 200 m). Vanlig hopp er ca. 230 px = 19 m.
+  const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, ROCKET_TIME = 0.42, SPEED = 380;
   const CANDY_RIGHT = 10, CANDY_TRY = 2; // godterier for riktig svar og for å prøve
 
   const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
@@ -237,7 +237,7 @@
     if (P.x < -24) P.x = W + 24; else if (P.x > W + 24) P.x = -24;
 
     if (P.rocket > 0) {
-      P.rocket -= dt; P.vy = P.rocketV || ROCKET;
+      P.rocket -= dt; P.vy = ROCKET;
       if (P.rocket <= 0) P.safe = 0.5;
       if (!save.calm || Math.random() < 0.4) for (let i = 0; i < 2; i++) G.parts.push({ x: P.x + rnd(-8, 8), y: P.y + 50, vx: rnd(-60, 60), vy: rnd(150, 320), life: 0.6, max: 0.6, c: ["#ffd23f", "#ff9a3c", "#4aa3ff"][i % 3], r: rnd(4, 9) });
     } else P.vy += GRAV * dt;
@@ -542,7 +542,7 @@
     G.candy += bonus; save.tops = (save.tops || 0) + 1; save.reached = NZ - 1; persist();
     showZone(zi, `Du nådde toppen av universet! +${bonus} godterier`);
     SFX.rocket(); SFX.right();
-    P.rocket = Math.max(P.rocket, 1); P.rocketV = ROCKET; P.safe = 1.5;
+    P.rocket = Math.max(P.rocket, 1); P.safe = 1.5;
     for (let k = 0; k < 4; k++) setTimeout(() => burst(rnd(60, W - 60), P.y - rnd(0, 300), ["#ffd23f", "#ff7eb6", "#4aa3ff", "#34c39c"], 30), k * 250);
     updateHud();
     if (save.read !== false) setTimeout(() => speak(`Hurra! Du nådde toppen av universet! Du får ${bonus} godterier. Nå starter runde 2.`), 400);
@@ -749,9 +749,8 @@
     if (!curQ || G.state !== "question" || $("qnext").disabled) return;
     stopSpeech();
     G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
-    if (curQ.ok) { P.rocket = ROCKET_TIME; P.rocketV = ROCKET_SMALL; floatText(P.x, P.y - 50, `+${CANDY_RIGHT}`); SFX.candy(); SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
-    // Feil svar: et lite hopp (ca. 90 px), lavere enn sukkerraketten, så riktig svar alltid lønner seg mest.
-    else { P.vy = WRONG_HOP; P.safe = 1; }
+    if (curQ.ok) { P.rocket = ROCKET_TIME; floatText(P.x, P.y - 50, `+${CANDY_RIGHT}`); SFX.candy(); SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
+    else { P.vy = SPRING * 0.8; P.safe = 1; }
   };
   $("speak").onclick = () => curQ && speak(questionSpeech(curQ));
   // Skru stemmen av og på rett fra oppgavevinduet. Samme valg som «Les opp oppgavene» i innstillingene.
