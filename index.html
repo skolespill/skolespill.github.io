@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skolespill – læringsspill for barneskolen</title>
+<link rel="icon" href="spill/jelly-hopp/assets/star.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif; color: #4a2c3a;
+    background: linear-gradient(180deg, #ffd6ea 0%, #e3d6ff 60%, #c9e9ff 100%) fixed; }
+  header { text-align: center; padding: 34px 16px 10px; }
+  h1 { font-size: clamp(40px, 8vw, 68px); margin: 0; color: #fff; text-shadow: 0 4px 0 #d94683, 0 8px 0 rgba(0,0,0,.15); }
+  header p { font-size: 20px; margin: 8px 0 0; }
+  .filter { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 18px 12px 4px; }
+  .filter button { font: inherit; font-size: 18px; font-weight: 700; border: 0; border-radius: 14px; padding: 8px 14px; cursor: pointer; background: #fff; color: #d94683; box-shadow: 0 4px 0 #f3a6c5; }
+  .filter button.sel { background: #ff6fa8; color: #fff; box-shadow: 0 4px 0 #d94683; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; max-width: 1100px; margin: 0 auto; padding: 22px; }
+  .game { display: block; text-decoration: none; color: inherit; background: #fff; border-radius: 28px; overflow: hidden; border: 4px solid #fff;
+    box-shadow: 0 8px 0 rgba(0,0,0,.12), 0 16px 30px rgba(80,30,80,.15); transition: transform .12s; }
+  .game:hover { transform: translateY(-5px) rotate(-.5deg); }
+  .thumb { height: 170px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #ffeef6, #e8dcff); }
+  .thumb img { height: 140px; object-fit: contain; filter: drop-shadow(0 8px 6px rgba(0,0,0,.15)); }
+  .info { padding: 14px 18px 18px; }
+  .info h2 { margin: 0 0 4px; font-size: 26px; color: #d94683; }
+  .info p { margin: 0 0 10px; font-size: 17px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { background: #e2fbea; color: #2c7a54; border-radius: 10px; padding: 2px 10px; font-size: 14px; font-weight: 700; }
+  .tag.fag { background: #e6f0ff; color: #3858a8; }
+  .soon { opacity: .55; pointer-events: none; }
+  footer { text-align: center; font-size: 14px; padding: 20px; opacity: .75; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Skolespill</h1>
+  <p>Gratis læringsspill for 1.–7. trinn. Velg et spill!</p>
+</header>
+<div class="filter" id="filter"></div>
+<main id="games"></main>
+<footer>Laget for elevene på barneskolen. Fremgangen lagres bare på denne maskinen. Ingen innlogging, ingen reklame.</footer>
+<script>
+  // Nye spill legges til her. Mappen ligger i spill/<id>/ med en index.html.
+  const GAMES = [
+    { id: "jelly-hopp", navn: "Jelly-hopp", fag: "Matte", trinn: [1, 2, 3, 4, 5, 6, 7], bilde: "spill/jelly-hopp/assets/hero.png",
+      tekst: "Hopp på kaker og muffins. Fang stjerner og løs matteoppgaver som passer for trinnet ditt." },
+  ];
+  const valg = ["Alle", "1", "2", "3", "4", "5", "6", "7"];
+  let aktiv = localStorage.getItem("skolespill.trinn") || "Alle";
+  function tegn() {
+    document.getElementById("filter").innerHTML = valg.map((v) =>
+      `<button class="${v === aktiv ? "sel" : ""}" data-v="${v}">${v === "Alle" ? "Alle trinn" : v + ". trinn"}</button>`).join("");
+    document.querySelectorAll("#filter button").forEach((b) => b.onclick = () => { aktiv = b.dataset.v; localStorage.setItem("skolespill.trinn", aktiv); tegn(); });
+    const liste = GAMES.filter((g) => aktiv === "Alle" || g.trinn.includes(+aktiv));
+    document.getElementById("games").innerHTML = liste.map((g) => `
+      <a class="game${g.snart ? " soon" : ""}" href="spill/${g.id}/">
+        <div class="thumb"><img src="${g.bilde}" alt=""></div>
+        <div class="info"><h2>${g.navn}</h2><p>${g.tekst}</p>
+          <div class="tags"><span class="tag fag">${g.fag}</span><span class="tag">${g.trinn[0]}.–${g.trinn[g.trinn.length - 1]}. trinn</span></div>
+        </div>
+      </a>`).join("") || '<p style="text-align:center;grid-column:1/-1">Ingen spill for dette trinnet ennå.</p>';
+  }
+  tegn();
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jelly-hopp – matte for 1.–7. trinn</title>
+<link rel="icon" href="assets/hero.png">
+<style>
+  :root { --pink: #ff6fa8; --pink-d: #d94683; --mint: #4fd1b5; --ink: #4a2c3a; --cream: #fff7fb; --gold: #ffc531; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2b1d3a; font-family: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; }
+  #wrap { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
+  canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 0; }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 22px; text-align: center; overflow-y: auto; }
+  .screen.on { display: flex; }
+  .dim { background: rgba(43, 20, 50, .55); backdrop-filter: blur(3px); }
+  .card { background: var(--cream); border-radius: 28px; padding: 22px 20px; width: 100%; max-width: 440px; box-shadow: 0 10px 0 rgba(0,0,0,.18), 0 18px 40px rgba(0,0,0,.25); border: 4px solid #fff; }
+  h1 { font-size: 54px; margin: 0; line-height: 1; color: #fff; text-shadow: 0 4px 0 var(--pink-d), 0 7px 0 rgba(0,0,0,.2); letter-spacing: 1px; }
+  h2 { margin: 0 0 12px; font-size: 28px; color: var(--pink-d); }
+  .sub { color: #fff; font-size: 18px; margin: 6px 0 14px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 18px; padding: 12px 18px; font-size: 22px; font-weight: 700; color: #fff; background: var(--pink); box-shadow: 0 5px 0 var(--pink-d); transition: transform .06s; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--pink-d); }
+  button.big { font-size: 30px; padding: 14px 40px; border-radius: 24px; }
+  button.mint { background: var(--mint); box-shadow: 0 5px 0 #2b9e86; }
+  button.gray { background: #b39bb0; box-shadow: 0 5px 0 #8a7487; }
+  button.gold { background: var(--gold); color: var(--ink); box-shadow: 0 5px 0 #d79b00; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .grades { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 16px; }
+  .grades button { padding: 10px 0; font-size: 24px; background: #ffd1e3; color: var(--pink-d); box-shadow: 0 4px 0 #f3a6c5; }
+  .grades button.sel { background: var(--pink); color: #fff; box-shadow: 0 4px 0 var(--pink-d); }
+  #heroBig { width: 150px; height: 150px; object-fit: contain; animation: bob 1.1s ease-in-out infinite; filter: drop-shadow(0 10px 6px rgba(0,0,0,.2)); }
+  @keyframes bob { 0%,100% { transform: translateY(0) scale(1, 1); } 45% { transform: translateY(-26px) scale(.95, 1.06); } 90% { transform: translateY(0) scale(1.08, .92); } }
+  .small { font-size: 15px; opacity: .85; }
+  .link { background: none; box-shadow: none; color: #fff; font-size: 17px; text-decoration: underline; padding: 6px; }
+  /* HUD */
+  #hud { position: absolute; left: 0; right: 0; top: 0; display: none; justify-content: space-between; align-items: flex-start; padding: 10px 12px; pointer-events: none; font-weight: 800; font-size: 22px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  #hud.on { display: flex; }
+  #hud .pill { background: rgba(74, 44, 58, .45); border-radius: 16px; padding: 4px 12px; margin-bottom: 6px; display: inline-flex; gap: 6px; align-items: center; }
+  #hud img { width: 24px; height: 24px; object-fit: contain; }
+  #pauseBtn { pointer-events: auto; font-size: 20px; padding: 6px 14px; border-radius: 14px; }
+  /* Spørsmål */
+  #qcard { max-width: 460px; }
+  #qtopic { font-size: 15px; color: #a07a92; margin-bottom: 4px; padding: 6px 48px 4px; }
+  #qtext { font-size: 30px; font-weight: 800; margin: 6px 0 10px; line-height: 1.25; }
+  #qtext.long { font-size: 23px; }
+  #qvis { display: block; margin: 0 auto 10px; max-width: 100%; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .answers button { font-size: 28px; padding: 16px 8px; min-height: 70px; background: #fff; color: var(--ink); box-shadow: 0 5px 0 #e3c6d6; border: 3px solid #f3d7e6; }
+  .answers button.right { background: #7be3a8; border-color: #3fbf7a; box-shadow: 0 5px 0 #2c9a5c; }
+  .answers button.wrong { background: #ff9d9d; border-color: #e46767; box-shadow: 0 5px 0 #c04848; }
+  .answers button:disabled { cursor: default; }
+  .answers.text button { font-size: 21px; }
+  #qfeed { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 18px; font-size: 19px; line-height: 1.35; text-align: left; }
+  #qfeed.ok { display: block; background: #e2fbea; }
+  #qfeed.no { display: block; background: #fff0d6; }
+  #qfeed b { font-size: 22px; display: block; margin-bottom: 4px; }
+  #qnext { margin-top: 12px; display: none; }
+  #speak { position: absolute; right: 14px; top: 12px; padding: 6px 10px; font-size: 22px; background: var(--mint); box-shadow: 0 4px 0 #2b9e86; border-radius: 14px; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .82em; line-height: 1.05; margin: 0 3px; }
+  .frac > span:first-child { border-bottom: 3px solid currentColor; padding: 0 3px; }
+  /* Lister */
+  .list { text-align: left; max-height: 50vh; overflow-y: auto; margin: 8px 0 14px; }
+  .topic { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: #fff; margin-bottom: 8px; font-size: 19px; border: 2px solid #f3d7e6; cursor: pointer; }
+  .topic input { width: 24px; height: 24px; accent-color: var(--pink); }
+  .topic .meta { margin-left: auto; font-size: 15px; color: #a07a92; white-space: nowrap; }
+  .shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 16px; }
+  .skin { background: #fff; border-radius: 18px; padding: 8px 4px; border: 3px solid #f3d7e6; cursor: pointer; font-size: 15px; }
+  .skin.sel { border-color: var(--pink); background: #ffe6f0; }
+  .skin img { width: 64px; height: 64px; object-fit: contain; display: block; margin: 0 auto 2px; }
+  .skin .price { font-weight: 800; }
+  .stat { font-size: 22px; margin: 6px 0; }
+  .stat b { color: var(--pink-d); }
+  #toast { position: absolute; left: 50%; top: 22%; transform: translate(-50%, 0); font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 3px 0 var(--pink-d), 0 5px 8px rgba(0,0,0,.3); pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; }
+  #toast.on { opacity: 1; transform: translate(-50%, -12px); }
+  #touchHint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #fff; font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,.4); pointer-events: none; transition: opacity 1s; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div>
+      <div class="pill" id="hudHeight">0 m</div><br>
+      <div class="pill"><img src="assets/star.png" alt="">&nbsp;<span id="hudStars">0</span></div>
+      <div class="pill"><img src="assets/candy.png" alt="">&nbsp;<span id="hudCandy">0</span></div>
+    </div>
+    <div style="text-align:right">
+      <div class="pill" id="hudHearts"></div><br>
+      <button id="pauseBtn" class="gray">⏸</button>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="touchHint">Trykk på venstre eller høyre side for å styre</div>
+
+  <!-- Startskjerm -->
+  <div class="screen on" id="sStart">
+    <img id="heroBig" src="assets/hero.png" alt="">
+    <h1>Jelly-hopp</h1>
+    <div class="sub">Hopp på kaker, fang stjerner og løs matte!</div>
+    <div class="card">
+      <div style="font-size:20px;font-weight:800">Hvilket trinn går du på?</div>
+      <div class="grades" id="grades"></div>
+      <button class="big" id="playBtn">Spill! ▶</button>
+      <div class="row" style="margin-top:16px">
+        <button class="mint" id="topicsBtn">📚 Temaer</button>
+        <button class="gold" id="shopBtn">🍬 Butikk</button>
+        <button class="gray" id="statsBtn">📊 Fremgang</button>
+      </div>
+      <div class="small" style="margin-top:12px" id="bestLine"></div>
+    </div>
+    <button class="link" onclick="location.href='../../'">← Tilbake til alle spill</button>
+  </div>
+
+  <!-- Temaer -->
+  <div class="screen dim" id="sTopics">
+    <div class="card">
+      <h2 id="topicsTitle">Temaer</h2>
+      <div class="small">Kryss av for det klassen øver på nå. Ingen kryss = alle temaene for trinnet.</div>
+      <div class="list" id="topicList"></div>
+      <div class="row"><button class="gray" id="topicsNone">Fjern alle</button><button id="topicsBack">Ferdig</button></div>
+    </div>
+  </div>
+
+  <!-- Butikk -->
+  <div class="screen dim" id="sShop">
+    <div class="card">
+      <h2>Godtebutikken</h2>
+      <div class="stat">Du har <b id="shopCandy">0</b> godterier</div>
+      <div class="shop" id="shopList"></div>
+      <button id="shopBack">Ferdig</button>
+    </div>
+  </div>
+
+  <!-- Fremgang -->
+  <div class="screen dim" id="sStats">
+    <div class="card">
+      <h2>Fremgang</h2>
+      <div class="small">★ = nivå i temaet (1–3). Oppgavene blir vanskeligere når du svarer riktig flere ganger på rad.</div>
+      <div class="list" id="statList"></div>
+      <div class="row"><button class="gray" id="statsReset">Nullstill</button><button id="statsBack">Ferdig</button></div>
+    </div>
+  </div>
+
+  <!-- Matteoppgave -->
+  <div class="screen dim" id="sQuestion">
+    <div class="card" id="qcard" style="position:relative">
+      <button id="speak" title="Les opp">🔊</button>
+      <div id="qtopic"></div>
+      <div id="qtext"></div>
+      <canvas id="qvis" width="380" height="150"></canvas>
+      <div class="answers" id="answers"></div>
+      <div id="qfeed"></div>
+      <button class="big mint" id="qnext">Fortsett ▶</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div class="screen dim" id="sPause">
+    <div class="card">
+      <h2>Pause</h2>
+      <div class="row" style="flex-direction:column;gap:14px">
+        <button class="big" id="resumeBtn">Fortsett ▶</button>
+        <button class="mint" id="soundBtn">🔊 Lyd: på</button>
+        <button class="mint" id="readBtn">🗣️ Les opp oppgaver: av</button>
+        <button class="gray" id="quitBtn">Avslutt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ferdig -->
+  <div class="screen dim" id="sOver">
+    <div class="card">
+      <img src="assets/hero_happy.png" alt="" style="width:110px;height:110px;object-fit:contain">
+      <h2 id="overTitle">Bra hoppet!</h2>
+      <div class="stat">Høyde: <b id="overHeight">0</b> m</div>
+      <div class="stat" id="overRecord"></div>
+      <div class="stat">Riktige svar: <b id="overRight">0</b> av <b id="overTotal">0</b></div>
+      <div class="stat">Godterier: <b id="overCandy">0</b></div>
+      <div class="row" style="margin-top:16px"><button class="big" id="againBtn">Spill igjen</button></div>
+      <div class="row" style="margin-top:12px"><button class="gray" id="menuBtn">Meny</button></div>
+    </div>
+  </div>
+</div>
+<script src="matte.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
