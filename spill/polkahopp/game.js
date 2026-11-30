@@ -289,8 +289,8 @@
     requestAnimationFrame(() => box.classList.remove("in"));
     $("rBar").style.width = (100 * i) / R.data.setninger.length + "%";
     // Polka hopper rett til første ord i den nye setningen og venter der til lesingen begynner
-    hopTo(0, first ? 0 : 420);
-    R.pending = { at: now() + (first ? 900 : 650), fn: beginWords };
+    hopTo(0, first ? 0 : 260);
+    R.pending = { at: now() + (first ? 900 : 320), fn: beginWords };
   }
   function beginWords() {
     if (ttsOn() && canSpeak() && !ttsWordByWord()) { speakSentenceFrom(0); return; }
@@ -324,7 +324,9 @@
   function endSentence() {
     R.spans.forEach((sp) => { sp.classList.add("read"); sp.classList.remove("now"); });
     R.doneSent.add(R.idx);
-    R.pending = { at: now() + endPause(), fn: afterSentence };
+    // Kommer det et spørsmål eller er kapittelet slutt, får siste setning stå litt. Ellers går vi rett videre.
+    const stop = R.idx >= R.data.setninger.length - 1 || R.data.sporsmal.some((q, i) => q.etter === R.idx && !R.asked.has(i));
+    R.pending = { at: now() + (stop ? endPause() : 80), fn: afterSentence };
   }
   function afterSentence() {
     R.pending = null;
@@ -332,7 +334,7 @@
     if (qi >= 0) { askQuestion(qi); return; }
     if (R.idx >= R.data.setninger.length - 1) { finishTale(); return; }
     $("sent").classList.add("out"); SFX.page();
-    R.pending = { at: now() + 320, fn: () => startSentence(R.idx + 1) };
+    R.pending = { at: now() + 200, fn: () => startSentence(R.idx + 1) };
   }
 
   // «Les for meg»: stemmen leser resten av setningen, og Polka følger ordgrensene stemmen melder.
@@ -342,6 +344,8 @@
     let pos = 0;
     words.forEach((w) => { starts.push(pos); pos += clean(w).length + 1; });
     const idx = R.idx;
+    let ended = false;
+    const finish = () => { if (ended || R.idx !== idx || G.state !== "read" || !R.playing) return; ended = true; goWord(R.words.length - 1); endSentence(); };
     R.ttsHeard = false; R.pending = null;
     say(words.join(" "), {
       rate: ttsRate(),
@@ -353,11 +357,16 @@
         R.ttsHeard = true;
         let k = 0; while (k + 1 < starts.length && starts[k + 1] <= ci) k++;
         if (from + k > R.w) goWord(from + k);
+        // Siste ord er nådd: noen stemmer melder slutt sent, så vi går videre når ordet er ferdig lest uansett
+        if (from + k === R.words.length - 1) {
+          const ms = wordMs(R.words[R.words.length - 1]) * (wpm() / 150) / ttsRate() + 250;
+          R.pending = { at: now() + ms, fn: finish };
+        }
       },
       onEnd: (ok) => {
         if (R.idx !== idx || G.state !== "read" || !R.playing) return;
         if (!ok && !R.ttsHeard) { if (!R.pending) R.pending = { at: now() + 200, fn: nextWord }; return; }
-        if (R.ttsHeard || R.w >= R.words.length - 1) { goWord(R.words.length - 1); R.pending = { at: now() + 250, fn: endSentence }; }
+        if (R.ttsHeard || R.w >= R.words.length - 1) finish();
       },
     });
   }
