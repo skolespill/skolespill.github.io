@@ -172,6 +172,18 @@
     updateHud();
   }
 
+  // Avstand mellom stjernene (px, 12 px = 1 m). Omtrent 5–7 sekunder hopping mellom hver oppgave.
+  const STAR_GAP = [900, 1200];
+  // Etter en oppgave holdes det fritt for stjerner et stykke, så det blir tid til å bare spille.
+  // Riktig svar: raketten (ca. 600 px) + ca. 1100 px hopping. Feil svar: det lille hoppet (ca. 390 px) + ca. 600 px,
+  // så man får prøve igjen ganske snart uten at det kommer rett i fleisen.
+  const FREE_RIGHT = 1700, FREE_WRONG = 1000;
+  function clearStarsAbove(free) {
+    const limit = P.y - free;
+    G.items.forEach((it) => { if (it.type === "star" && !it.gone && it.y < P.y && it.y > limit) it.gone = true; });
+    G.nextStarY = Math.min(G.nextStarY, limit);
+  }
+
   // Plattformene i hovedkjeden er alltid faste, så det alltid finnes en vei opp.
   // Sukkerspinn (forsvinner etter ett hopp) legges i tillegg, mellom dem.
   function generate() {
@@ -193,7 +205,7 @@
       }
       if (G.lastY < G.nextStarY) {
         G.items.push({ type: "star", x: rnd(50, W - 50), y: G.lastY - rnd(40, 90), bob: 0 });
-        G.nextStarY = G.lastY - rnd(650, 950);
+        G.nextStarY = G.lastY - rnd(STAR_GAP[0], STAR_GAP[1]);
       }
     }
     const cut = G.camY + H + 200;
@@ -749,6 +761,7 @@
     if (!curQ || G.state !== "question" || $("qnext").disabled) return;
     stopSpeech();
     G.state = "play"; show(null); last = performance.now(); Lyd.set({ duck: false });
+    clearStarsAbove(curQ.ok ? FREE_RIGHT : FREE_WRONG);
     if (curQ.ok) { P.rocket = ROCKET_TIME; floatText(P.x, P.y - 50, `+${CANDY_RIGHT}`); SFX.candy(); SFX.rocket(); SFX.resetCombo(); toast("Sukkerrakett!"); burst(P.x, P.y, ["#ffd23f", "#ff9a3c", "#4aa3ff"], 24); }
     else { P.vy = SPRING * 0.8; P.safe = 1; }
   };
