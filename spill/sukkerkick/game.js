@@ -172,6 +172,18 @@
   const GRAV = 1500, JUMP = -830, SPRING = -1350, ROCKET = -850, SPEED = 410;
   const ANSWER_ROCKET = -420, ANSWER_ROCKET_TIME = 1.28;
   const CANDY_RIGHT = 10, CANDY_TRY = 2; // godterier for riktig svar og for å prøve
+  const EDGE = 30; // hvor nær skjermkanten midten av figuren kan komme
+
+  // Hvor langt sidelengs figuren rekker i et hopp som skal lande dy px høyere opp.
+  // Hoppet er en kastebane: y(t) = JUMP·t + ½·GRAV·t². Vi lander på vei ned, altså den største løsningen av
+  // ½·GRAV·t² + JUMP·t + dy = 0  →  t = (v + √(v² − 2·GRAV·dy)) / GRAV, der v = −JUMP. Sidelengs rekkevidde = SPEED·t.
+  // Toppen av hoppet er v²/(2·GRAV) ≈ 230 px; høyere enn det rekker man ikke.
+  function jumpReach(dy) {
+    const v = -JUMP, disc = v * v - 2 * GRAV * dy;
+    return disc <= 0 ? 0 : (SPEED * (v + Math.sqrt(disc))) / GRAV;
+  }
+  // Vi bruker bare en del av den teoretiske rekkevidden, så hoppene er lette å treffe for små barn.
+  const REACH_SHARE = 0.55, CALM_REACH_SHARE = 0.45;
 
   const meters = () => Math.max(0, Math.floor((G.startY - P.y) / 12));
   const metersAt = (y) => Math.max(0, (G.startY - y) / 12);
@@ -187,7 +199,7 @@
     G.startM = zoneFrom(start); G.startY = G.startM * 12; G.camY = -H + 120; G.maxH = G.startM; G.top = false;
     P.x = W / 2; P.y = -40; P.vx = 0; P.vy = JUMP; P.rocket = 0; P.safe = 0; P.squash = 0;
     G.plats.push({ x: 0, y: 0, w: W, h: 30, type: "ground" });
-    G.lastY = 0; G.nextStarY = -520; G.need = 0; G.got = 0;
+    G.lastY = 0; G.prevPlat = { x: 0, w: W }; G.nextStarY = -520; G.need = 0; G.got = 0;
     generate();
     updateHud();
   }
@@ -216,6 +228,21 @@
     G.nextStarY = y - rnd(STAR_GAP[0], STAR_GAP[1]);
   }
 
+  // Velger x for neste plattform i hovedkjeden. Avstanden sidelengs mellom kantene på forrige og neste plattform
+  // holdes innenfor rekkevidden for hoppet (nå som figuren ikke kan gå ut på den ene siden og inn på den andre).
+  // Vi prøver å flytte den litt sidelengs, så hoppene ikke bare går rett opp.
+  function placeX(prev, w, dy) {
+    const lo = 4, hi = W - w - 4;
+    const reach = jumpReach(dy + 10) * (save.calm ? CALM_REACH_SHARE : REACH_SHARE);
+    // Kant-til-kant ≤ reach: ny høyrekant ≥ prev.x − reach, ny venstrekant ≤ prev.x + prev.w + reach.
+    const a = Math.max(lo, prev.x - reach - w), b = Math.min(hi, prev.x + prev.w + reach);
+    if (a >= b) return Math.max(lo, Math.min(hi, prev.x + (prev.w - w) / 2));
+    const pc = prev.x + prev.w / 2, minShift = Math.min(60, (b - a) / 3);
+    let x = rnd(a, b);
+    for (let i = 0; i < 4 && Math.abs(x + w / 2 - pc) < minShift; i++) x = rnd(a, b);
+    return x;
+  }
+
   // Plattformene i hovedkjeden er alltid faste, så det alltid finnes en vei opp.
   // Sukkerspinn (forsvinner etter ett hopp) legges i tillegg, mellom dem.
   function generate() {
@@ -225,7 +252,8 @@
       G.lastY -= gap;
       const zone = zoneOf(zoneAt(metersAt(G.lastY)));
       const type = pick(zone.plats), t = PT[type];
-      const p = { x: rnd(4, W - t.w - 4), y: G.lastY, w: t.w, h: 34, type, vx: 0 };
+      const p = { x: placeX(G.prevPlat, t.w, gap), y: G.lastY, w: t.w, h: 34, type, vx: 0 };
+      G.prevPlat = { x: p.x, w: p.w };
       const moveChance = save.calm ? 0.04 + 0.12 * d : 0.08 + 0.3 * d;
       if (metersAt(G.lastY) > G.startM + 60 && Math.random() < moveChance) p.vx = rnd(50, (save.calm ? 70 : 90) + 90 * d) * (Math.random() < 0.5 ? -1 : 1);
       G.plats.push(p);
@@ -292,7 +320,9 @@
     else P.vx += (0 - P.vx) * Math.min(1, dt * 6);
     if (dir) P.face = dir;
     P.x += P.vx * dt;
-    if (P.x < -24) P.x = W + 24; else if (P.x > W + 24) P.x = -24;
+    // Figuren stopper ved skjermkanten i stedet for å gå ut på den ene siden og inn på den andre.
+    if (P.x < EDGE) { P.x = EDGE; if (P.vx < 0) P.vx = 0; }
+    else if (P.x > W - EDGE) { P.x = W - EDGE; if (P.vx > 0) P.vx = 0; }
 
     if (P.rocket > 0) {
       P.rocket -= dt; P.vy = P.rocketV || ROCKET;
