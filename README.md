@@ -16,11 +16,11 @@ trykke på venstre og høyre side av skjermen. Når Squishy passerer høyden til
 (stjernene kan ikke hoppes forbi):
 - **Riktig svar** gir sukkerrakett (et stort hopp oppover). Tre riktige på rad gir et ekstra hjerte.
 - **Feil svar** viser riktig svar og en forklaring, ofte med bilde (grupper med godterier, tierramme, brøksirkel,
-  klokke, tallinje).
+  tallinje, rektangel og trekant).
 
 Laget for at alle skal kunne være med, også elever med konsentrasjonsvansker (ADHD/ADD) eller lesevansker:
-- **Les opp:** oppgaven og svaralternativene leses høyt (på som standard for 1.–3. trinn, eller med knappen
-  «Les opp»). Under Innstillinger kan du velge stemme. Edge på PC har de mest naturlige norske stemmene
+- **Les opp:** oppgaven og svaralternativene leses høyt (av som standard; slås på med «Stemme» i oppgaven,
+  under Innstillinger, eller les én gang med knappen «Les opp»). Under Innstillinger kan du velge stemme. Edge på PC har de mest naturlige norske stemmene
   (for eksempel «Pernille» eller «Finn», merket «Natural»). På iPad kan du laste ned den forbedrede norske stemmen i
   Innstillinger > Tilgjengelighet > Opplest innhold.
 - **Rolig modus:** saktere spill, færre effekter, ingen risting og lavere lyd.
@@ -33,24 +33,26 @@ instrumentene velges på nytt hele tiden, og temaet endres litt hver gang, så m
 Lydeffektene får litt ny tonehøyde hver gang, og hoppelyden går oppover i en skala når du hopper flere ganger på
 rad. Musikk og lydeffekter slås av og på hver for seg.
 
-Oppgavene følger kompetansemålene i LK20, med 46 temaer fordelt på trinnene (se `spill/sukkerkick/matte.js`):
+Oppgavene følger kompetansemålene i LK20, med 45 temaer fordelt på trinnene (se `spill/sukkerkick/matte.js`):
 
 | Trinn | Temaer |
 |---|---|
 | 1 | Telle, pluss og minus til 10, tiervenner, størst og minst, tallrekker |
-| 2 | Pluss og minus til 20 og 100, telle med 2, 5 og 10, dobbelt og halvparten, partall og oddetall, klokka (hel og halv) |
+| 2 | Pluss og minus til 20 og 100, telle med 2, 5 og 10, dobbelt og halvparten, partall og oddetall |
 | 3 | Pluss og minus under 100 (34 + 8, 34 + 13, 47 + 28), gangetabellen 2, 5 og 10, gangetabellen 3 og 4, deling som fordeling, plassverdi, tekstoppgaver |
-| 4 | Hele gangetabellen, deling, brøkdel av en mengde, pluss og minus til 1000 og 10 000, klokka (kvart over og kvart på), måling, gange med tiere |
+| 4 | Hele gangetabellen, deling, brøkdel av en mengde, pluss og minus til 1000 og 10 000, måling, gange med tiere |
 | 5 | Desimaltall, gange flersifret med ensifret, deling med rest, like store brøker, areal og omkrets, negative tall (temperatur) |
 | 6 | Brøk med lik nevner, gange og dele med 10 og 100, prosent (50, 25, 10 og 20 %), regnerekkefølge, gjennomsnitt, negative tall |
 | 7 | Prosent og rabatt, brøk–desimal–prosent, enkle likninger, regne med negative tall, areal av trekant, målestokk, median og typetall |
 
-- Hvert tema har tre nivåer. Tre riktige på rad gir neste nivå, to feil på rad gir nivået under.
+- Hvert tema har tre nivåer. Tre riktige på rad gir neste nivå, tre feil på rad gir nivået under. Etter et feil svar kommer
+  noen lettere oppgaver en stund.
 - Temaer eleven bommer på, kommer oftere. 15 % av oppgavene er repetisjon fra trinnet under.
 - Under **Temaer** kan læreren eller eleven krysse av for det klassen øver på nå (for eksempel bare
   gangetabellen 3 og 4).
 - Norsk skrivemåte: desimalkomma, `·` for gange, `:` for deling, og «halv tre» betyr 2.30.
-- Fremgang, godterier og rekorder lagres i nettleseren på maskinen (localStorage). Ingenting sendes noe sted.
+- Fremgang, godterier og rekorder lagres i nettleseren på maskinen (localStorage), også hvis fanen lukkes midt i en
+  runde. Ingenting sendes noe sted.
 
 ### Polkahopp (lesing, 1.–7. trinn)
 Et lesespill med julestemning. Polka, en levende polkagris, hopper fra ord til ord i en lesefart eleven velger
@@ -71,6 +73,8 @@ selv, og bare én setning vises om gangen. Hvert kapittel og eventyr har sitt eg
   lander, ellers hele setningen mens Polka følger stemmen.
 - **Leseforståelse:** Underveis kommer spørsmål om det man nettopp har lest. Riktig svar gir 10 pepperkaker, feil svar
   gir 3 og en forklaring. Et ferdig kapittel gir 25, og hele boka gir en bonus på 25 per kapittel. Pepperkakene brukes i Julebutikken.
+  Svaralternativene kommer i ny rekkefølge hver gang. Hopper man over en setning, kommer spørsmålene likevel, og
+  hopper man over mer enn halve kapittelet, regnes det ikke som lest (ingen stjerne og ingen bonus for å bli ferdig).
 - **Lyd:** Peisknitring og en spilledåse med gamle julesanger (Jingle Bells, Stille natt, Deck the Halls, We Wish
   You a Merry Christmas) lages i nettleseren. Musikken er av mens man leser, med mindre man slår den på. Egne lydfiler:
   legg `assets/lyd/peis.mp3` (spilles i loop i stedet for den genererte peisen), og/eller sanger i

@@ -236,7 +236,7 @@
   // ---------- Leseren ----------
   // R.pending er det neste som skal skje (neste ord, slutt på setningen, ny setning). Pause fryser tiden som er igjen.
   const R = { book: null, ci: 0, lvl: "lett", data: null, idx: 0, w: -1, words: [], spans: [], playing: true, pending: null,
-    asked: new Set(), doneSent: new Set(), right: 0, total: 0, candy: 0, ttsMode: "", ttsHeard: false, hop: null };
+    asked: new Set(), doneSent: new Set(), skipped: new Set(), right: 0, total: 0, candy: 0, ttsMode: "", ttsHeard: false, hop: null };
   const key = () => ckey(R.book, R.ci, R.lvl);
   const now = () => performance.now();
   const base = () => 60000 / wpm();
@@ -257,7 +257,7 @@
     const ch = b.kapitler[ci];
     R.data = ch[R.lvl];
     if (startIdx == null) startIdx = save.pos[key()] || 0;
-    R.asked = new Set(); R.doneSent = new Set(); R.right = 0; R.total = 0; R.candy = 0;
+    R.asked = new Set(); R.doneSent = new Set(); R.skipped = new Set(); R.right = 0; R.total = 0; R.candy = 0;
     // Spørsmål før startpunktet regnes som tatt når man fortsetter der man slapp
     R.data.sporsmal.forEach((q, i) => { if (q.etter < startIdx) R.asked.add(i); });
     for (let i = 0; i < startIdx; i++) R.doneSent.add(i);
@@ -323,7 +323,7 @@
   }
   function endSentence() {
     R.spans.forEach((sp) => { sp.classList.add("read"); sp.classList.remove("now"); });
-    R.doneSent.add(R.idx);
+    R.doneSent.add(R.idx); R.skipped.delete(R.idx);
     // Kommer det et spørsmål eller er kapittelet slutt, får siste setning stå litt. Ellers går vi rett videre.
     const stop = R.idx >= R.data.setninger.length - 1 || R.data.sporsmal.some((q, i) => q.etter === R.idx && !R.asked.has(i));
     R.pending = { at: now() + (stop ? endPause() : 80), fn: afterSentence };
@@ -454,7 +454,10 @@
   function askQuestion(qi) {
     stopSpeech();
     R.asked.add(qi);
-    curQ = R.data.sporsmal[qi];
+    // Svaralternativene blandes hver gang, så riktig svar ikke alltid står på samme plass
+    const q = R.data.sporsmal[qi], valg = q.valg.slice();
+    for (let i = valg.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [valg[i], valg[j]] = [valg[j], valg[i]]; }
+    curQ = { ...q, valg };
     G.state = "question";
     $("qtopic").textContent = `Spørsmål ${[...R.asked].length} av ${R.data.sporsmal.length}`;
     $("qtext").textContent = curQ.q;
@@ -522,15 +525,19 @@
     stopSpeech();
     G.state = "done";
     const words = [...R.doneSent].reduce((n, i) => n + R.data.setninger[i].split(/\s+/).length, 0);
-    R.candy += CANDY_DONE; save.candy += CANDY_DONE;
-    save.words += words; save.tales++;
-    const prev = save.done[key()];
-    save.done[key()] = { right: Math.max(R.right, prev ? prev.right : 0), total: R.total };
+    // Har eleven hoppet over mer enn halve kapittelet, regnes det ikke som lest og gir ingen fullføringsbonus
+    const skippedMuch = R.skipped.size * 2 > R.data.setninger.length;
+    if (!skippedMuch) {
+      R.candy += CANDY_DONE; save.candy += CANDY_DONE; save.tales++;
+      const prev = save.done[key()];
+      save.done[key()] = prev && prev.right > R.right ? prev : { right: R.right, total: R.total };
+    }
+    save.words += words;
     delete save.pos[key()];
     // Hele boka lest på dette nivået for første gang: stor bonus
     const b = R.book, bk = b.id + ":" + R.lvl;
     let bonus = 0;
-    if (!b.short && !save.bookDone[bk] && bookDoneCount(b, R.lvl) === b.kapitler.length) {
+    if (!skippedMuch && !b.short && !save.bookDone[bk] && bookDoneCount(b, R.lvl) === b.kapitler.length) {
       bonus = CANDY_BOOK * b.kapitler.length; save.bookDone[bk] = true;
       R.candy += bonus; save.candy += bonus;
     }
@@ -549,7 +556,9 @@
     $("doneWallet").textContent = `Nå har du ${save.candy} pepperkaker.`;
     // Forslag til ny fart: alt riktig → litt fortere, mange feil → litt saktere
     const tip = $("doneTip");
-    if (R.total && R.right === R.total && wpm() < 200) {
+    if (skippedMuch) {
+      tip.textContent = "Du hoppet over mange setninger. Les hele kapittelet for å få stjerne og pepperkaker for å bli ferdig.";
+    } else if (R.total && R.right === R.total && wpm() < 200) {
       tip.innerHTML = `Du svarte riktig på alt! Vil du prøve å lese litt fortere?<br><button class="green" id="tipBtn">Fortere (${wpm() + 10} ord/min)</button>`;
       $("tipBtn").onclick = () => { setWpm(wpm() + 10); tip.textContent = `Polka hopper nå ${wpm()} ord i minuttet.`; };
     } else if (R.total && R.right * 2 < R.total && wpm() > 20) {
@@ -693,7 +702,14 @@
   $("rBack").onclick = () => { stopSpeech(); R.pending = null; G.state = "menu"; menuMusic(); if (R.book.short) { buildBooks(); show("sBooks"); } else openBook(R.book); };
   $("rPlay").onclick = () => setPlaying(!R.playing);
   $("rPrev").onclick = () => { if (R.idx > 0) { R.playing = true; syncPlay(); startSentence(R.idx - 1); } else { R.playing = true; syncPlay(); startSentence(0); } };
-  $("rNext").onclick = () => { if (R.idx < R.data.setninger.length - 1) { R.doneSent.add(R.idx); R.playing = true; syncPlay(); startSentence(R.idx + 1); } };
+  // Neste setning: går samme vei som når setningen er lest ferdig, så spørsmål etter setningen fortsatt kommer.
+  // Setninger man hopper over, teller ikke som lest.
+  $("rNext").onclick = () => {
+    if (G.state !== "read" || R.idx >= R.data.setninger.length - 1) return;
+    if (!R.doneSent.has(R.idx)) R.skipped.add(R.idx);
+    stopSpeech(); R.pending = null; R.playing = true; syncPlay();
+    afterSentence();
+  };
   $("rTts").onclick = () => {
     save.tts[gk()] = !ttsOn(); persist(); syncTts();
     if (!ttsOn()) stopSpeech();

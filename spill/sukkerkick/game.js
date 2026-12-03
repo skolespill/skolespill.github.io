@@ -194,7 +194,7 @@
 
   // start = verdenen du starter i (et sjekkpunkt du har nådd før).
   function newGame(start = 0) {
-    G.t = 0; G.stars = 0; G.candy = 0; G.hearts = 3; G.right = 0; G.total = 0; G.streak = 0; G.zone = start;
+    G.t = 0; G.stars = 0; G.candy = 0; G.banked = 0; G.hearts = 3; G.right = 0; G.total = 0; G.streak = 0; G.zone = start;
     G.plats = []; G.items = []; G.parts = []; G.texts = [];
     G.startM = zoneFrom(start); G.startY = G.startM * 12; G.camY = -H + 120; G.maxH = G.startM; G.top = false;
     P.x = W / 2; P.y = -40; P.vx = 0; P.vy = JUMP; P.rocket = 0; P.safe = 0; P.squash = 0;
@@ -676,7 +676,7 @@
 
   const startZone = () => Math.min(save.startZone || 0, farthest());
   function startGame() {
-    newGame(startZone()); G.state = "play"; show(null); last = performance.now();
+    newGame(startZone()); G.state = "play"; G.prevBest = save.best["t" + save.grade] || 0; show(null); last = performance.now();
     showZone(G.zone); Lyd.song(zoneOf(G.zone).song); Lyd.set({ duck: false, paused: false });
     $("touchHint").style.opacity = 1; setTimeout(() => ($("touchHint").style.opacity = 0), 3500);
   }
@@ -693,14 +693,22 @@
     if (autoRead()) setTimeout(() => speak(pick(["Game over! Bra hoppet!", "Game over! Du hoppet kjempehøyt!", "Game over! Prøv en gang til!"])), 700);
     setTimeout(() => { b.classList.remove("on"); gameOver(true); }, 2600);
   }
+  // Legger godteriene fra runden i lommeboka og lagrer rekorden. Kalles også når fanen skjules eller lukkes
+  // midt i en runde, så ingenting går tapt. G.banked er det som allerede er lagt inn.
+  function bankRun() {
+    if (!["play", "question", "pause", "ending"].includes(G.state)) return;
+    save.candy += G.candy - G.banked; G.banked = G.candy;
+    const key = "t" + save.grade;
+    if (G.maxH > (save.best[key] || 0)) save.best[key] = G.maxH;
+    persist();
+  }
   function gameOver(lost) {
+    // Rekorden før runden (bankRun kan ha lagret noe av den allerede)
+    const key = "t" + save.grade, prev = G.prevBest ?? (save.best[key] || 0), h = G.maxH;
+    bankRun();
     G.state = "over";
     if (!lost) stopSpeech();
     Lyd.set({ duck: false, paused: false }); Lyd.song("meny");
-    save.candy += G.candy;
-    const key = "t" + save.grade, prev = save.best[key] || 0, h = G.maxH;
-    if (h > prev) save.best[key] = h;
-    persist();
     $("overHeight").textContent = h;
     $("overRecord").innerHTML = h > prev && prev > 0 ? "<b>Ny rekord!</b>" : prev ? `Rekorden din: <b>${Math.max(prev, h)}</b> m` : "";
     $("overWorld").innerHTML = `Du kom til <b>${esc(zoneName(G.zone))}</b>${farthest() > 0 ? ". Neste gang kan du starte fra " + esc(zoneName(startZone())) + "." : "."}`;
@@ -1272,7 +1280,8 @@
   $("optCalm").onchange = (e) => { save.calm = e.target.checked; persist(); syncIcons(); };
   $("optVoice").onchange = (e) => { save.voice = e.target.value; persist(); };
   $("voiceTest").onclick = () => { save.voice = $("optVoice").value; persist(); speak("Hei! Hva er 3 · 4? Er det 7, 12 eller 15?"); };
-  document.addEventListener("visibilitychange", () => { if (document.hidden && G.state === "play") pause(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (G.state === "play") pause(); bankRun(); });
+  window.addEventListener("pagehide", bankRun);
   document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#answers")) SFX.click(); });
   // Trykk på den mørke bakgrunnen utenfor kortet lukker menyen, som om man trykket Ferdig/Tilbake.
   // Klikk kommer ikke når fingeren drar for å bla, så det lukker ikke ved et uhell under scrolling.
