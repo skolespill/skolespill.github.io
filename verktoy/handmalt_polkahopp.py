@@ -52,6 +52,7 @@ NEG = ("photo, photorealistic, photographic skin texture, 3d render, CGI, plasti
        "panels, split screen, collage, frame, border, blurry, lowres, button eyes, dot eyes, black bead eyes, "
        "red cheek circles, stained paper, rough unfinished edges, dry brush scratches")
 
+BAKGRUNN = "Keep the same background colors, sky and light. The painting fills the entire image edge to edge with no border, no margin and no frame."
 # Edit-prompten maler om et eksisterende bilde og holder motivet likt.
 EDIT = ("Repaint this entire picture as a {stil}. Keep exactly the same scene, composition, characters, number of "
         "characters, poses, clothing colors and layout{ekstra}. Replace any photographic, glossy or 3D look with "
@@ -94,13 +95,28 @@ FIKS = {
                          "with five fingers each. Red jacket with gold buttons, black hat, white beard."),
     "notteknekkeren_3": ("Keep the mouse king exactly as in the original: one furry grey mouse body without any clothes, "
                          "with the same number of crowned heads as in the original, no extra heads or extra mice."),
+    "kvernen_5": ("Keep the ship exactly as in the original: an empty old sailing ship with a big white pile of salt "
+                  "and the small grinding mill on deck. No people, no children and no lights on the ship."),
+    "snodronningen_7": ("Keep the clothes exactly as they are: the boy Kai wears a blue knitted sweater and a grey knitted "
+                        "hat, the girl Gerda wears a red coat."),
+    "grantreet_1": "Keep the tree trunks natural brown and grey. No candles or lights on the trees.",
 }
+# Bokomslagene var tegnet i blank tegneseriestil. De må males helt om for å passe til kapittelbildene.
+OMSLAG = ("Fully repaint the glossy cartoon look into the same painterly semi-realistic oil and gouache style as a "
+          "classic illustrated fairy tale book: natural proportions, softer realistic shading, visible brush strokes, "
+          "no thick cartoon outlines, no shiny plastic look.")
 
 
 def prompt_edit(kind, name=""):
     ekstra = {"kap": ", including the calm, darker lower part", "figur": " and the plain white background",
               "scene": ""}[kind]
     p = EDIT.format(stil=STIL, ekstra=ekstra)
+    if kind == "figur":
+        # Figurene skal klippes ut: bare figuren på helt hvit bakgrunn, ingen scene rundt
+        p = p.replace(BAKGRUNN, "Keep only this one single character on a plain flat pure white background, with nothing "
+                      "else in the picture: no scenery, no other characters, no objects, no lights.")
+    if name.startswith("bok_"):
+        p = f"{p} {OMSLAG}"
     return f"{p} {FIKS[name]}" if name in FIKS else p
 
 
