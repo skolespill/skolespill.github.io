@@ -816,7 +816,7 @@
   function speak(text, onDone) {
     const wasBusy = !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
     stopSpeech();
-    const parts = text ? Matte.speakText(text).split(/(?<=[.!?:…])\s+/).filter((s) => /[\wæøå]/i.test(s)) : [];
+    const parts = text ? Matte.speakText(text).replace(/([.!?:…])\s+/g, "$1\n").split("\n").filter((s) => /[\wæøå]/i.test(s)) : [];
     if (!("speechSynthesis" in window) || !parts.length) { if (onDone) onDone(false); return; }
     const gen = speechGen;
     const v = chosenVoice();

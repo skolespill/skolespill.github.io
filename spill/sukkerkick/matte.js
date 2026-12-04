@@ -426,7 +426,7 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const prog = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* privat modus */ } };
-  const stat = (id) => (prog[id] ||= { c: 0, t: 0, lv: 1, streak: 0, miss: 0 });
+  const stat = (id) => (prog[id] = prog[id] || { c: 0, t: 0, lv: 1, streak: 0, miss: 0 });
 
   function topicsFor(grade) { return T.filter((t) => t.grade === grade); }
 

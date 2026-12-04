@@ -9,6 +9,12 @@
     x.beginPath(); x.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2);
     x.fillStyle = fill; x.fill(); x.stroke();
   }
+  // roundRect finnes ikke i Safari før iPadOS 16: tegn avrundet firkant selv
+  function rrect(x, X, Y, w, h, r) {
+    if (x.roundRect) return x.roundRect(X, Y, w, h, r);
+    x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r);
+    x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath();
+  }
   function eye(x, cx, cy, r) {
     x.save(); x.lineWidth = 0;
     x.fillStyle = INK; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
@@ -182,10 +188,10 @@
       x.lineWidth = 3;
       blob(x, -22, -24 + arm, 4, 4, bl); blob(x, 22, -24 + arm, 4, 4, bl);
       blob(x, -8, -4, 6, 5, "#555"); blob(x, 8, -4, 6, 5, "#555");   // hjul
-      x.fillStyle = bl; x.beginPath(); x.roundRect(-14, -36, 28, 28, 6); x.fill(); x.stroke();
+      x.fillStyle = bl; x.beginPath(); rrect(x, -14, -36, 28, 28, 6); x.fill(); x.stroke();
       blob(x, 0, -22, 4, 4, "#7fe0ff");
-      x.fillStyle = m; x.beginPath(); x.roundRect(-17, -64, 34, 28, 9); x.fill(); x.stroke();
-      x.fillStyle = "#24324a"; x.beginPath(); x.roundRect(-12, -59, 24, 18, 5); x.fill(); x.stroke();
+      x.fillStyle = m; x.beginPath(); rrect(x, -17, -64, 34, 28, 9); x.fill(); x.stroke();
+      x.fillStyle = "#24324a"; x.beginPath(); rrect(x, -12, -59, 24, 18, 5); x.fill(); x.stroke();
       eye(x, 5, -52, 2.8); eye(x, -5, -52, 2.8);
       x.save(); x.strokeStyle = "#7fe0ff"; x.lineWidth = 2; smile(x, 0, -44, 5); x.restore();
     },
