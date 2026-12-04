@@ -32,25 +32,30 @@ ASSETS = HERE.parent / "spill" / "polkahopp" / "assets"
 RAW = ga.RAW / "handmalt"
 
 # Felles stil for alt. Ingen kunstnernavn, bare beskrivelse av teknikken.
-STIL = ("Hand-painted children's picture book illustration in gouache and watercolor on warm textured paper, "
-        "visible soft brush strokes and paper grain, gentle hand-drawn colored pencil outlines, simplified rounded "
-        "shapes, characters with simple friendly faces (small dark dot eyes, rosy cheeks, soft smile), "
+STIL = ("Hand-painted semi-realistic storybook illustration in gouache and oil paint, "
+        "natural proportions, believable gentle faces with natural-sized softly painted eyes and a light natural blush, "
+        "visible painterly brush strokes, softened details, no photographic texture, "
         "warm limited christmas palette of cranberry red, pine green, mustard yellow, cream and soft night blue, "
-        "warm candlelight glow, cozy, calm and tender, like a classic Scandinavian picture book")
+        "warm candlelight glow, cozy, calm and tender, like a classic illustrated fairy tale book")
+# Tidligere sto det «small dark dot eyes, rosy cheeks» og «warm textured paper, paper grain». Det ga
+# knappeøyne, røde flekker på kinnene og flekkete bakgrunn (Nøtteknekkeren 2, 2026-12-04). Brukeren vil ha
+# «litt realisme, håndmalt»: naturlige proporsjoner, malt, men ikke fotografisk. «Cream paper» ga kremhvit
+# himmel og bakgrunn, og «edges ... to the frame» ga en hvit ramme rundt bildet.
 # Til kapittelbildene: teksten vises over den nedre delen, så den må være rolig.
 SCENE = ("One single continuous painting that fills the whole frame, wide and airy composition with the characters "
          "fairly small, calm darker and simpler tones toward the bottom.")
 FIGUR = ("Single character, full body, centered, on a plain flat pure white background, no ground shadow, "
          "clean edges so it can be cut out")
-NEG = ("photo, photorealistic, realistic skin, realistic detailed faces, 3d render, CGI, plastic, glossy, airbrushed, "
+NEG = ("photo, photorealistic, photographic skin texture, 3d render, CGI, plastic, glossy, airbrushed, "
        "smooth digital gradients, hyperdetailed, sharp focus, bokeh, lens flare, anime, manga, uncanny, creepy, scary, "
        "text, title, caption, words, letters, numbers, typography, logo, watermark, signature, poster, book cover, "
-       "panels, split screen, collage, frame, border, blurry, lowres")
+       "panels, split screen, collage, frame, border, blurry, lowres, button eyes, dot eyes, black bead eyes, "
+       "red cheek circles, stained paper, rough unfinished edges, dry brush scratches")
 
 # Edit-prompten maler om et eksisterende bilde og holder motivet likt.
 EDIT = ("Repaint this entire picture as a {stil}. Keep exactly the same scene, composition, characters, number of "
         "characters, poses, clothing colors and layout{ekstra}. Replace any photographic, glossy or 3D look with "
-        "flat gouache paint and visible brush strokes. Make all faces simple and friendly. No text.")
+        "painterly gouache and visible brush strokes. Paint the faces softly with natural-sized eyes, keep each person's expression. Keep the same background colors, sky and light. The painting fills the entire image edge to edge with no border, no margin and no frame. No text.")
 
 
 def targets():
@@ -81,10 +86,22 @@ def prompt_ny(kind, subject):
     return f"{subject.strip().rstrip('.')}. {STIL}."
 
 
-def prompt_edit(kind):
+# Rettelser for enkeltbilder: feil i originalbildet som ellers blir med når det males om.
+FIKS = {
+    "notteknekkeren_2": ("Fix the nutcracker: it is one solid classic wooden nutcracker soldier toy whose two arms are "
+                         "firmly attached at its shoulders and hang straight down along its sides, ending in small "
+                         "painted wooden hands. The girl hugs it with both of her own hands clearly in front of it, "
+                         "with five fingers each. Red jacket with gold buttons, black hat, white beard."),
+    "notteknekkeren_3": ("Keep the mouse king exactly as in the original: one furry grey mouse body without any clothes, "
+                         "with the same number of crowned heads as in the original, no extra heads or extra mice."),
+}
+
+
+def prompt_edit(kind, name=""):
     ekstra = {"kap": ", including the calm, darker lower part", "figur": " and the plain white background",
               "scene": ""}[kind]
-    return EDIT.format(stil=STIL, ekstra=ekstra)
+    p = EDIT.format(stil=STIL, ekstra=ekstra)
+    return f"{p} {FIKS[name]}" if name in FIKS else p
 
 
 def main():
@@ -100,7 +117,7 @@ def main():
     if args.liste:
         for n in names:
             _, kind, subject, w, h = alle[n]
-            print(f"{n} ({kind}, {w}x{h}):\n  {prompt_ny(kind, subject) if args.modus == 'ny' else prompt_edit(kind)}\n")
+            print(f"{n} ({kind}, {w}x{h}):\n  {prompt_ny(kind, subject) if args.modus == 'ny' else prompt_edit(kind, n)}\n")
         return
     RAW.mkdir(parents=True, exist_ok=True)
     jobs = [n for n in names for _ in range(args.count)]
@@ -116,7 +133,7 @@ def main():
                 img = bg
             tmp = RAW / f"_inn_{name}.png"
             img.convert("RGB").save(tmp)
-            data = ga.run_one(ga.edit_workflow(ga.upload(tmp), prompt_edit(kind), seed))[0]
+            data = ga.run_one(ga.edit_workflow(ga.upload(tmp), prompt_edit(kind, name), seed))[0]
             tmp.unlink(missing_ok=True)
         else:
             data = ga.run_one(ga.workflow(prompt_ny(kind, subject), NEG, seed, w, h))[0]
