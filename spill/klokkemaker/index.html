@@ -15,17 +15,18 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1c14; color: var(--ink); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
     font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif; font-weight: 700; }
-  #wrap { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #e9c98f; }
+  #wrap { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #5a3620; }
   #bg { position: absolute; left: 50%; top: 0; transform: translateX(-50%); background: url(assets/bg_verksted.jpg) center / 100% 100% no-repeat; transition: top .5s ease, height .5s ease, width .5s ease; }
   .calm #bg { transition: none; }
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; padding: 16px; text-align: center; overflow-y: auto; scrollbar-width: none; }
   .screen::-webkit-scrollbar { display: none; }
   .screen.on { display: flex; }
   .dim { background: rgba(42, 24, 14, .5); }
+  .dim .card { background: linear-gradient(165deg, #fffbf4 0%, #fff5e6 60%, #fcead0 100%); } /* over en annen skjerm må kortet være helt tett */
   .card { background: linear-gradient(165deg, rgba(255,251,244,.97) 0%, rgba(255,245,230,.96) 60%, rgba(252,234,206,.96) 100%);
     border: 2px solid rgba(255,255,255,.8); border-radius: 28px; padding: 20px 18px; width: 100%; max-width: 440px;
     box-shadow: 0 8px 0 rgba(95,59,36,.3), 0 18px 44px rgba(40,20,5,.4), inset 0 2px 0 rgba(255,255,255,.9); }
-  h1 { font-size: 39px; margin: 0; line-height: 1.05; color: #fff; font-weight: 900; letter-spacing: .3px;
+  h1 { font-size: 42px; margin: 0; line-height: 1.05; color: #fff; font-weight: 900; letter-spacing: .3px;
     text-shadow: 0 3px 0 var(--brown-d), 0 0 14px rgba(60,30,10,.55), 0 7px 12px rgba(0,0,0,.35); }
   h2 { margin: 0 0 12px; font-size: 27px; font-weight: 900; color: var(--brown-d); }
   button { font: inherit; font-weight: 800; cursor: pointer; border: 0; border-radius: 16px; padding: 12px 18px; font-size: 21px; color: #fff;
@@ -40,7 +41,9 @@
   .red { --c: var(--red); --cd: var(--red-d); }
   button.soft { --c: #fbf0df; --cd: #dcc4a4; color: var(--brown-d); --g: linear-gradient(180deg, #fffaf0, #f6e6cc); }
   button.big { font-size: 30px; padding: 14px 44px; border-radius: 22px; }
-  button.home { --c: transparent; --cd: transparent; --g: none; color: #8f7a70; font-size: 17px; padding: 8px 12px; margin-top: 12px; }
+  /* Tilbake til alle spill: tydelig blå knapp med hus, så barna ser at den går ut av spillet */
+  button.home { --c: #4a8fd9; --cd: #2c67a8; --g: linear-gradient(180deg, #6fb4ff, #4a8fd9); width: 100%; font-size: 20px; padding: 12px 16px; margin-top: 16px; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  button.home svg { width: 1.4em; height: 1.4em; }
   .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .small { font-size: 15px; font-weight: 600; opacity: .8; }
   .stack { display: flex; flex-direction: column; gap: 10px; }
@@ -48,74 +51,75 @@
   .ctop h2 { flex: 1; min-width: 0; margin: 0; }
   .ctop button { flex: none; width: 46px; height: 46px; padding: 0; border-radius: 14px; font-size: 20px; }
   .ctopPad { flex: none; width: 46px; }
-  .wallet { background: #fff; color: var(--brown-d); border-radius: 14px; padding: 3px 10px 3px 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 22px; font-weight: 900; flex: none;
+  .wallet { background: #fff; color: var(--brown-d); border-radius: 14px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 22px; font-weight: 900; flex: none;
     box-shadow: 0 3px 0 rgba(95,59,36,.25); }
-  .wallet img { width: 30px; height: 30px; object-fit: contain; }
+  .wallet img { width: 26px; height: 26px; object-fit: contain; }
   #toast { position: absolute; left: 50%; top: 26%; transform: translate(-50%, 0); font-size: 25px; font-weight: 900; color: #fff; background: var(--green); border-radius: 18px; padding: 8px 18px;
     box-shadow: 0 5px 0 var(--green-d), 0 10px 22px rgba(0,0,0,.3); pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; z-index: 40; }
   #toast.on { opacity: 1; transform: translate(-50%, -12px); }
 
-  /* ---------- Menyen: verkstedet ditt med pynten du har kjøpt ---------- */
-  #sMenu { justify-content: flex-start; padding: 18px 14px 14px; }
-  #sMenu .undertittel { color: #fff; font-size: 18px; margin: 6px 0 0; text-shadow: 0 2px 0 rgba(60,30,10,.6), 0 0 10px rgba(60,30,10,.6); }
-  #scene { position: absolute; inset: 0; pointer-events: none; }
-  #scene img { position: absolute; object-fit: contain; filter: drop-shadow(0 6px 5px rgba(60,30,10,.3)); }
-  #scene img[hidden] { display: none; }
-  #pVimpler { left: 0; top: -6px; width: 100%; }
-  #pLampe { right: 26px; top: 0; width: 104px; transform-origin: 50% 0; animation: svai 5s ease-in-out infinite; }
-  @keyframes svai { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
-  #pGjokur { left: 20px; width: 96px; }
-  #pPlante { right: 12px; width: 92px; }
-  #pKattunge { left: 14px; width: 104px; }
-  #maskot { left: 50%; width: 150px; margin-left: -75px; transform-origin: 50% 100%; animation: vugg 2.4s ease-in-out infinite; }
-  @keyframes vugg { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  .calm #maskot, .calm #pLampe { animation: none; }
-  #menuCard { margin-top: auto; padding: 14px 14px 12px; position: relative; }
-  .label { font-size: 17px; font-weight: 800; color: var(--brown-d); }
-  .grades { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 6px 0 12px; }
-  .grades button { padding: 8px 0; font-size: 22px; --c: #f6e8d4; --cd: #dcc4a4; color: var(--brown-d); --g: linear-gradient(180deg, #fff8ec, #f3e2c6); }
+  /* ---------- Menyen: samme oppsett som i Sukkerkick og Polkahopp ---------- */
+  .sub { color: #fff; font-size: 18px; margin: 8px 0 14px; text-shadow: 0 2px 0 rgba(60,30,10,.6), 0 0 10px rgba(60,30,10,.6); }
+  #maskot { width: 104px; height: 104px; object-fit: contain; transform-origin: 50% 100%; animation: vugg 2.4s ease-in-out infinite; flex: none; filter: drop-shadow(0 6px 5px rgba(60,30,10,.3)); }
+  @keyframes vugg { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  .calm #maskot { animation: none; }
+  #menuCard { position: relative; }
+  .label { font-size: 20px; font-weight: 800; }
+  .grades { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 16px; }
+  .grades button { padding: 10px 0; font-size: 24px; --c: #f6e8d4; --cd: #dcc4a4; color: var(--brown-d); --g: linear-gradient(180deg, #fff8ec, #f3e2c6); }
   .grades button.sel { --c: var(--teal); --cd: var(--teal-d); color: #fff; --g: linear-gradient(180deg, #3fa9b0, #2c8f96); }
-  #playBtn { width: 100%; }
-  .menu2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .menu2 button { font-size: 18px; padding: 10px 8px; }
-  #ovePa { font-size: 15px; color: #8f7a70; margin: 8px 0 0; }
-  #ovePa b { color: var(--brown-d); }
+  #playBtn, #againBtn { --g: linear-gradient(180deg, #ffa24a, #f08a24 60%, #e5702a); --cd: #a8500f; text-shadow: 0 2px 0 rgba(120,50,0,.35); }
+  .menu2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  button.shopBig { --c: var(--teal); --cd: var(--teal-d); --g: linear-gradient(100deg, #37a3a9, #2c8f96 55%, #2f7fa8); width: 100%; margin-top: 16px; padding: 10px 12px; justify-content: flex-start; gap: 10px; text-align: left; }
+  button.shopBig > img { width: 48px; height: 48px; flex: none; }
+  .shopTxt { display: flex; flex-direction: column; line-height: 1.15; flex: 1; min-width: 0; }
+  .shopTxt b { font-size: 23px; font-weight: 900; }
+  .shopTxt span { font-size: 15px; font-weight: 700; opacity: .95; }
+  button.shopBig.afford { animation: shopPulse 1.4s ease-in-out infinite; }
+  @keyframes shopPulse { 50% { transform: scale(1.035); } }
+  .calm button.shopBig.afford { animation: none; }
 
   /* ---------- Spillet ---------- */
-  #sGame { justify-content: flex-start; padding: 8px 10px 12px; gap: 6px; overflow: hidden; }
-  .top { width: 100%; height: 46px; flex: none; display: flex; align-items: center; gap: 8px; }
-  .top button { width: 46px; height: 46px; padding: 0; border-radius: 14px; flex: none; }
-  .top button.off { --c: var(--gray); --cd: var(--gray-d); --g: none; }
+  #sGame { z-index: 0; /* egen stabel, så klokka og bobla ikke legger seg oppå kortene */ justify-content: flex-start; padding: 8px 10px 12px; gap: 6px; overflow: hidden; }
+  /* Knappene øverst ligger oppå rommet, så rommet får hele bredden og høyden */
+  .top { position: absolute; left: 10px; right: 10px; top: 8px; height: 46px; display: flex; align-items: center; gap: 8px; z-index: 6; }
+  .top button { width: 46px; height: 46px; padding: 0; border-radius: 14px; flex: none; font-size: 24px; font-weight: 900; }
+  .top button.off { --c: var(--gray); --cd: var(--gray-d); --g: var(--gray); }
   #prikker { flex: 1; display: flex; justify-content: center; gap: 7px; }
   #prikker i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.55); border: 3px solid rgba(95,59,36,.35); display: block; transition: background .3s, transform .3s; }
   #prikker i.ok { background: var(--gold) url(assets/tannhjul.png) center / 115% no-repeat; border-color: var(--gold-d); transform: scale(1.12); }
   #prikker i.na { border-color: #fff; box-shadow: 0 0 0 3px var(--teal); }
   .lek #prikker { visibility: hidden; }
-  .scenerad { width: 100%; height: 128px; flex: none; display: flex; align-items: flex-end; gap: 4px; }
-  #vindu { position: relative; width: 104px; flex: none; align-self: flex-end; }
+  /* Rommet: vinduet, pynten og kunden bak disken. Nederste kant er diskkanten, og det som stikker under, skjules. */
+  #rom { position: relative; width: calc(100% + 20px); margin: -8px -10px 0; height: 196px; flex: none; overflow: hidden; }
+  img.p { position: absolute; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(60,30,10,.3)); }
+  img.p[hidden] { display: none; }
+  #rundHost svg.rund { position: relative; }
+  #vindu { position: absolute; left: 16px; bottom: 34%; width: 62px; }
   #vindu svg { position: absolute; display: block; }
-  #vindu img { position: relative; display: block; width: 100%; filter: drop-shadow(0 4px 4px rgba(60,30,10,.3)); }
-  #kunde { height: 118px; width: 92px; object-fit: contain; object-position: 50% 100%; flex: none; transform-origin: 50% 100%; filter: drop-shadow(0 5px 4px rgba(60,30,10,.3)); }
+  #vindu img { position: relative; display: block; width: 100%; }
+  #kunde { position: absolute; left: 286px; bottom: -14px; height: 150px; width: 150px; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; }
   #kunde.inn { animation: inn .5s ease-out; }
   #kunde.ut { animation: ut .35s ease-in forwards; }
   #kunde.glad { animation: hopp .55s ease-out 2; }
-  @keyframes inn { from { transform: translateX(260px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes ut { to { transform: translateX(260px); opacity: 0; } }
+  @keyframes inn { from { transform: translateX(300px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes ut { to { transform: translateX(300px); opacity: 0; } }
   @keyframes hopp { 0%, 100% { transform: translateY(0) scale(1.05, .95); } 45% { transform: translateY(-20px) scale(.97, 1.04); } }
   .calm #kunde.inn, .calm #kunde.ut { animation-duration: .01s; } .calm #kunde.glad { animation: none; }
-  #boble { position: relative; flex: 1; min-width: 0; align-self: center; background: #fffdf8; border: 3px solid var(--brown); border-radius: 20px; padding: 8px 10px 8px 12px;
-    box-shadow: 0 5px 0 rgba(95,59,36,.28); display: flex; align-items: center; gap: 6px; min-height: 76px; text-align: left; }
-  #boble::before { content: ""; position: absolute; left: -13px; bottom: 22px; border: 8px solid transparent; border-right: 12px solid var(--brown); border-left: 0; }
-  #boble::after { content: ""; position: absolute; left: -8px; bottom: 23px; border: 7px solid transparent; border-right: 10px solid #fffdf8; border-left: 0; }
-  #bobleTekst { flex: 1; margin: 0; font-size: 18px; line-height: 1.22; font-weight: 800; }
+  /* Det kunden sier, i en snakkeboble over kunden */
+  #boble { position: absolute; left: 10px; right: 10px; top: 60px; z-index: 4; background: #fffdf8; border: 3px solid var(--brown); border-radius: 18px; padding: 6px 8px 6px 14px;
+    box-shadow: 0 5px 0 rgba(95,59,36,.28); display: flex; align-items: center; gap: 8px; min-height: 58px; text-align: left; }
+  #boble::before { content: ""; position: absolute; left: 330px; bottom: -15px; border: 9px solid transparent; border-top: 12px solid var(--brown); border-bottom: 0; }
+  #boble::after { content: ""; position: absolute; left: 332px; bottom: -9px; border: 7px solid transparent; border-top: 10px solid #fffdf8; border-bottom: 0; }
+  #bobleTekst { flex: 1; margin: 0; font-size: 19px; line-height: 1.2; font-weight: 800; }
   #bobleTekst b { font-weight: 900; color: var(--red-d); }
-  #boble.ok { border-color: var(--green-d); background: #f1fbf4; } #boble.ok::before { border-right-color: var(--green-d); } #boble.ok::after { border-right-color: #f1fbf4; }
-  #boble.hint { border-color: var(--gold-d); background: #fff8e4; } #boble.hint::before { border-right-color: var(--gold-d); } #boble.hint::after { border-right-color: #fff8e4; }
-  #lesBtn { width: 40px; height: 40px; padding: 0; border-radius: 12px; flex: none; font-size: 18px; --c: var(--gold); --cd: var(--gold-d); --g: none; }
+  #boble.ok { border-color: var(--green-d); background: #f1fbf4; } #boble.ok::before { border-top-color: var(--green-d); } #boble.ok::after { border-top-color: #f1fbf4; }
+  #boble.hint { border-color: var(--gold-d); background: #fff8e4; } #boble.hint::before { border-top-color: var(--gold-d); } #boble.hint::after { border-top-color: #fff8e4; }
+  #lesBtn { width: 42px; height: 42px; padding: 0; border-radius: 12px; flex: none; font-size: 18px; --c: var(--gold); --cd: var(--gold-d); --g: var(--gold); }
 
   /* Rundklokka */
-  #rundHost { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
-  svg.rund { height: 100%; max-height: 340px; max-width: 100%; aspect-ratio: 1; display: block; overflow: visible; filter: drop-shadow(0 8px 6px rgba(60,30,10,.35)); touch-action: none; }
+  #rundHost { flex: 1 1 auto; min-height: 0; width: 100%; margin-top: -66px; z-index: 2; /* klokka står på disken og rekker opp foran rommet */ display: flex; align-items: center; justify-content: center; position: relative; }
+  svg.rund { height: 100%; max-height: 430px; max-width: 100%; aspect-ratio: 1; display: block; overflow: visible; filter: drop-shadow(0 8px 6px rgba(60,30,10,.35)); touch-action: none; }
   svg.rund .tall { font-family: inherit; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
   svg.rund .knott { display: none; }
   .kanstilles svg.rund { cursor: grab; }
@@ -130,9 +134,17 @@
   @keyframes blunk { 50% { opacity: .2; } }
   .sover svg.rund .visere, .sover svg.rund .skygge { display: none; }
   .sover svg.rund, .sover .dklokke { opacity: .55; filter: grayscale(.5); }
-  /* Klokka som skal repareres lyser gult, klokka som går riktig er rolig */
-  .kanstilles svg.rund, .velg svg.rund { filter: drop-shadow(0 0 0 #ffd76a) drop-shadow(0 0 12px #ffd76a) drop-shadow(0 8px 6px rgba(60,30,10,.35)); }
-  .kanstilles .dklokke, .velg .dklokke { filter: drop-shadow(0 0 10px #ffd76a) drop-shadow(0 6px 5px rgba(60,30,10,.35)); }
+  /* Klokka som skal stilles gløder gult bak hele klokka. Når den er riktig, blinker begge grønt. */
+  /* Fargen settes på hele svg-en, fordi fargeovergangen i gløden arver derfra */
+  .glod { display: none; }
+  svg.rund, svg.digital { color: #ffd034; }
+  .gaar svg.rund, .gaar svg.digital { color: #3fd184; }
+  .kanstilles .glod, .velg .glod { display: block; animation: glod 1.4s ease-in-out infinite; }
+  @keyframes glod { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  .calm .kanstilles .glod, .calm .velg .glod { animation: none; opacity: .9; }
+  .gaar .glod { display: block; animation: glodOk 1.6s ease-out forwards; }
+  @keyframes glodOk { 0% { opacity: 1; } 100% { opacity: 0; } }
+  svg.digital { overflow: visible; }
   .velg { cursor: pointer; }
   .velg svg.rund, .velg .dklokke { animation: velg 1.3s ease-in-out infinite; }
   @keyframes velg { 50% { transform: scale(1.025); } }
@@ -143,14 +155,14 @@
 
   /* Den digitale klokka */
   #digHost { width: 100%; flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .dklokke { flex: 0 1 262px; min-width: 0; filter: drop-shadow(0 6px 5px rgba(60,30,10,.35)); }
+  .dklokke { flex: 0 1 var(--dig, 262px); min-width: 0; filter: drop-shadow(0 6px 5px rgba(60,30,10,.35)); }
   svg.digital { width: 100%; height: 100%; display: block; }
   svg.digital .kolon circle { fill: #fff3df; }
   .dknapper { display: flex; flex-direction: column; gap: 10px; visibility: hidden; }
-  .dknapper button { width: 62px; height: 54px; padding: 0; border-radius: 16px; }
+  .dknapper button { width: 62px; height: 50px; padding: 0; border-radius: 16px; }
   .dknapper button svg { width: 30px; height: 30px; }
-  .dknapper.time button { --c: var(--time); --cd: var(--time-d); --g: none; }
-  .dknapper.min button { --c: var(--min); --cd: var(--min-d); --g: none; }
+  .dknapper.time button { --c: var(--time); --cd: var(--time-d); --g: var(--time); }
+  .dknapper.min button { --c: var(--min); --cd: var(--min-d); --g: var(--min); }
   .kanstilles .dknapper { visibility: visible; }
   .kanstilles.baretime .dknapper.min { visibility: hidden; }
   .urort svg.digital .dtime, .urort svg.digital .dmin, .urort svg.digital .kolon { animation: blunkd 1.1s steps(1) infinite; }
@@ -160,13 +172,30 @@
   svg.digital .ok path[opacity="1"] { fill: #8ff0b4; }
   .sover .dknapper { visibility: hidden; }
 
+  /* Pekefingeren viser hva eleven kan dra i eller trykke på, de første gangene */
+  #peker { position: absolute; width: 56px; height: 56px; z-index: 20; pointer-events: none; display: none; filter: drop-shadow(0 4px 3px rgba(0,0,0,.35)); }
+  #peker.on { display: block; animation: pek 1.7s ease-in-out infinite; }
+  #peker.on.trykk { animation: trykk .9s ease-in-out infinite; }
+  @keyframes pek { 0%, 15%, 100% { transform: translate(0, 0); } 60%, 80% { transform: translate(var(--px, 30px), var(--py, 22px)); } }
+  @keyframes trykk { 50% { transform: translateY(6px) scale(.86); } }
+  .calm #peker.on { animation: none; }
+  .how { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; text-align: left; }
+  .how > div { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 8px 10px; }
+  .how .nr { width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; flex: none; }
+  .how img, .how svg { width: 52px; height: 52px; object-fit: contain; flex: none; }
+  .how img.gul { filter: drop-shadow(0 0 6px #ffc93a); }
+  .how p { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 700; flex: 1; }
+  .how b { font-weight: 900; color: var(--brown-d); }
+  .miniFerdig { flex: none; width: 52px; font-size: 11px; font-weight: 900; color: #fff; background: var(--green); border-radius: 8px; padding: 6px 0; text-align: center; box-shadow: 0 3px 0 var(--green-d); }
+  .how-farge { font-size: 18px; margin: 0 0 12px; }
+
   .bunn { width: 100%; flex: none; display: flex; gap: 10px; align-items: stretch; }
   .bunn button { font-size: 22px; padding: 12px 10px; }
   #hjelpBtn { flex: none; width: 118px; --c: var(--gold); --cd: var(--gold-d); --g: linear-gradient(180deg, #f6c05a, #e9a93a); }
   #ferdigBtn { flex: 1; font-size: 26px; }
   #lekKnapper { width: 100%; flex: none; display: none; gap: 8px; }
   #lekKnapper button { flex: 1; font-size: 16px; padding: 10px 4px; }
-  #lekKnapper button.pa { --c: var(--teal); --cd: var(--teal-d); color: #fff; --g: none; }
+  #lekKnapper button.pa { --c: var(--teal); --cd: var(--teal-d); color: #fff; --g: var(--teal); }
   .lek #lekKnapper { display: flex; }
   .lek #hjelpBtn { display: none; }
   #fly { position: absolute; width: 54px; height: 54px; pointer-events: none; z-index: 30; display: none; }
@@ -183,12 +212,16 @@
   .doneBonus img { width: 40px; height: 40px; }
   #doneNiva { font-size: 17px; color: #7a655c; margin: 0 0 12px; }
   #doneNiva b { color: var(--green-d); }
-  .list { text-align: left; max-height: 56vh; overflow-y: auto; margin: 8px 0 14px; padding: 2px; scrollbar-width: none; }
-  .shopIntro { font-size: 16px; color: #7a655c; margin: -4px 0 8px; }
+  .list { text-align: left; max-height: 56vh; overflow-y: auto; margin: 8px 0 14px; padding: 2px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  /* Butikken viser rommet øverst, så eleven ser pynten med en gang */
+  #shopRom { position: relative; width: 100%; height: 158px; overflow: hidden; border-radius: 16px; border: 3px solid var(--line); background: #e9c98f; }
+  #shopRom #rom { position: absolute; left: 0; top: 0; width: 480px; margin: 0; transform-origin: 0 0; background: url(assets/bg_verksted.jpg) 0 0 / 480px 840px no-repeat; }
+  #shopRom #kunde { display: none; }
+  #shopList { max-height: 350px; }
   .shopHead { text-align: left; font-weight: 900; font-size: 18px; color: var(--brown-d); margin: 10px 2px 6px; }
   .shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .vare { background: #fff; border-radius: 18px; padding: 8px 4px 6px; border: 3px solid var(--line); cursor: pointer; font-size: 15px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .vare img.b { width: 100%; height: 66px; object-fit: contain; }
+  .vare img.b, .vare svg.b { width: 100%; height: 62px; object-fit: contain; }
   .vare b { font-weight: 900; font-size: 15px; line-height: 1.1; }
   .vare .pris { display: inline-flex; align-items: center; gap: 2px; font-weight: 900; color: var(--brown-d); background: #fff3c4; border-radius: 10px; padding: 1px 8px 1px 3px; }
   .vare .pris img { width: 20px; height: 20px; }
@@ -202,7 +235,7 @@
   .opt .hint { display: block; font-size: 13px; font-weight: 600; color: #8f7a70; }
   .opt > span { flex: 1; }
   .nivaer { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-  .nivaer button { justify-content: flex-start; font-size: 17px; padding: 8px 12px; --c: #fff; --cd: #dcc4a4; color: var(--ink); --g: none; border: 2px solid var(--line); gap: 10px; }
+  .nivaer button { justify-content: flex-start; font-size: 17px; padding: 8px 12px; --c: #fff; --cd: #dcc4a4; color: var(--ink); --g: var(--c); border: 2px solid var(--line); gap: 10px; }
   .nivaer button .nr { width: 30px; height: 30px; border-radius: 50%; background: #f6e8d4; color: var(--brown-d); display: flex; align-items: center; justify-content: center; font-weight: 900; flex: none; }
   .nivaer button.sel { border-color: var(--teal); --c: #e9f6f7; }
   .nivaer button.sel .nr { background: var(--teal); color: #fff; }
@@ -214,30 +247,26 @@
 <div id="wrap">
   <div id="bg"></div>
 
-  <!-- Meny: verkstedet ditt -->
+  <!-- Meny: samme oppsett som i de andre spillene -->
   <div class="screen on" id="sMenu">
-    <div id="scene">
-      <img id="pVimpler" src="assets/pynt_vimpler.png" alt="" hidden>
-      <img id="pLampe" src="assets/pynt_lampe.png" alt="" hidden>
-      <img id="pGjokur" src="assets/pynt_gjokur.png" alt="" hidden>
-      <img id="pPlante" src="assets/pynt_plante.png" alt="" hidden>
-      <img id="pKattunge" src="assets/pynt_kattunge.png" alt="" hidden>
-      <img id="maskot" src="assets/maskot.png" alt="">
-    </div>
+    <img id="maskot" src="assets/maskot.png" alt="">
     <h1>Klokkemaker&shy;verkstedet</h1>
-    <p class="undertittel">Reparer klokkene og lær klokka!</p>
+    <div class="sub">Reparer klokkene og lær klokka</div>
     <div class="card" id="menuCard">
       <div class="label">Hvilket trinn går du på?</div>
       <div class="grades" id="grades"></div>
-      <button class="big green" id="playBtn">Åpne verkstedet</button>
-      <p id="ovePa"></p>
+      <button class="big" id="playBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4 L20 12 L7 20 Z"/></svg>Spill</button>
+      <button class="shopBig" id="shopBtn">
+        <img src="assets/tannhjul.png" alt="">
+        <span class="shopTxt"><b>Pyntebutikken</b><span id="shopLine"></span></span>
+        <span class="wallet"><img src="assets/tannhjul.png" alt="Tannhjul"><span id="menuGears">0</span></span>
+      </button>
       <div class="menu2">
         <button class="soft" id="lekBtn">Lekerommet</button>
-        <button class="soft" id="shopBtn"><img src="assets/tannhjul.png" alt=""> Pynt <span id="menuGears"></span></button>
         <button class="soft" id="setBtn">Innstillinger</button>
-        <button class="soft" id="infoBtn">Til voksne</button>
       </div>
-      <button class="home" onclick="location.href='../../'">← Alle spill</button>
+      <button class="home" onclick="location.href='../../'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>Tilbake til alle spill</button>
+      <div class="small" style="margin-top:12px" id="ovePa"></div>
     </div>
   </div>
 
@@ -245,14 +274,15 @@
   <div class="screen" id="sGame">
     <div class="top">
       <button class="soft" id="homeBtn" aria-label="Til menyen"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 M6 9.5 V20 H18 V9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="soft" id="howBtn" aria-label="Slik spiller du">?</button>
       <div id="prikker"></div>
       <span class="wallet"><img src="assets/tannhjul.png" alt="Tannhjul"><span id="gears">0</span></span>
     </div>
-    <div class="scenerad">
+    <div id="rom">
       <div id="vindu"></div>
       <img id="kunde" src="assets/kunde_rev.png" alt="">
-      <div id="boble"><p id="bobleTekst"></p><button id="lesBtn" aria-label="Les opp"><svg viewBox="0 0 24 24"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16.5 8.5 Q19 12 16.5 15.5 M19 6 Q23 12 19 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
     </div>
+    <div id="boble"><p id="bobleTekst"></p><button id="lesBtn" aria-label="Les opp"><svg viewBox="0 0 24 24"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16.5 8.5 Q19 12 16.5 15.5 M19 6 Q23 12 19 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
     <div id="rundHost"></div>
     <div id="digHost"></div>
     <div id="lekKnapper">
@@ -265,6 +295,22 @@
       <button class="green" id="ferdigBtn">Ferdig!</button>
     </div>
     <img id="fly" src="assets/tannhjul.png" alt="">
+    <svg id="peker" viewBox="0 0 48 48"><path d="M18 44 Q9 36 8 27 Q7.5 23 10.5 22.5 Q13 22 14.5 26 L16 30 V8 Q16 4 19.5 4 Q23 4 23 8 V20 Q23 17.5 26 17.5 Q29 17.5 29 20.5 Q29.5 18.5 32 18.7 Q34.8 19 35 22 Q35.5 20.5 37.6 21 Q40 21.6 40 25 V33 Q40 40 35 44 Z" fill="#fff" stroke="#3a2622" stroke-width="2.4" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- Slik spiller du -->
+  <div class="screen dim" id="sHow">
+    <div class="card">
+      <h2>Slik spiller du</h2>
+      <div class="how">
+        <div><span class="nr">1</span><img src="assets/kunde_rev.png" alt=""><p>Dyrene kommer med <b>to klokker</b>. De skal vise <b>det samme</b>.</p></div>
+        <div><span class="nr">2</span><img class="gul" src="assets/rund_tre.png" alt=""><p>Én klokke <b>har stoppet</b>. Den lyser gult. Still den <b>likt som den andre</b>.</p></div>
+        <div><span class="nr">3</span><svg viewBox="0 0 48 48"><path d="M18 44 Q9 36 8 27 Q7.5 23 10.5 22.5 Q13 22 14.5 26 L16 30 V8 Q16 4 19.5 4 Q23 4 23 8 V20 Q23 17.5 26 17.5 Q29 17.5 29 20.5 Q29.5 18.5 32 18.7 Q34.8 19 35 22 Q35.5 20.5 37.6 21 Q40 21.6 40 25 V33 Q40 40 35 44 Z" fill="#fff" stroke="#3a2622" stroke-width="2.4" stroke-linejoin="round"/></svg><p><b>Dra viserne</b> på den runde klokka. <b>Trykk på pilene</b> på den digitale.</p></div>
+        <div><span class="nr">4</span><span class="miniFerdig">Ferdig!</span><p>Trykk <b>Ferdig!</b> når klokkene er like. Da får du et tannhjul.</p></div>
+      </div>
+      <p class="how-farge"><span class="farge-t">Blått er timer.</span> <span class="farge-m">Oransje er minutter.</span></p>
+      <button class="big green" id="howOk">Jeg skjønner!</button>
+    </div>
   </div>
 
   <!-- Runden er ferdig -->
@@ -285,13 +331,17 @@
   <!-- Pynt og klokker -->
   <div class="screen dim" id="sShop">
     <div class="card">
-      <div class="ctop"><button class="soft back" aria-label="Tilbake">←</button><h2>Pynt verkstedet</h2><span class="wallet"><img src="assets/tannhjul.png" alt=""><span id="shopGears">0</span></span></div>
-      <p class="shopIntro">Du får tannhjul når du reparerer klokker.</p>
-      <div class="list">
+      <div class="ctop"><button class="soft back" aria-label="Tilbake">←</button><h2>Pyntebutikken</h2><span class="wallet"><img src="assets/tannhjul.png" alt=""><span id="shopGears">0</span></span></div>
+      <div id="shopRom"></div>
+      <div class="list" id="shopList">
+        <div class="shopHead">Julepynt</div>
+        <div class="shop" id="shopJul"></div>
         <div class="shopHead">Klokker</div>
         <div class="shop" id="shopKlokker"></div>
         <div class="shopHead">Pynt</div>
         <div class="shop" id="shopPynt"></div>
+        <div class="shopHead">Utsikt fra vinduet</div>
+        <div class="shop" id="shopUtsikt"></div>
       </div>
     </div>
   </div>
@@ -312,7 +362,11 @@
         <div class="shopHead">Hva vil du øve på?</div>
         <p class="small" style="margin:0 4px 8px">Spillet velger selv og blir vanskeligere når du får det til. Du kan også velge her.</p>
         <div class="nivaer" id="nivaer"></div>
-        <button class="gray" id="resetBtn" style="width:100%;font-size:17px">Start helt på nytt</button>
+        <div class="stack">
+          <button class="soft" id="howBtn2" style="font-size:18px">Slik spiller du</button>
+          <button class="soft" id="infoBtn" style="font-size:18px">Til voksne</button>
+          <button class="gray" id="resetBtn" style="font-size:17px">Start helt på nytt</button>
+        </div>
       </div>
     </div>
   </div>
@@ -334,8 +388,9 @@
 
   <div id="toast"></div>
 </div>
-<script src="lyd.js"></script>
-<script src="klokke.js"></script>
-<script src="game.js"></script>
+<script src="lyd.js?v=19"></script>
+<script src="stiler.js?v=19"></script>
+<script src="klokke.js?v=19"></script>
+<script src="game.js?v=19"></script>
 </body>
 </html>

@@ -86,6 +86,30 @@ selv, og bare én setning vises om gangen. Hvert kapittel og eventyr har sitt eg
 - Bildene er laget med `verktoy/gen_jul.py` (figurer) og `verktoy/gen_kap.py` (bakgrunn per kapittel, beskrivelsene
   ligger i `verktoy/kap_bilder.json`).
 
+### Klokkemakerverkstedet (klokka, 1.–4. trinn)
+Eleven er klokkemaker. Dyrene kommer inn med en rundklokke og en digital klokke som skal vise det samme. Den ene har
+stoppet, og eleven stiller den etter den andre: viserne dras rundt, og den digitale klokka stilles med piler.
+- **To klokker på samme skjerm:** timeviseren og timetallene er blå, minuttviseren og minuttallene er oransje, på begge
+  klokkene. Digital tid skrives 08:59 og 23:46.
+- **Spillet bytter på** hvilken klokke som har stoppet, og velger oftest den eleven strever mest med. Noen kunder sier
+  tiden med ord («kvart på fire»), og noen har en klokke som går feil, som eleven må finne og rette.
+- **Vinduet** viser sol, måne og himmel etter tiden på døgnet, så eleven ser forskjellen på 07:00 og 19:00.
+- **Sju nivåer:** hele timer, halve timer, kvarter, fem minutter, alle minutter, 24 timer og 24 timer med alle minutter.
+  Eleven starter ett nivå under det trinnet skal kunne, og de to første kundene i hver runde er lette. Tre riktige på
+  rad uten hjelp gir neste nivå. Første gang på et nytt nivå henger klokkene sammen, så eleven ser hvordan de følger
+  hverandre.
+- **Ingen tidtaking og ingen liv.** Ved feil får eleven vite om timen eller minuttene var riktige. Andre gang vises en
+  skygge av riktig svar. «Hjelp» koster ingenting.
+- **Klokka som skal stilles, lyser gult.** Rundklokka er alltid størst, så viserne er lette å treffe med fingrene.
+  Etter et feil svar står oppgaven fortsatt i snakkebobla.
+- **Tannhjul** for hver reparerte klokke brukes i pyntebutikken: sju klokker, julepynt, annen pynt og ny utsikt fra
+  vinduet. Pynten står framme i butikken mens eleven spiller. En runde er fem kunder.
+- **Lekerommet:** klokkene henger sammen, og eleven kan dra fritt og høre tiden sagt med ord.
+- Bildene er laget med `verktoy/gen_klokke.py`. Urskivene og skjermene er tomme i bildene, og spillet tegner tall,
+  visere og sifre selv. `verktoy/klokke_assets.py` klipper ut bildene og måler hvor skiva og skjermen ligger
+  (`spill/klokkemaker/stiler.js`), og setter sammen bakgrunnen av rommet (`bg_utsyn`) og diskplata (`bg_disk`).
+  Pynt og figurer klippes ut med `verktoy/cutout_rgba.py`.
+
 ## Kjøre lokalt
 Åpne `index.html` i nettleseren. Ingen bygging trengs.
 

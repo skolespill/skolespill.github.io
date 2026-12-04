@@ -68,6 +68,11 @@
       super();
       this.host = host; this.ring = false; this.vist = 0; this.anim = 0;
       const svg = this.svg = el("svg", { viewBox: "0 0 1000 1000", class: "rund" }, host);
+      // Gløden bak klokka som skal stilles. Fargen kommer fra CSS (color på .glod).
+      const gr = el("radialGradient", { id: "glodRund" }, el("defs", {}, svg));
+      el("stop", { offset: 0.79, "stop-color": "currentColor", "stop-opacity": 1 }, gr);
+      el("stop", { offset: 1, "stop-color": "currentColor", "stop-opacity": 0 }, gr);
+      this.glod = el("circle", { class: "glod", fill: "url(#glodRund)" }, svg);
       this.img = el("image", { x: 0, y: 0, width: 1000, height: 1000 }, svg);
       this.skive = el("g", {}, svg);
       this.gSkygge = el("g", { class: "skygge", opacity: 0 }, svg);
@@ -81,6 +86,8 @@
     setStil(stil) {
       this.stil = stil;
       this.img.setAttribute("href", stil.bilde);
+      this.img.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", stil.bilde); // eldre Safari
+      this.glod.setAttribute("cx", stil.cx); this.glod.setAttribute("cy", stil.cy); this.glod.setAttribute("r", stil.r * 1.66);
       this._tegnSkive(); this._tegnVisere(); this._vis(this.vist);
     }
     _tegnSkive() {
@@ -113,16 +120,18 @@
       const g = el("g", {}, parent);
       el("path", { d: `M${cx - w} ${cy + hale} L${cx - w * 0.75} ${cy - L + w} Q${cx} ${cy - L - w * 0.9} ${cx + w * 0.75} ${cy - L + w} L${cx + w} ${cy + hale} Q${cx} ${cy + hale + w} ${cx - w} ${cy + hale}Z`,
         fill: farge, stroke: kant, "stroke-width": r * 0.012, "stroke-linejoin": "round" }, g);
-      if (knott) el("circle", { cx, cy: cy - L * 0.86, r: r * 0.085, fill: "#fff", stroke: farge, "stroke-width": r * 0.03, class: "knott" }, g);
+      if (knott) el("circle", { cx, cy: cy - L * 0.86, r: r * 0.1, fill: "#fff", stroke: farge, "stroke-width": r * 0.034, class: "knott" }, g);
       return g;
     }
     _tegnVisere() {
       const { cx, cy, r } = this.stil;
       this.gVisere.textContent = ""; this.gSkygge.textContent = "";
       this.sTime = this._viser(this.gSkygge, 0.5, 0.045, TIME_FARGE, TIME_MORK);
-      this.sMin = this._viser(this.gSkygge, 0.84, 0.028, MIN_FARGE, MIN_MORK);
+      this.sMin = this._viser(this.gSkygge, this.ring ? 0.71 : 0.84, 0.028, MIN_FARGE, MIN_MORK);
+      // Timeviseren ligger øverst, så den synes når begge peker samme vei
+      // Med minuttallene framme stopper minuttviseren rett innenfor dem, så den ikke dekker tallet den peker på
+      this.vMin = this._viser(this.gVisere, this.ring ? 0.71 : 0.84, 0.028, MIN_FARGE, MIN_MORK, true);
       this.vTime = this._viser(this.gVisere, 0.5, 0.045, TIME_FARGE, TIME_MORK, true);
-      this.vMin = this._viser(this.gVisere, 0.84, 0.028, MIN_FARGE, MIN_MORK, true);
       this.vTime.classList.add("vtime"); this.vMin.classList.add("vmin");
       el("circle", { cx, cy, r: r * 0.055, fill: BLEKK }, this.gVisere);
       el("circle", { cx, cy, r: r * 0.022, fill: "#f2c36b" }, this.gVisere);
@@ -137,7 +146,7 @@
       const ringFor = this.ring;
       Object.assign(this, o);
       this.t = mod(this.t, this.max);
-      if (ringFor !== this.ring) this._tegnSkive();
+      if (ringFor !== this.ring) { this._tegnSkive(); this._tegnVisere(); this._vis(this.vist); }
       this.host.classList.toggle("kanstilles", !!this.edit);
       this.host.classList.toggle("baretime", !!this.edit && this.step >= 60);
       this.host.classList.toggle("urort", !!this.urort);
@@ -247,6 +256,7 @@
       host.querySelectorAll(".ned").forEach((b) => (b.innerHTML = pil(false)));
       this.boks = host.querySelector(".dklokke");
       this.svg = el("svg", { class: "digital" }, this.boks);
+      this.glod = el("g", { class: "glod", fill: "none", stroke: "currentColor", "stroke-linejoin": "round" }, this.svg);
       this.img = el("image", { x: 0, y: 0 }, this.svg);
       this.gSifre = el("g", {}, this.svg);
       this.setStil(stil);
@@ -267,7 +277,15 @@
       this.stil = stil;
       this.svg.setAttribute("viewBox", `0 0 ${stil.w} ${stil.h}`);
       this.img.setAttribute("href", stil.bilde); this.img.setAttribute("width", stil.w); this.img.setAttribute("height", stil.h);
-      this.boks.style.aspectRatio = `${stil.w} / ${stil.h}`;
+      this.img.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", stil.bilde); // eldre Safari
+      // Gløden er tre rammer rundt skjermen, svakere jo lenger ut
+      const [gx, gy, gw, gh] = stil.skjerm;
+      this.glod.textContent = "";
+      // Rammene følger kassa rundt skjermen: halve streken stikker ut bak bildet
+      const x0 = stil.w * 0.01, y0 = Math.max(stil.h * 0.02, gy - stil.h * 0.15), y1 = Math.min(stil.h * 0.92, gy + gh + stil.h * 0.15);
+      [[150, 0.22], [104, 0.45], [60, 1]].forEach(([b, o]) => {
+        el("rect", { x: x0, y: y0, width: stil.w - 2 * x0, height: y1 - y0, rx: stil.h * 0.2, "stroke-width": b, opacity: o }, this.glod);
+      });
       this._bygg(); this._vis();
     }
     _bygg() {

@@ -49,7 +49,7 @@
   .kort:hover { transform: translateY(-6px) rotate(-.6deg); }
   .kort:nth-child(even):hover { transform: translateY(-6px) rotate(.6deg); }
   .kort.passer-ikke { opacity: .5; filter: grayscale(.6); }
-  .bilde { position: relative; height: 200px; display: flex; align-items: center; justify-content: center; background: var(--bg) center / cover; }
+  .bilde { position: relative; height: 200px; display: flex; align-items: center; justify-content: center; background: var(--bg) var(--bgpos, center) / cover; }
   .bilde::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 55%, rgba(255,255,255,.55)); }
   .bilde img { position: relative; z-index: 1; height: 160px; object-fit: contain; filter: drop-shadow(0 10px 8px rgba(0,0,0,.25)); transition: transform .2s; }
   .kort:hover .bilde img { animation: hopp .7s ease-in-out infinite; }
@@ -60,7 +60,7 @@
   .les:hover { transform: scale(1.08); }
   .les.snakker { background: #ffd23f; animation: puls 1s ease-in-out infinite; }
   .info { padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .info h2 { margin: 0; font-size: 32px; font-weight: 900; color: var(--farge); }
+  .info h2 { margin: 0; font-size: 32px; line-height: 1.1; font-weight: 900; color: var(--farge); overflow-wrap: anywhere; }
   .info p { margin: 0; font-size: 19px; line-height: 1.4; flex: 1; }
   .trinn-merke { font-size: 15px; color: #6b5a7a; }
   .spill-knapp { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #fff;
@@ -131,18 +131,21 @@
     { id: "polkahopp", navn: "Polkahopp", fag: "Lesing", ikon: "📖", trinn: [1, 2, 3, 4, 5, 6, 7],
       bilde: "spill/polkahopp/assets/hero.png", bg: "spill/polkahopp/assets/bg_ute.jpg", farge: "#2f9e5b", skygge: "#1d6b3c",
       tekst: "Les juleeventyr sammen med Polka. Polka hopper fra ord til ord mens du leser." },
+    { id: "klokkemaker", navn: "Klokkemakerverkstedet", tittel: "Klokkemaker&shy;verkstedet", bgpos: "50% 12%", fag: "Klokka", ikon: "🕒", trinn: [1, 2, 3, 4],
+      bilde: "spill/klokkemaker/assets/maskot.png", bg: "spill/klokkemaker/assets/bg_verksted.jpg", farge: "#2c8f96", skygge: "#1b656b",
+      tekst: "Du er klokkemaker! Reparer klokkene til dyrene og lær både rundklokka og den digitale klokka." },
   ];
   const TRINN_FARGER = ["#ff6b6b", "#ff9f43", "#f7b731", "#20bf6b", "#2d98da", "#8854d0", "#eb3b9a"];
 
   document.getElementById("games").innerHTML = GAMES.map((g) => `
-    <article class="kort" data-id="${g.id}" style="--farge:${g.farge};--skygge:${g.skygge};--bg:url('${g.bg}')">
+    <article class="kort" data-id="${g.id}" style="--farge:${g.farge};--skygge:${g.skygge};--bg:url('${g.bg}')${g.bgpos ? ";--bgpos:" + g.bgpos : ""}">
       <div class="bilde">
         <span class="fag">${g.ikon} ${g.fag}</span>
         <button class="les" type="button" aria-label="Les opp om ${g.navn}" title="Les opp">🔊</button>
         <img src="${g.bilde}" alt="">
       </div>
       <div class="info">
-        <h2>${g.navn}</h2>
+        <h2>${g.tittel || g.navn}</h2>
         <p>${g.tekst}</p>
         <span class="trinn-merke">For ${g.trinn[0]}.–${g.trinn[g.trinn.length - 1]}. trinn</span>
         <a class="spill-knapp" href="spill/${g.id}/"><span class="pil">▶</span> Spill!</a>

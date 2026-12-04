@@ -1,6 +1,7 @@
-# Klokkespill – plan (4.12.2026)
+# Klokkemakerverkstedet – plan (4.12.2026)
 
-Forarbeid. Ingen kode ennå.
+Spillet er laget og ligger i `spill/klokkemaker/` (5.12.2026). Resten av notatet er planen det ble bygd etter.
+Avvik fra planen står nederst.
 
 ## Idé
 
@@ -52,14 +53,14 @@ Samme opplegg som Sukkerkick: tre riktige på rad gir neste nivå, tre feil gir 
 
 ## Bestemt (5.12.2026)
 
-- **Navn:** «Klokkeklar» (eventuelt «Tikk-takk»).
+- **Navn:** «Klokkemakerverkstedet» (først «Klokkeklar»).
 - **Digital tid skrives 08:59 og 23:46:** kolon, alltid to sifre i timen, 24-timers klokke.
   Nivå 1–5 bruker bare 01:00–12:59, så 13–23 kommer først på nivå 6.
 - **Ikke likt Sukkerkick** (ingen hopping), og **ikke en ren quiz**. Å stille klokka skal være selve spillet.
 - Tall og visere tegnes av spillet. De malte bildene er bare tomme urskiver og tomme skjermer
   (`verktoy/gen_klokke.py`, bilder i `verktoy/raw/klokke/`).
 
-## Spillidé: klokkemakerverkstedet (forslag)
+## Spillidé: klokkemakerverkstedet (valgt)
 
 Eleven er klokkemaker i et lite verksted. Kunder (dyr) kommer inn med et **klokkepar**: en rundklokke og en digital
 klokke som skal vise det samme. Den ene er «ødelagt», og eleven reparerer den ved å stille den etter den andre.
@@ -106,7 +107,19 @@ feil ned, lagring i localStorage. Dette manglet eller må endres:
   lista i `index.html`.
 - Struktur: `spill/klokke/index.html`, `game.js`, `klokke.js` (tegning + dra visere), `oppgaver.js`, `lyd.js`.
 
-## Spørsmål til Tim
+## Slik ble det (5.12.2026)
 
-- Er klokkemakerverkstedet riktig retning, eller vil du ha en annen ramme?
-- Hvem er kundene? Egne dyr, eller skal Squishy og Polka komme innom?
+- Mappen heter `spill/klokkemaker/`: `index.html`, `klokke.js` (klokkene), `game.js`, `lyd.js` og `stiler.js`
+  (mål for bildene, laget av `verktoy/klokke_assets.py`).
+- «Hjelpen blekner» ble til dette: første oppgave på et nytt nivå har klokkene koblet sammen. Etterpå er bare den
+  ene klokka riktig, og hjelpen kommer i trinn (fargeforklaring, så skygge av riktig svar).
+- «Velg riktig» (fire alternativer) er ikke med. Eleven stiller alltid klokka selv.
+- Minuttallene rundt skiva vises fra nivå 2 til eleven har seks riktige på nivået. Kan slås på fast i innstillingene.
+- Kundene er åtte egne dyr.
+- Skjermen: vi står bak disken og ser utover klokkebutikken mot inngangsdøra. Kunden står foran døra, snakkebobla
+  ligger øverst, og rundklokka står stor på disken med den digitale klokka under. Rundklokka er alltid størst.
+- Det er ingen merkelapper på klokkene. Klokka som skal stilles, lyser gult, og den blir grønn når den går riktig.
+- Etter feil svar står oppgaven fortsatt i bobla («Ikke helt. Still den digitale klokka likt som den andre.»).
+- Pyntebutikken har julepynt, sju klokker, annen pynt og fem utsikter fra vinduet. Pynten står i rommet og på disken
+  mens eleven spiller, og butikken viser rommet øverst.
+- Ikke laget: «hvor lang tid fra … til …».
