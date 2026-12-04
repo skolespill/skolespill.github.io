@@ -62,6 +62,52 @@
   const skin = () => SKINS.find((k) => k.id === save.skin) || SKINS[0];
   const skinCss = (s) => [s.hue ? `hue-rotate(${s.hue}deg)` : "", s.f || ""].join(" ").trim() || "none";
   const skinSrc = (s, happy) => (s.img ? `assets/${s.img}.png` : s.draw ? Figurer.thumb(s.draw) : happy ? "assets/hero_happy.png" : "assets/hero.png");
+  // Fargevarianten av Squishy farges én gang, piksel for piksel, og huskes. Safari (iPad) kan ikke
+  // ctx.filter på canvas, så der hoppet alltid den rosa Squishyen selv om du hadde valgt en annen.
+  const tintCache = new Map();
+  function tinted(name, s) {
+    const css = skinCss(s), key = name + "|" + css;
+    if (css === "none") return IMG[name];
+    if (tintCache.has(key)) return tintCache.get(key);
+    const im = IMG[name], c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext("2d");
+    x.drawImage(im, 0, 0);
+    try {
+      const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+      const ops = [...css.matchAll(/([a-z-]+)\(([\d.]+)(deg)?\)/g)].map((m) => [m[1], +m[2]]);
+      for (let i = 0; i < p.length; i += 4) {
+        if (!p[i + 3]) continue;
+        let r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255;
+        for (const [f, v] of ops) {
+          if (f === "hue-rotate") {
+            const a = (v * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
+            [r, g, b] = [
+              r * (0.213 + co * 0.787 - si * 0.213) + g * (0.715 - co * 0.715 - si * 0.715) + b * (0.072 - co * 0.072 + si * 0.928),
+              r * (0.213 - co * 0.213 + si * 0.143) + g * (0.715 + co * 0.285 + si * 0.14) + b * (0.072 - co * 0.072 - si * 0.283),
+              r * (0.213 - co * 0.213 - si * 0.787) + g * (0.715 - co * 0.715 + si * 0.715) + b * (0.072 + co * 0.928 + si * 0.072),
+            ];
+          } else if (f === "saturate" || f === "grayscale") {
+            const k = f === "saturate" ? v : 1 - Math.min(1, v);
+            [r, g, b] = [
+              r * (0.213 + 0.787 * k) + g * (0.715 - 0.715 * k) + b * (0.072 - 0.072 * k),
+              r * (0.213 - 0.213 * k) + g * (0.715 + 0.285 * k) + b * (0.072 - 0.072 * k),
+              r * (0.213 - 0.213 * k) + g * (0.715 - 0.715 * k) + b * (0.072 + 0.928 * k),
+            ];
+          } else if (f === "brightness") { r *= v; g *= v; b *= v; }
+          else if (f === "contrast") { const o = 0.5 - 0.5 * v; r = r * v + o; g = g * v + o; b = b * v + o; }
+          r = Math.min(1, Math.max(0, r)); g = Math.min(1, Math.max(0, g)); b = Math.min(1, Math.max(0, b));
+        }
+        p[i] = r * 255; p[i + 1] = g * 255; p[i + 2] = b * 255;
+      }
+      x.putImageData(d, 0, 0);
+    } catch {
+      // Bildet kan ikke leses (f.eks. åpnet som fil): prøv nettleserens eget filter
+      x.clearRect(0, 0, c.width, c.height); x.filter = css; x.drawImage(im, 0, 0);
+    }
+    tintCache.set(key, c);
+    return c;
+  }
 
   // ---------- Bilder ----------
   let dirty = true; // spillflaten må tegnes på nytt selv om spillet står stille (nytt bilde lastet, ny størrelse)
@@ -556,11 +602,11 @@
     let name = "hero", w = 76;
     if (s.img && has(s.img)) { name = s.img; w = 80; }
     else if ((P.rocket > 0 || P.vy < -1100) && has("hero_happy")) { name = "hero_happy"; w = 86; }
-    if (!s.img) ctx.filter = skinCss(s);
-    drawFit(name, 0, 4, w, () => {
+    const im = !s.img && has(name) ? tinted(name, s) : null;
+    if (im) { const h = (im.height / im.width) * w; ctx.drawImage(im, -w / 2, 4 - h, w, h); }
+    else drawFit(name, 0, 4, w, () => {
       ctx.fillStyle = "#ff6fa8"; ctx.beginPath(); ctx.ellipse(0, -28, 28, 26, 0, 0, 7); ctx.fill();
     });
-    ctx.filter = "none";
     ctx.restore();
     ctx.globalAlpha = 1;
   }

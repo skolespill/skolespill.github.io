@@ -44,8 +44,9 @@
   /* Hovedknappene på startskjermen får en mykere gradient */
   #playBtn, #againBtn, #worldsPlay { --g: linear-gradient(180deg, #ffb35c, #ff8a3c 60%, #ff7a52); --cd: #d4632a; text-shadow: 0 2px 0 rgba(180,70,20,.35); }
   .menu2 button, .card > button.big { text-shadow: none; }
-  button.home { --c: transparent; --cd: transparent; color: #8a7a99; font-size: 17px; padding: 8px 12px; margin-top: 14px; }
-  button.home:hover { color: var(--purple-d); }
+  /* Tilbake til alle spill: tydelig blå knapp med hus, så barna ser at den går ut av spillet */
+  button.home { --c: var(--blue); --cd: var(--blue-d); --g: linear-gradient(180deg, #6fb4ff, var(--blue)); width: 100%; font-size: 20px; padding: 12px 16px; margin-top: 16px; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  button.home svg { width: 1.4em; height: 1.4em; }
   button.big { font-size: 30px; padding: 14px 44px; border-radius: 22px; }
   .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .label { font-size: 20px; font-weight: 800; }

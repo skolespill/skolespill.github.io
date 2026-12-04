@@ -41,8 +41,9 @@
   .menu2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
   button.soft { --c: #fbefe6; --cd: #e6cdbd; color: var(--red-d); --g: linear-gradient(180deg, #fff8f2, #f8e6da); }
   #playBtn, #againBtn, #nextTale { --g: linear-gradient(180deg, #f2665c, #e0473f 60%, #d23c4f); --cd: #9e2a2a; text-shadow: 0 2px 0 rgba(120,20,20,.35); }
-  button.home { --c: transparent; --cd: transparent; color: #8f7a70; font-size: 17px; padding: 8px 12px; margin-top: 14px; }
-  button.home:hover { color: var(--red-d); }
+  /* Tilbake til alle spill: tydelig blå knapp med hus, så barna ser at den går ut av spillet */
+  button.home { --c: var(--blue); --cd: var(--blue-d); --g: linear-gradient(180deg, #6fb4ff, var(--blue)); width: 100%; font-size: 20px; padding: 12px 16px; margin-top: 16px; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  button.home svg { width: 1.4em; height: 1.4em; }
   button.big { font-size: 30px; padding: 14px 44px; border-radius: 22px; }
   .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .label { font-size: 20px; font-weight: 800; }
@@ -80,10 +81,9 @@
   button.book .cover.tall { height: 120px; background-position: center 20%; }
   .shelfHead { text-align: left; font-weight: 900; font-size: 19px; color: var(--red-d); margin: 4px 2px -2px; }
   /* Toppen på bokhylla og kapittellista: tilbake til venstre, tittel i midten */
-  .ctop { display: flex; align-items: center; gap: 8px; margin: -6px -4px 10px; }
-  .ctop h2 { flex: 1; min-width: 0; margin: 0; }
-  .ctop button { flex: none; width: 46px; height: 46px; padding: 0; border-radius: 14px; font-size: 20px; }
-  .ctopPad { flex: none; width: 46px; }
+  .ctop { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: -6px -4px 10px; }
+  .ctop h2 { align-self: stretch; margin: 0; }
+  .ctop button { padding: 8px 16px 8px 10px; border-radius: 14px; font-size: 18px; gap: 4px; }
   /* Kapittellista */
   .chSource { font-size: 14px; color: #8f7a70; margin: -6px 0 10px; }
   .chBonus { display: flex; align-items: center; gap: 8px; background: #fff6ec; border: 3px solid #f2d2b2; border-radius: 16px; padding: 6px 10px; font-size: 16px; text-align: left; margin-bottom: 10px; }
@@ -261,9 +261,8 @@
   <div class="screen dim" id="sBooks">
     <div class="card">
       <div class="ctop">
-        <button class="gray" id="booksBack" aria-label="Tilbake til start" title="Tilbake"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="gray" id="booksBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Tilbake</button>
         <h2>Velg en bok</h2>
-        <button class="gray" id="booksHome" aria-label="Tilbake til alle spill" title="Alle spill" onclick="location.href='../../'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></button>
       </div>
       <div class="levels" id="levels">
         <button data-l="lett">Lett<span>Korte setninger</span></button>
@@ -280,9 +279,8 @@
   <div class="screen dim" id="sChapters">
     <div class="card">
       <div class="ctop">
-        <button class="gray" id="chBack" aria-label="Tilbake til bokhylla" title="Tilbake"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="gray" id="chBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Til bøkene</button>
         <h2 id="chTitle"></h2>
-        <span class="ctopPad"></span>
       </div>
       <div class="chSource" id="chSource"></div>
       <div class="chBonus" id="chBonus"></div>
@@ -293,7 +291,7 @@
   <!-- Lesing -->
   <div class="screen" id="sRead">
     <div class="rtop">
-      <button class="gray" id="rBack" aria-label="Tilbake til bokhylla"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="gray" id="rBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Tilbake</button>
       <div class="rtitle"><b id="rTitle"></b><span class="chap" id="rChap"></span><div class="bar"><i id="rBar"></i></div></div>
       <button class="gray" id="rSettings" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
     </div>

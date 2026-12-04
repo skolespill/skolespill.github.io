@@ -835,7 +835,8 @@
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden && G.state === "read") { setPlaying(false); } });
   document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#answers")) SFX.click(); });
-  const outsideBack = { sBooks: "booksBack", sChapters: "chBack", sShop: "shopBack", sStats: "statsBack", sInfo: "infoBack", sSettings: "settingsBack" };
+  // Bokhylla og kapittellista lukkes bare med Tilbake-knappen, så et bomtrykk ved siden av ikke sender barnet ut av menyen
+  const outsideBack = { sShop: "shopBack", sStats: "statsBack", sInfo: "infoBack", sSettings: "settingsBack" };
   Object.entries(outsideBack).forEach(([scr, btn]) => $(scr).addEventListener("click", (e) => { if (e.target === e.currentTarget) $(btn).click(); }));
   document.querySelectorAll(".screen").forEach((s) => s.addEventListener("scroll", moreHint, { passive: true }));
   $("moreHint").onclick = () => { const el = document.querySelector(".screen.on"); if (el) el.scrollBy({ top: el.clientHeight * 0.7, behavior: "smooth" }); };
