@@ -15,10 +15,10 @@ window.BOKER.push({
           "Det ville bare bli stort.",
           "Om vinteren hoppet en hare over det.",
           "Treet syntes det var flaut.",
-          "«Gled deg over at du er ung,» sa sola.",
+          "«Gled deg over at du er ung», sa sola.",
           "Men treet hørte ikke etter.",
           "Om høsten hogg menn ned de store trærne.",
-          "«De blir master på skip,» sa en stork.",
+          "«De blir til master på store skip», sa en stork.",
           "En dag i desember kom mennene igjen."
         ],
         sporsmal: [
@@ -37,7 +37,7 @@ window.BOKER.push({
           "Treet syntes det var forferdelig flaut.",
           "«Å, bare jeg var like stor som de andre trærne!» sukket det.",
           "«Da kunne jeg se langt ut over verden fra toppen min.»",
-          "«Gled deg over at du er ung og frisk,» sa sola.",
+          "«Gled deg over at du er ung og frisk», sa sola.",
           "Men grantreet hørte ikke etter.",
           "Hver høst kom noen menn med økser og hogg ned de største trærne.",
           "En stork fortalte at trærne ble master på store skip.",
@@ -96,7 +96,7 @@ window.BOKER.push({
           "«Hva skal skje med meg nå?» tenkte grantreet og ventet."
         ],
         sporsmal: [
-          { etter: 4, q: "Hva fortalte spurvene om trærne?", valg: ["De blir til skip", "De står pyntet i stuer", "De blir plantet igjen"], a: "De står pyntet i stuer", ex: "Det står i fortellingen: «I byen står de i varme stuer, pyntet med lys og gull.»" },
+          { etter: 4, q: "Hva fortalte spurvene om trærne?", valg: ["De blir hogd opp til ved", "De står pyntet i stuer", "De blir plantet i en hage"], a: "De står pyntet i stuer", ex: "Det står i fortellingen: «I byen står de i varme stuer, pyntet med lys og gull.»" },
           { etter: 8, q: "Hvorfor gledet ikke treet seg over sommeren?", valg: ["Det var for varmt", "Det var redd for øksa", "Det lengtet etter jula"], a: "Det lengtet etter jula", ex: "Treet tenkte hele tiden på jula. Derfor la det ikke merke til den fine sommeren." },
           { etter: 16, q: "Hvor havnet grantreet?", valg: ["I en stor sal", "På et skip", "I en liten hytte"], a: "I en stor sal", ex: "Det står i fortellingen: «Plutselig sto det midt i en stor, lys sal med speil på veggene.»" }
         ]
@@ -117,38 +117,38 @@ window.BOKER.push({
           "Klumpe-Dumpe falt ned trappa.",
           "Men han fikk prinsessen likevel!",
           "Treet hørte på hvert ord.",
-          "«I morgen blir det fest igjen,» tenkte det.",
+          "«I morgen blir det fest igjen», tenkte det.",
           "Men slik gikk det ikke."
         ],
         sporsmal: [
-          { etter: 3, q: "Hva satte de på toppen?", valg: ["Et eple", "Et lys", "En stjerne"], a: "En stjerne", ex: "Det står i fortellingen: «På toppen satte de en stjerne av gull.»" },
-          { etter: 11, q: "Hvem falt ned trappa?", valg: ["Klumpe-Dumpe", "Mannen", "Et barn"], a: "Klumpe-Dumpe", ex: "Det står i fortellingen: «Klumpe-Dumpe falt ned trappa.»" }
+          { etter: 3, q: "Hva satte de på toppen?", valg: ["Et rødt eple", "Et stort lys", "En stjerne"], a: "En stjerne", ex: "Det står i fortellingen: «På toppen satte de en stjerne av gull.»" },
+          { etter: 11, q: "Hvem falt ned trappa?", valg: ["Klumpe-Dumpe", "Den tykke mannen", "Et av barna"], a: "Klumpe-Dumpe", ex: "Det står i fortellingen: «Klumpe-Dumpe falt ned trappa.»" }
         ]
       },
       vanlig: {
         setninger: [
-          "Om kvelden kom tjenestepikene og begynte å pynte grantreet.",
+          "Om kvelden kom tjenestejentene og begynte å pynte grantreet.",
           "På greinene hengte de små kurver med godter og røde, blanke epler.",
           "De festet hundre små lys i rødt, blått og hvitt.",
           "Helt øverst satte de en stor stjerne av gull.",
-          "«I kveld skal du skinne,» sa de, og grantreet ble stolt og glad.",
+          "«I kveld skal du skinne», sa de, og grantreet ble stolt og glad.",
           "Så tente de lysene, og hele treet glitret.",
           "Døra gikk opp, og en flokk barn stormet inn i salen.",
           "De danset rundt treet og sang, og de voksne smilte.",
-          "Litt etter litt plukket barna alle gavene og godtene av treet.",
+          "Litt etter litt plukket barna alle godtene av treet.",
           "Til slutt sto treet der med nedbrente lys og tomme greiner.",
           "«Fortell en historie!» ropte barna til en liten, tykk mann.",
           "Mannen fortalte om Klumpe-Dumpe.",
           "Klumpe-Dumpe falt ned trappa, men fikk likevel prinsessen.",
           "Grantreet sto helt stille og hørte på hvert eneste ord.",
-          "«Kanskje faller jeg også ned trappa og får en prinsesse,» tenkte det.",
+          "«Kanskje faller jeg også ned trappa og får en prinsesse», tenkte det.",
           "Det trodde at festen skulle komme igjen neste kveld.",
           "Hele natta sto treet og drømte om lys, sang og Klumpe-Dumpe.",
           "Men neste morgen gikk det helt annerledes."
         ],
         sporsmal: [
-          { etter: 3, q: "Hva satte de på toppen av treet?", valg: ["Et rødt eple", "Et lite flagg", "En stjerne av gull"], a: "En stjerne av gull", ex: "Det står i fortellingen: «Helt øverst satte de en stor stjerne av gull.»" },
-          { etter: 12, q: "Hvem handlet historien om?", valg: ["Klumpe-Dumpe", "Askeladden", "Julenissen"], a: "Klumpe-Dumpe", ex: "Det står i fortellingen: «Mannen fortalte om Klumpe-Dumpe.»" },
+          { etter: 3, q: "Hva satte de på toppen av treet?", valg: ["Et stort, rødt eple", "Et lite, hvitt flagg", "En stjerne av gull"], a: "En stjerne av gull", ex: "Det står i fortellingen: «Helt øverst satte de en stor stjerne av gull.»" },
+          { etter: 12, q: "Hvem handlet historien om?", valg: ["Klumpe-Dumpe", "Den lille havfruen", "Askeladden"], a: "Klumpe-Dumpe", ex: "Det står i fortellingen: «Mannen fortalte om Klumpe-Dumpe.»" },
           { etter: 17, q: "Hva trodde treet om neste kveld?", valg: ["At det skulle hjem til skogen", "At festen skulle komme igjen", "At det skulle få nye greiner"], a: "At festen skulle komme igjen", ex: "Det står i fortellingen: «Det trodde at festen skulle komme igjen neste kveld.»" }
         ]
       }
@@ -165,14 +165,14 @@ window.BOKER.push({
           "Treet fortalte om skogen og om jula.",
           "«Så heldig du har vært!» sa musene.",
           "Da forsto treet at musene hadde rett.",
-          "«Det var fine tider,» sa treet stille.",
+          "«Det var fine tider», sa treet stille.",
           "Men snart ble musene lei av historien.",
           "Nå var treet alene i mørket igjen.",
           "En dag gikk døra til loftet opp."
         ],
         sporsmal: [
           { etter: 1, q: "Hvordan var det på loftet?", valg: ["Lyst og varmt", "Mørkt og stille", "Kaldt og bråkete"], a: "Mørkt og stille", ex: "Det står i fortellingen: «Der var det mørkt og stille.»" },
-          { etter: 10, q: "Hva sa musene til treet?", valg: ["«Så heldig du har vært!»", "«Så stor du er!»", "«Gå din vei!»"], a: "«Så heldig du har vært!»", ex: "Det står i fortellingen: «Så heldig du har vært!» sa musene." }
+          { etter: 10, q: "Hva sa musene til treet?", valg: ["«Så heldig du har vært!»", "«Så stor og grønn du er!»", "«Gå din vei, gamle tre!»"], a: "«Så heldig du har vært!»", ex: "Det står i fortellingen: «Så heldig du har vært!» sa musene." }
         ]
       },
       vanlig: {
@@ -183,14 +183,14 @@ window.BOKER.push({
           "«Hva skal jeg her?» tenkte grantreet.",
           "Det lå alene i mørket i mange dager.",
           "Ute var det vinter, og jorda var hard og frossen.",
-          "«De venter nok til våren med å plante meg,» tenkte treet.",
+          "«De venter nok til våren med å plante meg», tenkte treet.",
           "En natt kom to små mus fram fra et hull i veggen.",
           "«Hvor kommer du fra, gamle tre?» spurte musene nysgjerrig.",
           "Grantreet fortalte om skogen, om sola og om fuglene som sang.",
           "Det fortalte om julaften, om lysene og om Klumpe-Dumpe.",
           "«Så heldig du har vært!» sa musene med store øyne.",
           "«Heldig?» sa treet, og plutselig forsto det hva musene mente.",
-          "«Ja, det var egentlig fine tider,» sa treet stille.",
+          "«Ja, det var egentlig fine tider», sa treet stille.",
           "Neste natt kom musene tilbake med to rotter.",
           "Men rottene syntes Klumpe-Dumpe var kjedelig og gikk sin vei.",
           "Etter hvert sluttet musene også å komme.",
@@ -198,7 +198,7 @@ window.BOKER.push({
           "En vårmorgen hørte det skritt i trappa, og døra til loftet gikk opp."
         ],
         sporsmal: [
-          { etter: 2, q: "Hvor la tjenerne treet?", valg: ["I hagen", "I en mørk krok på loftet", "Ved peisen"], a: "I en mørk krok på loftet", ex: "Det står i fortellingen: «Der la de det i en mørk krok, langt borte fra dagslyset.»" },
+          { etter: 6, q: "Hva trodde treet om tiden på loftet?", valg: ["De ville plante det om våren", "De ville bruke det som ved", "De ville pynte det igjen i morgen"], a: "De ville plante det om våren", ex: "Det står i fortellingen: «De venter nok til våren med å plante meg», tenkte treet." },
           { etter: 13, q: "Hvorfor sa musene at treet hadde vært heldig?", valg: ["Det hadde opplevd mye fint", "Det var så stort og sterkt", "Det fikk bo på loftet"], a: "Det hadde opplevd mye fint", ex: "Treet fortalte om skogen og julaften. Musene syntes det hørtes fint ut." },
           { etter: 18, q: "Hvem syntes historien var kjedelig?", valg: ["Musene", "Tjenerne", "Rottene"], a: "Rottene", ex: "Det står i fortellingen: «Men rottene syntes Klumpe-Dumpe var kjedelig og gikk sin vei.»" }
         ]
@@ -224,7 +224,7 @@ window.BOKER.push({
         ],
         sporsmal: [
           { etter: 3, q: "Hva tok gutten fra treet?", valg: ["En grein", "Et eple", "Stjerna"], a: "Stjerna", ex: "Det står i fortellingen: «En gutt rev stjerna av toppen.»" },
-          { etter: 11, q: "Hva tenkte treet på i ilden?", valg: ["De fine stundene", "Haren i skogen", "Det mørke loftet"], a: "De fine stundene", ex: "Det står i fortellingen: «Det hadde hatt mange fine stunder.»" }
+          { etter: 11, q: "Hva tenkte treet på i ilden?", valg: ["De fine stundene", "Et nytt hus i byen", "Hvor sulten det var"], a: "De fine stundene", ex: "Det står i fortellingen: «Det hadde hatt mange fine stunder.»" }
         ]
       },
       vanlig: {
@@ -250,7 +250,7 @@ window.BOKER.push({
         ],
         sporsmal: [
           { etter: 5, q: "Hva gjorde den lille gutten?", valg: ["Han plantet treet", "Han tente lysene", "Han rev av stjerna"], a: "Han rev av stjerna", ex: "Det står i fortellingen: «En liten gutt kom løpende og rev stjerna av.»" },
-          { etter: 7, q: "Hva angret treet på?", valg: ["At det ikke gledet seg før", "At det dro fra skogen", "At det snakket med musene"], a: "At det ikke gledet seg før", ex: "Det står i fortellingen: «Hadde jeg bare gledet meg mens jeg kunne!»" },
+          { etter: 7, q: "Hva angret treet på?", valg: ["At det ikke gledet seg før", "At det hadde dratt fra skogen", "At det hadde snakket med musene"], a: "At det ikke gledet seg før", ex: "Det står i fortellingen: «Hadde jeg bare gledet meg mens jeg kunne!»" },
           { etter: 17, q: "Hvorfor var treet ikke lei seg til slutt?", valg: ["Det fikk komme hjem til skogen", "Det husket alle de fine stundene", "Gutten ga det stjerna tilbake"], a: "Det husket alle de fine stundene", ex: "Det står i fortellingen: «Treet var ikke lei seg lenger, for det hadde hatt mange fine stunder.»" }
         ]
       }

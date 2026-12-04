@@ -18,14 +18,15 @@ window.BOKER.push({
           "Hun hadde bare én dollar og åttisju cent.",
           "Det var for lite til en gave.",
           "Della satt og gråt lenge.",
+          "Della og Jim hadde to fine ting.",
           "Jim hadde ei fin klokke av gull.",
           "Della hadde langt, brunt hår.",
-          "Håret rakk helt ned til knærne.",
+          "Håret gikk helt ned til knærne.",
           "Så fikk Della en idé."
         ],
         sporsmal: [
-          { etter: 8, q: "Hvorfor gråt Della?", valg: ["Hun var syk", "Hun hadde for lite penger", "Jim var sint på henne"], a: "Hun hadde for lite penger", ex: "Della hadde bare én dollar og åttisju cent. Det står: «Det var for lite til en gave.»" },
-          { etter: 12, q: "Hva hadde Jim som var fint?", valg: ["Ei klokke av gull", "En ny hatt", "En varm frakk"], a: "Ei klokke av gull", ex: "Det står i fortellingen: «Jim hadde ei fin klokke av gull.»" }
+          { etter: 8, q: "Hvorfor gråt Della?", valg: ["Hun hadde vondt i magen", "Hun hadde for lite penger", "Jim hadde vært sint på henne"], a: "Hun hadde for lite penger", ex: "Della hadde bare én dollar og åttisju cent. Det står: «Det var for lite til en gave.»" },
+          { etter: 13, q: "Hva hadde Jim som var fint?", valg: ["Ei klokke av gull", "En ny hatt av pels", "En varm frakk av ull"], a: "Ei klokke av gull", ex: "Det står i fortellingen: «Jim hadde ei fin klokke av gull.»" }
         ]
       },
       vanlig: {
@@ -42,7 +43,7 @@ window.BOKER.push({
           "Han var snill og jobbet hardt hver eneste dag.",
           "Della og Jim hadde bare to ting de var virkelig stolte av.",
           "Den ene var gullklokka til Jim.",
-          "Både faren og bestefaren hans hadde båret den før ham.",
+          "Både faren og bestefaren hans hadde hatt den før ham.",
           "Den andre var det lange, brune håret til Della.",
           "Når hun slapp det løst, nådde det helt ned til knærne.",
           "Det skinte og bølget som en brun foss.",
@@ -50,9 +51,9 @@ window.BOKER.push({
           "Plutselig fikk hun en idé som gjorde henne både redd og glad."
         ],
         sporsmal: [
-          { etter: 5, q: "Hvor mye penger hadde Della?", valg: ["Én dollar og åttisju cent", "Tjue dollar", "Ingen penger"], a: "Én dollar og åttisju cent", ex: "Det står i fortellingen: «Hun hadde bare én dollar og åttisju cent.»" },
-          { etter: 13, q: "Hvilke to ting var Della og Jim stolte av?", valg: ["En hest og en vogn", "Ei gullklokke og langt hår", "Et hus og en hage"], a: "Ei gullklokke og langt hår", ex: "Jim hadde ei gullklokke, og Della hadde langt, brunt hår. Det var de stolte av." },
-          { etter: 17, q: "Hvorfor gråt Della?", valg: ["Hun hadde slått seg", "Jim var sint på henne", "Hun hadde for lite penger til en gave"], a: "Hun hadde for lite penger til en gave", ex: "Della ville gi Jim en fin julegave, men hun hadde bare noen få mynter." }
+          { etter: 5, q: "Hvor mye penger hadde Della?", valg: ["Tjue dollar og femti cent", "Én dollar og åttisju cent", "Fem dollar og ti cent"], a: "Én dollar og åttisju cent", ex: "Det står i fortellingen: «Hun hadde bare én dollar og åttisju cent.»" },
+          { etter: 13, q: "Hvilke to ting var Della og Jim stolte av?", valg: ["Et stort hus med en fin hage", "Ei gullklokke og langt hår", "En fin hest og en ny vogn"], a: "Ei gullklokke og langt hår", ex: "Jim hadde ei gullklokke, og Della hadde langt, brunt hår. Det var de stolte av." },
+          { etter: 17, q: "Hvorfor gråt Della?", valg: ["Hun hadde mistet kåpa si", "Jim hadde vært sint på henne", "Hun hadde for lite penger til en gave"], a: "Hun hadde for lite penger til en gave", ex: "Della ville gi Jim en fin julegave, men hun hadde bare noen få mynter." }
         ]
       }
     },
@@ -61,7 +62,7 @@ window.BOKER.push({
       ute: true,
       lett: {
         setninger: [
-          "Della tok på seg kåpen.",
+          "Della tok på seg kåpa.",
           "Så løp hun ut i snøen.",
           "Hun kom til en butikk som kjøpte hår.",
           "Der inne satt en stor dame.",
@@ -75,13 +76,13 @@ window.BOKER.push({
           "Men hva ville Jim si om håret?"
         ],
         sporsmal: [
-          { etter: 5, q: "Hva fikk Della for håret?", valg: ["Fem dollar", "Tjue dollar", "En ny kåpe"], a: "Tjue dollar", ex: "Det står i fortellingen: «Damen ga henne tjue dollar.»" },
-          { etter: 11, q: "Hva kjøpte Della til Jim?", valg: ["En hatt", "Et par votter", "Et kjede til klokka"], a: "Et kjede til klokka", ex: "Della fant et fint kjede. Det står: «Kjedet passet til klokka til Jim.»" }
+          { etter: 5, q: "Hva fikk Della for håret?", valg: ["Femti dollar", "Tjue dollar", "Fem dollar"], a: "Tjue dollar", ex: "Det står i fortellingen: «Damen ga henne tjue dollar.»" },
+          { etter: 11, q: "Hva kjøpte Della til Jim?", valg: ["En varm hatt", "Et par votter", "Et kjede til klokka"], a: "Et kjede til klokka", ex: "Della fant et fint kjede. Det står: «Kjedet passet til klokka til Jim.»" }
         ]
       },
       vanlig: {
         setninger: [
-          "Della tok på seg den gamle, brune kåpen og hatten sin.",
+          "Della tok på seg den gamle, brune kåpa og hatten sin.",
           "Så løp hun ned trappene og ut i snøen.",
           "Hun stanset foran en butikk med et skilt over døra.",
           "På skiltet sto det: «Madame Sofronie. Alt i hår.»",
@@ -89,21 +90,21 @@ window.BOKER.push({
           "«Vil du kjøpe håret mitt?» spurte Della lavt.",
           "Damen løftet det tunge håret og kjente på det.",
           "«Jeg gir deg tjue dollar for det», sa damen kort.",
-          "«Da tar jeg imot dem med en gang», svarte Della.",
+          "«Ja, gi meg pengene med en gang», svarte Della.",
           "Saksa klippet, og det lange håret falt ned på gulvet.",
           "I to timer løp Della fra butikk til butikk.",
           "Hun lette etter den aller beste gaven til Jim.",
           "Til slutt fant hun et enkelt, fint klokkekjede av platina.",
           "Kjedet var som laget for gullklokka til Jim.",
-          "Nå slapp han å skamme seg over den slitte lærremmen han brukte.",
+          "Da ville han slippe å skamme seg over den slitte lærremmen han brukte.",
           "Kjedet kostet tjueen dollar, og Della betalte nesten alt hun hadde.",
           "Med åttisju cent i lomma gikk hun hjem gjennom snøen.",
           "Men hva ville Jim si når han så håret hennes?"
         ],
         sporsmal: [
           { etter: 7, q: "Hvor mye fikk Della for håret?", valg: ["Fem dollar", "Tjue dollar", "Hundre dollar"], a: "Tjue dollar", ex: "Damen sa: «Jeg gir deg tjue dollar for det.»" },
-          { etter: 14, q: "Hvorfor kjøpte Della et kjede til klokka?", valg: ["Klokka hadde bare en gammel lærrem", "Klokka hadde gått i stykker", "Jim hadde bedt om det"], a: "Klokka hadde bare en gammel lærrem", ex: "Jim brukte en slitt lærrem på klokka. Med kjedet slapp han å skamme seg." },
-          { etter: 17, q: "Hva lurte Della på da hun gikk hjem?", valg: ["Hvor kald snøen var", "Hva hun skulle spise", "Hva Jim ville si om håret"], a: "Hva Jim ville si om håret", ex: "Det står i fortellingen: «Men hva ville Jim si når han så håret hennes?»" }
+          { etter: 14, q: "Hvorfor kjøpte Della et kjede til klokka?", valg: ["Klokka hadde bare en gammel lærrem", "Klokka hadde mistet den ene viseren", "Jim hadde bedt om det til jul i fjor"], a: "Klokka hadde bare en gammel lærrem", ex: "Jim brukte en slitt lærrem på klokka. Med kjedet ville han slippe å skamme seg." },
+          { etter: 17, q: "Hva lurte Della på da hun gikk hjem?", valg: ["Hvor hun skulle kjøpe mat", "Hva Jim ville si om håret", "Om butikken var åpen i morgen"], a: "Hva Jim ville si om håret", ex: "Det står i fortellingen: «Men hva ville Jim si når han så håret hennes?»" }
         ]
       }
     },
@@ -126,8 +127,8 @@ window.BOKER.push({
           "«Er håret ditt borte?» spurte Jim."
         ],
         sporsmal: [
-          { etter: 2, q: "Hva gjorde Della med håret?", valg: ["Hun farget det", "Hun krøllet det", "Hun vasket det"], a: "Hun krøllet det", ex: "Det står i fortellingen: «Della krøllet det korte håret.»" },
-          { etter: 11, q: "Hvorfor solgte Della håret?", valg: ["Hun ville ha kort hår", "Hun ville kjøpe mat", "Hun ville kjøpe en gave"], a: "Hun ville kjøpe en gave", ex: "Della sa: «Jeg solgte håret for å kjøpe en gave til deg.»" }
+          { etter: 2, q: "Hva gjorde Della med håret?", valg: ["Hun farget det rødt", "Hun krøllet det", "Hun flettet det"], a: "Hun krøllet det", ex: "Det står i fortellingen: «Della krøllet det korte håret.»" },
+          { etter: 11, q: "Hvorfor solgte Della håret?", valg: ["Hun ville ha kort hår", "Hun ville kjøpe mat til jul", "Hun ville kjøpe en gave"], a: "Hun ville kjøpe en gave", ex: "Della sa: «Jeg solgte håret for å kjøpe en gave til deg.»" }
         ]
       },
       vanlig: {
@@ -171,7 +172,7 @@ window.BOKER.push({
           "Men nå hadde hun ikke langt hår.",
           "Da gråt hun litt.",
           "Så ga hun Jim kjedet.",
-          "«Gi meg klokka di», sa Della.",
+          "«Gi meg klokka di, så setter vi på kjedet!»",
           "Men Jim bare smilte til henne.",
           "«Jeg solgte klokka», sa han.",
           "«Jeg brukte pengene på kammene dine.»"
@@ -188,14 +189,14 @@ window.BOKER.push({
           "Så tok han en liten pakke opp av frakkelomma og la den på bordet.",
           "«Åpne den, så skjønner du hvorfor jeg ble så stille», sa han.",
           "Della rev av snøret og papiret med ivrige fingre.",
-          "Først ropte hun høyt av glede, men så begynte hun å gråte.",
           "I pakken lå de kammene hun lenge hadde drømt om.",
           "De var laget av skilpaddeskall og hadde små, glitrende steiner langs kanten.",
           "Hun hadde stått og sett på dem i et butikkvindu mange ganger.",
+          "Først ropte hun høyt av glede, men så begynte hun å gråte.",
           "Nå var kammene hennes, men håret var borte.",
           "Hun klemte dem inntil seg og smilte gjennom tårene.",
           "«Håret mitt vokser så fort, Jim!» sa hun.",
-          "Så husket hun gaven sin og holdt fram kjedet i håndflaten.",
+          "Så husket hun gaven sin og holdt fram kjedet i håndflata.",
           "«Er det ikke flott, Jim?» spurte hun og strålte.",
           "«Gi meg klokka di, så får vi se hvordan kjedet passer!»",
           "Men Jim la seg ned på sofaen og la hendene bak hodet.",
@@ -203,9 +204,9 @@ window.BOKER.push({
           "«Della, jeg solgte klokka for å kjøpe kammene dine», sa han."
         ],
         sporsmal: [
-          { etter: 7, q: "Hva var det i pakken fra Jim?", valg: ["Kammer til håret", "Et kjede", "Ei ny klokke"], a: "Kammer til håret", ex: "Det står i fortellingen: «I pakken lå de kammene hun lenge hadde drømt om.»" },
-          { etter: 10, q: "Hvorfor gråt Della da hun så kammene?", valg: ["Hun likte dem ikke", "Hun hadde ikke langt hår lenger", "Hun hadde fått dem før"], a: "Hun hadde ikke langt hår lenger", ex: "Della elsket kammene, men hun hadde nettopp solgt håret sitt. Det står: «Nå var kammene hennes, men håret var borte.»" },
-          { etter: 17, q: "Hvorfor kunne ikke Jim bruke kjedet?", valg: ["Kjedet var for kort", "Han likte ikke kjeder", "Han hadde solgt klokka"], a: "Han hadde solgt klokka", ex: "Jim sa: «Della, jeg solgte klokka for å kjøpe kammene dine.» Uten klokke trengte han ikke kjedet." }
+          { etter: 7, q: "Hva var det i pakken fra Jim?", valg: ["Kammer til håret", "Et kjede", "Et par varme hansker"], a: "Kammer til håret", ex: "Det står i fortellingen: «I pakken lå de kammene hun lenge hadde drømt om.»" },
+          { etter: 10, q: "Hvorfor gråt Della da hun så kammene?", valg: ["Hun syntes de var stygge", "Hun hadde ikke langt hår lenger", "Hun hadde fått like kammer før"], a: "Hun hadde ikke langt hår lenger", ex: "Della elsket kammene, men hun hadde nettopp solgt håret sitt. Det står: «Nå var kammene hennes, men håret var borte.»" },
+          { etter: 17, q: "Hvorfor kunne ikke Jim bruke kjedet?", valg: ["Kjedet var altfor kort", "Han likte ikke kjeder", "Han hadde solgt klokka"], a: "Han hadde solgt klokka", ex: "Jim sa: «Della, jeg solgte klokka for å kjøpe kammene dine.» Uten klokke trengte han ikke kjedet." }
         ]
       }
     },
@@ -217,7 +218,8 @@ window.BOKER.push({
           "Della og Jim satt sammen lenge.",
           "De kunne ikke bruke gavene ennå.",
           "Likevel var de veldig glade.",
-          "For lenge siden fulgte tre vise menn en stjerne.",
+          "Kjenner du historien om de tre vise mennene?",
+          "De fulgte en stjerne for lenge siden.",
           "De ga gaver til Jesusbarnet.",
           "Della og Jim ga også gaver.",
           "De ga bort det beste de hadde.",
@@ -227,8 +229,8 @@ window.BOKER.push({
           "Den viser at du er glad i noen."
         ],
         sporsmal: [
-          { etter: 4, q: "Hvem fulgte en stjerne?", valg: ["Della og Jim", "Tre vise menn", "Tre gjetere"], a: "Tre vise menn", ex: "Det står i fortellingen: «For lenge siden fulgte tre vise menn en stjerne.»" },
-          { etter: 10, q: "Hvorfor var gavene til Della og Jim de beste?", valg: ["De var dyre", "De var store", "De tenkte på hverandre"], a: "De tenkte på hverandre", ex: "Det står: «De tenkte bare på hverandre.» Derfor var gavene de beste." }
+          { etter: 5, q: "Hva fulgte de vise mennene?", valg: ["En stjerne", "En stor elv", "En hvit fugl"], a: "En stjerne", ex: "Det står i fortellingen: «De fulgte en stjerne for lenge siden.»" },
+          { etter: 11, q: "Hvorfor var gavene til Della og Jim de beste?", valg: ["De kostet mye", "De var store", "De tenkte på hverandre"], a: "De tenkte på hverandre", ex: "Det står: «De tenkte bare på hverandre.» Derfor var gavene de beste." }
         ]
       },
       vanlig: {
@@ -249,12 +251,12 @@ window.BOKER.push({
           "Den viser at du har tenkt på den andre.",
           "Håret til Della ville vokse ut igjen, og da skulle kammene få skinne.",
           "Og kjærligheten mellom Della og Jim var verdt mer enn all verdens gull.",
-          "Della og Jim var de virkelig vise."
+          "Det var Della og Jim som var de virkelig vise."
         ],
         sporsmal: [
-          { etter: 5, q: "Hva hadde de vise mennene med seg?", valg: ["Gull, røkelse og myrra", "Kaker og frukt", "Klokker og kammer"], a: "Gull, røkelse og myrra", ex: "Det står i fortellingen: «De hadde med seg gull, røkelse og myrra som gaver.»" },
-          { etter: 11, q: "Hvorfor var gavene til Della og Jim de beste?", valg: ["De var veldig dyre", "De tenkte bare på den andre", "De var pakket fint inn"], a: "De tenkte bare på den andre", ex: "Begge ga bort det kjæreste de eide. Det står: «Ingen av dem tenkte et øyeblikk på seg selv.»" },
-          { etter: 16, q: "Hva gjør en gave god?", valg: ["At den koster mye", "At den er stor", "At du har tenkt på den andre"], a: "At du har tenkt på den andre", ex: "Det står i fortellingen: «Den viser at du har tenkt på den andre.»" }
+          { etter: 5, q: "Hva hadde de vise mennene med seg?", valg: ["Gull, røkelse og myrra", "Brød, honning og fiken", "Sølv, silke og krydder"], a: "Gull, røkelse og myrra", ex: "Det står i fortellingen: «De hadde med seg gull, røkelse og myrra som gaver.»" },
+          { etter: 11, q: "Hvorfor var gavene til Della og Jim de beste?", valg: ["De hadde kostet veldig mye", "De tenkte bare på den andre", "De var pakket inn i fint papir"], a: "De tenkte bare på den andre", ex: "Begge ga bort det kjæreste de eide. Det står: «Ingen av dem tenkte et øyeblikk på seg selv.»" },
+          { etter: 16, q: "Hva gjør en gave god?", valg: ["At den koster mye", "At den er stor og fin", "At du har tenkt på den andre"], a: "At du har tenkt på den andre", ex: "Det står i fortellingen: «Den viser at du har tenkt på den andre.»" }
         ]
       }
     }

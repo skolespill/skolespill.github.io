@@ -7,15 +7,35 @@
   const wrap = $("wrap"), cv = $("game"), ctx = cv.getContext("2d");
   const W = 480;
   let H = 800, scale = 1, dpr = 1;
-  // Bøker med kapitler (bok_*.js) først, så de korte eventyrene (eventyr_*.js) som bøker med ett kapittel.
+  // Bøker med kapitler (bok_*.js) først, så de korte eventyrene (eventyr_*.js).
+  // Eventyrene deles i to deler (ca. 2–5 minutter hver), for de er for lange til å lese i ett strekk.
+  // Delingen står i `deling` (første setning i del 2); mangler den, deles det etter spørsmålet nærmest midten.
   const UTE = { tomten: 1, pepperkakemannen: 1, julesang: 1, kornbandet: 1, nordlyset: 1 };
+  function delOpp(d) {
+    const n = d.setninger.length, last = Math.max(...d.sporsmal.map((q) => q.etter));
+    let k = d.deling;
+    if (!(k > 0 && k < n)) {
+      const cand = d.sporsmal.map((q) => q.etter + 1).filter((x) => x <= last && x < n);
+      k = cand.reduce((best, x) => (Math.abs(x - n / 2) < Math.abs(best - n / 2) ? x : best), cand[0] || Math.round(n / 2));
+    }
+    return [
+      { setninger: d.setninger.slice(0, k), sporsmal: d.sporsmal.filter((q) => q.etter < k) },
+      { setninger: d.setninger.slice(k), sporsmal: d.sporsmal.filter((q) => q.etter >= k).map((q) => ({ ...q, etter: q.etter - k })) },
+    ];
+  }
   const BOOKS = (window.BOKER || []).map((b) => ({ ...b, kapitler: b.kapitler.map((k, i) => ({ ...k, bg: `assets/kap/${b.id}_${i + 1}.jpg` })) }))
-    .concat((window.EVENTYR || []).map((t) => ({ id: t.id, tittel: t.tittel, kilde: t.kilde, short: true,
-      kapitler: [{ tittel: t.tittel, ute: !!UTE[t.id], bg: `assets/kap/${t.id}.jpg`, lett: t.lett, vanlig: t.vanlig }] })));
+    .concat((window.EVENTYR || []).map((t) => {
+      const L = delOpp(t.lett), V = delOpp(t.vanlig);
+      return { id: t.id, tittel: t.tittel, kilde: t.kilde, short: true,
+        kapitler: [0, 1].map((i) => ({ tittel: `Del ${i + 1}`, ute: !!UTE[t.id], bg: `assets/kap/${t.id}.jpg`, lett: L[i], vanlig: V[i] })) };
+    }));
   const coverOf = (b) => (b.short ? `assets/bok_${b.id}.jpg` : b.kapitler[0].bg);
-  // Lagringsnøkkel per kapittel. Korte eventyr beholder den gamle nøkkelen så tidligere fremgang ikke forsvinner.
-  const ckey = (b, ci, l) => (b.short ? `${b.id}:${l}` : `${b.id}:${ci}:${l}`);
+  const ckey = (b, ci, l) => `${b.id}:${ci}:${l}`;
   const bookDoneCount = (b, l) => b.kapitler.filter((_, i) => save.done[ckey(b, i, l)]).length;
+  const allDone = (b, l) => bookDoneCount(b, l) === b.kapitler.length;
+  // Første kapittel/del som ikke er lest (eller 0 når alt er lest)
+  const nextPart = (b, l) => Math.max(0, b.kapitler.findIndex((_, i) => !save.done[ckey(b, i, l)]));
+  const countWords = (d) => d.setninger.join(" ").split(/\s+/).length;
 
   // ---------- Ikoner ----------
   const SPK = '<path fill="currentColor" d="M3 9.2v5.6c0 .4.3.7.7.7H7l4.6 3.8c.5.4 1.2 0 1.2-.6V5.3c0-.6-.7-1-1.2-.6L7 8.5H3.7c-.4 0-.7.3-.7.7z"/>';
@@ -35,6 +55,13 @@
     textSize: 1, read: null, calm: false, voice: "",
   }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch { return {}; } })());
   const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch { /* privat modus */ } };
+  // Eventyrene var ett kapittel før (nøkkel «id:nivå»). Et lest eventyr regnes nå som lest i begge delene.
+  (window.EVENTYR || []).forEach((t) => ["lett", "vanlig"].forEach((l) => {
+    const o = `${t.id}:${l}`;
+    if (save.done[o]) { save.done[`${t.id}:0:${l}`] = save.done[o]; save.done[`${t.id}:1:${l}`] = { right: 0, total: 0 }; }
+    delete save.done[o]; delete save.pos[o];
+  }));
+  if (!Array.isArray(save.hist)) save.hist = [];
 
   // Startfart i ord per minutt for hvert trinn. Kan endres med glideren, og lagres per trinn.
   const DEF_WPM = { 1: 20, 2: 25, 3: 30, 4: 45, 5: 60, 6: 75, 7: 90 };
@@ -265,7 +292,7 @@
     G.bg = { src: ch.bg, ute: ch.ute }; loadBg(ch.bg);
     if (b.kapitler[ci + 1]) loadBg(b.kapitler[ci + 1].bg);
     $("rTitle").textContent = b.tittel;
-    $("rChap").textContent = b.short ? "" : `Kapittel ${ci + 1} av ${b.kapitler.length}: ${ch.tittel}`;
+    $("rChap").textContent = b.short ? `Del ${ci + 1} av ${b.kapitler.length}` : `Kapittel ${ci + 1} av ${b.kapitler.length}: ${ch.tittel}`;
     setHeroImg($("cane"));
     syncTempo(); syncTts();
     show("sRead");
@@ -531,6 +558,9 @@
       R.candy += CANDY_DONE; save.candy += CANDY_DONE; save.tales++;
       const prev = save.done[key()];
       save.done[key()] = prev && prev.right > R.right ? prev : { right: R.right, total: R.total };
+      // Fartshistorikk til diagrammet under Fremgang
+      save.hist.push({ t: Date.now(), g: save.grade, w: wpm(), r: R.right, n: R.total });
+      if (save.hist.length > 400) save.hist.splice(0, save.hist.length - 400);
     }
     save.words += words;
     delete save.pos[key()];
@@ -545,11 +575,11 @@
     $("rBar").style.width = "100%";
     setHeroImg($("doneHero"), true);
     const last = R.ci >= b.kapitler.length - 1;
-    $("doneTitle").textContent = b.short ? "Eventyret er ferdig!" : bonus || last ? "Boka er ferdig!" : "Kapittelet er ferdig!";
-    $("doneName").textContent = b.short ? b.tittel : `${b.tittel}, kapittel ${R.ci + 1}`;
+    $("doneTitle").textContent = b.short ? (last ? "Eventyret er ferdig!" : `Del ${R.ci + 1} er ferdig!`) : bonus || last ? "Boka er ferdig!" : "Kapittelet er ferdig!";
+    $("doneName").textContent = b.short ? `${b.tittel}, del ${R.ci + 1} av ${b.kapitler.length}` : `${b.tittel}, kapittel ${R.ci + 1}`;
     $("doneBonus").style.display = bonus ? "" : "none";
     $("doneBonus").innerHTML = `<img src="assets/stjerne.png" alt=""><span>Du har lest hele boka!<br>Bonus: <b>${bonus}</b> pepperkaker</span>`;
-    $("nextTale").textContent = b.short ? "Nytt eventyr" : last ? "Velg ny bok" : "Neste kapittel";
+    $("nextTale").textContent = b.short ? (last ? "Nytt eventyr" : `Les del ${R.ci + 2}`) : last ? "Velg ny bok" : "Neste kapittel";
     $("doneWords").textContent = words;
     $("doneRight").textContent = R.right; $("doneTotal").textContent = R.total;
     $("doneCandy").textContent = R.candy;
@@ -561,6 +591,10 @@
     } else if (R.total && R.right === R.total && wpm() < 200) {
       tip.innerHTML = `Du svarte riktig på alt! Vil du prøve å lese litt fortere?<br><button class="green" id="tipBtn">Fortere (${wpm() + 10} ord/min)</button>`;
       $("tipBtn").onclick = () => { setWpm(wpm() + 10); tip.textContent = `Polka hopper nå ${wpm()} ord i minuttet.`; };
+    } else if (R.total >= 2 && R.right * 4 >= R.total * 3 && wpm() < 200) {
+      // De fleste riktige: et lite steg opp, så eleven får kjenne at det går fortere
+      tip.innerHTML = `Godt lest! Vil du prøve å lese bitte litt fortere?<br><button class="green" id="tipBtn">Litt fortere (${wpm() + 5} ord/min)</button>`;
+      $("tipBtn").onclick = () => { setWpm(wpm() + 5); tip.textContent = `Polka hopper nå ${wpm()} ord i minuttet.`; };
     } else if (R.total && R.right * 2 < R.total && wpm() > 20) {
       tip.innerHTML = `Tips: Når Polka hopper litt saktere, er det lettere å huske hva som skjer.<br><button class="green" id="tipBtn">Saktere (${wpm() - 10} ord/min)</button>`;
       $("tipBtn").onclick = () => { setWpm(wpm() - 10); tip.textContent = `Polka hopper nå ${wpm()} ord i minuttet.`; };
@@ -602,10 +636,11 @@
     const el = document.createElement("button"); el.className = "book";
     let badge = "", meta, resume;
     if (b.short) {
-      const words = b.kapitler[0][l].setninger.join(" ").split(/\s+/).length;
-      badge = ["lett", "vanlig"].map((x) => (save.done[ckey(b, 0, x)] ? '<img src="assets/stjerne.png" alt="Lest">' : "")).join("");
-      meta = `ca. ${Math.max(1, Math.round(words / wpm()))} min`;
-      resume = !!save.pos[ckey(b, 0, l)];
+      const mins = Math.max(1, Math.round(Math.max(...b.kapitler.map((k) => countWords(k[l]))) / wpm()));
+      badge = ["lett", "vanlig"].map((x) => (allDone(b, x) ? '<img src="assets/stjerne.png" alt="Lest">' : "")).join("");
+      const done = bookDoneCount(b, l);
+      meta = done && done < n ? `Del ${done + 1} av ${n} neste` : `${n} deler, ca. ${mins} min hver`;
+      resume = b.kapitler.some((_, i) => save.pos[ckey(b, i, l)]) || (done > 0 && done < n);
     } else {
       const done = bookDoneCount(b, l);
       if (save.bookDone[b.id + ":" + l]) badge = '<img src="assets/stjerne.png" alt="Lest">';
@@ -613,7 +648,7 @@
       resume = b.kapitler.some((_, i) => save.pos[ckey(b, i, l)]);
     }
     el.innerHTML = `<span class="cover${b.short ? "" : " tall"}" style="background-image:url('${coverOf(b)}'), linear-gradient(160deg, #3c6e5a, #1f3d4a)"></span>${badge ? `<span class="badge">${badge}</span>` : ""}${resume ? '<span class="resume">Fortsett</span>' : ""}<b>${esc(b.tittel)}</b><span class="meta">${meta}</span>`;
-    el.onclick = () => (b.short ? openChapter(b, 0) : openBook(b));
+    el.onclick = () => (b.short ? openChapter(b, nextPart(b, l)) : openBook(b));
     return el;
   }
   // Kapittellista for én bok. Hvert kapittel tar ca. 2 minutter å lese.
@@ -667,12 +702,16 @@
   }
   function buildStats() {
     const list = $("statList");
-    let html = `<div class="topic">Kapitler og eventyr lest<span class="meta">${save.tales}</span></div><div class="topic">Ord lest<span class="meta">${save.words}</span></div><div class="topic">Lesefart (${save.grade}. trinn)<span class="meta">${wpm()} ord/min</span></div>`;
+    let html = speedChart() + `<div class="topic">Kapitler og eventyr lest<span class="meta">${save.tales}</span></div><div class="topic">Ord lest<span class="meta">${save.words}</span></div><div class="topic">Lesefart (${save.grade}. trinn)<span class="meta">${wpm()} ord/min</span></div>`;
     BOOKS.forEach((b) => {
       let meta;
       if (b.short) {
-        const f = (x, n) => (x ? `${n} ${x.right}/${x.total}` : "");
-        meta = [f(save.done[ckey(b, 0, "lett")], "Lett"), f(save.done[ckey(b, 0, "vanlig")], "Vanlig")].filter(Boolean).join(" · ") || "Ikke lest";
+        const f = (l, name) => {
+          const d = b.kapitler.map((_, i) => save.done[ckey(b, i, l)]);
+          if (d.every(Boolean)) return `${name} ${d.reduce((s, x) => s + x.right, 0)}/${d.reduce((s, x) => s + x.total, 0)}`;
+          return d.some(Boolean) ? `${name} del ${d.filter(Boolean).length}/${d.length}` : "";
+        };
+        meta = [f("lett", "Lett"), f("vanlig", "Vanlig")].filter(Boolean).join(" · ") || "Ikke lest";
       } else {
         const n = b.kapitler.length, a = bookDoneCount(b, "lett"), v = bookDoneCount(b, "vanlig");
         meta = [a ? `Lett ${a}/${n}` : "", v ? `Vanlig ${v}/${n}` : ""].filter(Boolean).join(" · ") || "Ikke lest";
@@ -680,6 +719,24 @@
       html += `<div class="topic">${esc(b.tittel)}<span class="meta">${meta}</span></div>`;
     });
     list.innerHTML = html;
+  }
+  // Fartsdiagram: lesefarten for hvert lest kapittel på dette trinnet, så eleven ser at det går fortere
+  function speedChart() {
+    const pts = save.hist.filter((h) => h.g === save.grade).slice(-30);
+    if (pts.length < 2) return `<div class="speed"><b>Lesefarten din</b><span>Når du har lest noen kapitler, ser du her hvordan farten din vokser.</span></div>`;
+    const Wd = 300, Hd = 110, pad = 16;
+    const lo = Math.min(...pts.map((p) => p.w)), hi = Math.max(...pts.map((p) => p.w));
+    const min = Math.max(0, lo - 10), max = hi + 10;
+    const x = (i) => pad + (i * (Wd - 2 * pad)) / (pts.length - 1);
+    const y = (w) => Hd - pad - ((w - min) * (Hd - 2 * pad)) / (max - min);
+    const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.w).toFixed(1)}`).join(" ");
+    const dots = pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="4" fill="${p.n && p.r === p.n ? "#e8b730" : "#c0392b"}"/>`).join("");
+    const first = pts[0].w, now = pts[pts.length - 1].w, up = now - first;
+    const msg = up > 0 ? `Du leser <b>${up}</b> ord i minuttet fortere enn da du startet!` : "Du holder farten jevnt. Prøv litt fortere når det føles lett!";
+    return `<div class="speed"><b>Lesefarten din</b><svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Lesefart fra ${first} til ${now} ord i minuttet">` +
+      `<polyline points="${line}" fill="none" stroke="#c0392b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}` +
+      `<text x="${pad}" y="12" font-size="11" fill="#9c867b">${max} ord/min</text><text x="${pad}" y="${Hd - 2}" font-size="11" fill="#9c867b">${min}</text></svg>` +
+      `<span>${msg} (${first} → ${now} ord/min)</span></div>`;
   }
   let settingsReturn = "sStart";
   function openSettings(from) {
@@ -729,15 +786,12 @@
   };
   $("nextTale").onclick = () => {
     const b = R.book;
-    if (!b.short) {
-      if (b.kapitler[R.ci + 1]) openChapter(b, R.ci + 1, 0);
-      else { menuMusic(); buildBooks(); show("sBooks"); }
-      return;
-    }
+    if (b.kapitler[R.ci + 1]) { openChapter(b, R.ci + 1, 0); return; }
+    if (!b.short) { menuMusic(); buildBooks(); show("sBooks"); return; }
     const shorts = BOOKS.filter((x) => x.short), i = shorts.indexOf(b);
-    const free = (x) => !save.done[ckey(x, 0, level())];
+    const free = (x) => !allDone(x, level());
     const next = shorts.find((x, k) => k > i && free(x)) || shorts.find(free);
-    if (next) openChapter(next, 0, 0); else { menuMusic(); buildBooks(); show("sBooks"); }
+    if (next) openChapter(next, nextPart(next, level())); else { menuMusic(); buildBooks(); show("sBooks"); }
   };
   $("againBtn2").onclick = () => openChapter(R.book, R.ci, 0);
   $("chBack").onclick = () => { buildBooks(); show("sBooks"); };

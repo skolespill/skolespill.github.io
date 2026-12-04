@@ -57,16 +57,20 @@ Oppgavene følger kompetansemålene i LK20, med 45 temaer fordelt på trinnene (
 ### Polkahopp (lesing, 1.–7. trinn)
 Et lesespill med julestemning. Polka, en levende polkagris, hopper fra ord til ord i en lesefart eleven velger
 selv, og bare én setning vises om gangen. Hvert kapittel og eventyr har sitt eget bakgrunnsbilde.
-- **Julebøker i kapitler:** Gamle juleklassikere uten opphavsrett, gjenfortalt med egne ord og delt i kapitler på ca.
-  2 minutter (ADHD-vennlig): Nøtteknekkeren (Hoffmann), Snødronningen og Grantreet (H.C. Andersen), Kvernen på havets
+- **Julebøker i kapitler:** Gamle juleklassikere uten opphavsrett, gjenfortalt med egne ord og delt i korte kapitler
+  (2–5 minutter med startfarten, ADHD-vennlig): Nøtteknekkeren (Hoffmann), Snødronningen og Grantreet (H.C. Andersen), Kverna på havets
   bunn (Asbjørnsen og Moe), Gaven (O. Henry) og Jul hos March-søstrene (Alcott). Man velger bok, så kapittel.
   Tekstene ligger i `spill/polkahopp/bok_*.js`.
-- **Ti korte juleeventyr** (`spill/polkahopp/eventyr_*.js`), blant annet Kjetta på Dovre, «Tomten» av Rydberg,
-  Pepperkakemannen og Skomakeren og nissene.
+- **Ti juleeventyr** (`spill/polkahopp/eventyr_*.js`), blant annet Kjetta på Dovre, «Tomten» av Rydberg,
+  Pepperkakemannen og Skomakeren og nissene. Hvert eventyr leses i to deler, med spørsmål og pepperkaker i begge.
+  Feltet `deling` sier hvor del 2 begynner (mangler det, deles det etter spørsmålet nærmest midten).
 - **Språk:** Alt finnes i *lett* (korte setninger, 1.–3. trinn) og *vanlig* (4.–7. trinn). Setningene er skrevet etter
   reglene i lesepsykologi: hovedsetningen først, høyst én leddsetning, ingen innskutte ledd, vanlige ord.
 - **Lesefart:** Glideren nederst på leseskjermen er alltid synlig (10–200 ord i minuttet, der den sakte enden får mest plass). Den lagres per trinn og
-  starter på 20 ord i minuttet på 1. trinn, 30 på 3. trinn og 90 på 7. trinn. Lange ord får litt mer tid, og det er små pauser
+  starter på 20 ord i minuttet på 1. trinn, 30 på 3. trinn og 90 på 7. trinn. Startfarten ligger med vilje godt under
+  vanlig lesefart for trinnet, så elever som henger etter får mestring og selv kan skru opp farten. Etter et kapittel
+  foreslår spillet +10 når alt er riktig, +5 når de fleste er riktige og −10 når mer enn halvparten er feil.
+  Under **Fremgang** viser et diagram hvordan lesefarten har vokst på trinnet. Lange ord får litt mer tid, og det er små pauser
   etter komma og punktum. Trykk på et ord for å høre det og la Polka hoppe dit. Mellomrom = pause, piltaster =
   forrige/neste setning og fart.
 - **Les for meg:** Av som standard, for her skal eleven lese selv. Når den slås på, leser stemmen med mens Polka hopper. Under 70 ord i minuttet leses ett og ett ord når Polka

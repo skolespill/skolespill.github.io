@@ -11,11 +11,12 @@ window.BOKER.push({
         setninger: [
           "Det var en gang et slemt troll.",
           "Trollet laget et rart speil.",
-          "I speilet så alt fint stygt ut.",
+          "Alt som var fint, så stygt ut i speilet.",
           "Trollet fløy høyt opp med speilet.",
           "Men speilet falt og knuste.",
           "Små biter fløy ut over hele verden.",
           "Med en bit i øyet så alt stygt ut.",
+          "En bit i hjertet gjorde hjertet til is.",
           "I en by bodde Kai og Gerda.",
           "De var gode venner.",
           "Mellom vinduene deres vokste det roser.",
@@ -24,13 +25,14 @@ window.BOKER.push({
         ],
         sporsmal: [
           { etter: 4, q: "Hva skjedde med speilet?", valg: ["Det ble borte", "Det knuste", "Det ble stort"], a: "Det knuste", ex: "Det står i fortellingen: «Men speilet falt og knuste.»" },
-          { etter: 11, q: "Hva vokste mellom vinduene?", valg: ["Epler", "Gress", "Roser"], a: "Roser", ex: "Det står i fortellingen: «Mellom vinduene deres vokste det roser.»" }
+          { etter: 12, q: "Hva vokste mellom vinduene?", valg: ["Epler", "Gress", "Roser"], a: "Roser", ex: "Det står i fortellingen: «Mellom vinduene deres vokste det roser.»" }
         ]
       },
       vanlig: {
         setninger: [
           "Denne historien begynner med et troll, og det var et av de aller verste.",
-          "Trollet laget et speil, og i speilet så alt vakkert lite og stygt ut.",
+          "Trollet laget et speil.",
+          "Alt som var vakkert, så lite og stygt ut i speilet.",
           "Men alt som var slemt og stygt, så enda større ut.",
           "Trollet og vennene hans fløy rundt med speilet og lo av alle.",
           "Til slutt ville de fly helt opp til himmelen og gjøre narr av englene.",
@@ -39,17 +41,17 @@ window.BOKER.push({
           "Den som fikk en bit i øyet, så bare det stygge i alt.",
           "En bit i hjertet gjorde hjertet kaldt som en isklump.",
           "Langt borte i en stor by bodde to barn som het Kai og Gerda.",
-          "De bodde på hvert sitt loft, og husene stod tett i tett.",
-          "Mellom vinduene stod en trekasse med røde roser.",
+          "De bodde på hvert sitt loft, og husene sto tett i tett.",
+          "Mellom vinduene sto en trekasse med røde roser.",
           "Om sommeren satt Kai og Gerda under rosene og lekte.",
           "Om vinteren varmet de en mynt på ovnen og la den mot den frosne ruta.",
           "Mynten smeltet et lite hull i isen, og gjennom hullet vinket de til hverandre.",
           "Men en av de små speilbitene var alt på vei mot byen deres."
         ],
         sporsmal: [
-          { etter: 2, q: "Hvordan så vakre ting ut i speilet?", valg: ["Store og fine", "Små og stygge", "Helt usynlige"], a: "Små og stygge", ex: "Det står i fortellingen at alt vakkert så «lite og stygt» ut i speilet." },
-          { etter: 8, q: "Hva skjedde med den som fikk en bit i øyet?", valg: ["Han ble blind", "Han så bare det stygge", "Han begynte å gråte"], a: "Han så bare det stygge", ex: "Det står i fortellingen: «Den som fikk en bit i øyet, så bare det stygge i alt.»" },
-          { etter: 15, q: "Hvordan kunne Kai og Gerda se hverandre om vinteren?", valg: ["De smeltet et hull i isen", "De åpnet vinduene", "De klatret over taket"], a: "De smeltet et hull i isen", ex: "De la en varm mynt mot den frosne ruta. Det står: «Mynten smeltet et lite hull i isen.»" }
+          { etter: 3, q: "Hvordan så vakre ting ut i speilet?", valg: ["Store og fine", "Små og stygge", "Helt usynlige"], a: "Små og stygge", ex: "Det står i fortellingen: «Alt som var vakkert, så lite og stygt ut i speilet.»" },
+          { etter: 9, q: "Hva skjedde med den som fikk en bit i øyet?", valg: ["Han ble blind", "Han så bare det stygge", "Han begynte å gråte hele tiden"], a: "Han så bare det stygge", ex: "Det står i fortellingen: «Den som fikk en bit i øyet, så bare det stygge i alt.»" },
+          { etter: 16, q: "Hvordan kunne Kai og Gerda se hverandre om vinteren?", valg: ["De smeltet et hull i isen", "De åpnet vinduene", "De klatret over taket"], a: "De smeltet et hull i isen", ex: "De la en varm mynt mot den frosne ruta. Det står: «Mynten smeltet et lite hull i isen, og gjennom hullet vinket de til hverandre.»" }
         ]
       }
     },
@@ -59,7 +61,8 @@ window.BOKER.push({
       lett: {
         setninger: [
           "Det var vinter, og snøen falt.",
-          "«Snøen har en dronning,» sa bestemor.",
+          "Kai og Gerda satt hos bestemor.",
+          "«Snøen har en dronning», sa bestemor.",
           "En dag skrek Kai: «Au!»",
           "En bit av speilet fløy inn i øyet hans.",
           "En annen bit stakk ham i hjertet.",
@@ -72,16 +75,16 @@ window.BOKER.push({
           "Hun kysset Kai, og han glemte Gerda."
         ],
         sporsmal: [
-          { etter: 5, q: "Hvorfor ble Kai slem?", valg: ["Han var sulten", "Han fikk biter av speilet", "Gerda ertet ham"], a: "Han fikk biter av speilet", ex: "En bit fløy inn i øyet til Kai, og en annen stakk ham i hjertet. Etter det ble han sur og slem." },
-          { etter: 11, q: "Hvem satt i den hvite sleden?", valg: ["Snødronningen", "Bestemor", "Et troll"], a: "Snødronningen", ex: "Det står i fortellingen: «I sleden satt Snødronningen.»" }
+          { etter: 6, q: "Hvorfor ble Kai slem?", valg: ["Han var sulten", "Han fikk biter av speilet", "Gerda ertet ham hele tiden"], a: "Han fikk biter av speilet", ex: "En bit fløy inn i øyet til Kai, og en annen stakk ham i hjertet. Etter det ble han sur og slem." },
+          { etter: 12, q: "Hvem satt i den hvite sleden?", valg: ["Snødronningen", "Bestemor", "Et troll"], a: "Snødronningen", ex: "Det står i fortellingen: «I sleden satt Snødronningen.»" }
         ]
       },
       vanlig: {
         setninger: [
           "En vinterkveld satt Kai og Gerda hos bestemor og så snøen falle.",
-          "«Se, der kommer de hvite biene,» sa bestemor og pekte.",
+          "«Se, der kommer de hvite biene», sa bestemor og pekte.",
           "«Har de en dronning, slik som ekte bier?» spurte Kai.",
-          "«Ja, det er Snødronningen. Hun flyr der snøen er tettest,» sa bestemor.",
+          "«Ja, det er Snødronningen. Hun flyr der snøen er tettest», sa bestemor.",
           "Våren etter satt Kai og Gerda og så i en bildebok.",
           "«Au! Noe stakk meg i hjertet, og nå har jeg noe i øyet!» skrek Kai.",
           "Det var to av de små bitene fra trollspeilet.",
@@ -98,8 +101,8 @@ window.BOKER.push({
           "Så fløy de av sted mot nord, høyt over skyene."
         ],
         sporsmal: [
-          { etter: 3, q: "Hva kalte bestemor snøfnuggene?", valg: ["De små englene", "De hvite fuglene", "De hvite biene"], a: "De hvite biene", ex: "Det står i fortellingen: «Se, der kommer de hvite biene.»" },
-          { etter: 9, q: "Hvorfor ble Kai så slem?", valg: ["Han var syk", "Han fikk biter av trollspeilet", "Gerda hadde ertet ham"], a: "Han fikk biter av trollspeilet", ex: "Kai fikk en bit av trollspeilet i øyet og en i hjertet. Etter det var han sur og slem mot alle." },
+          { etter: 3, q: "Hva kalte bestemor snøfnuggene?", valg: ["De små englene", "De hvite fuglene", "De hvite biene"], a: "De hvite biene", ex: "Bestemor sa: «Se, der kommer de hvite biene»." },
+          { etter: 9, q: "Hvorfor ble Kai så slem?", valg: ["Han var syk", "Han fikk biter av trollspeilet", "Gerda hadde ertet ham foran de andre barna"], a: "Han fikk biter av trollspeilet", ex: "Kai fikk en bit av trollspeilet i øyet og en i hjertet. Etter det var han sur og slem mot alle." },
           { etter: 17, q: "Hva skjedde da Snødronningen kysset Kai?", valg: ["Han glemte Gerda", "Han begynte å gråte", "Han løp hjem"], a: "Han glemte Gerda", ex: "Det står i fortellingen at han ikke kjente kulda lenger, og at han «glemte Gerda og bestemor»." }
         ]
       }
@@ -111,8 +114,8 @@ window.BOKER.push({
         setninger: [
           "Ingen visste hvor Kai var.",
           "Gerda gråt og gråt.",
-          "Da våren kom, gikk hun ned til elva.",
-          "«Du kan få de røde skoene mine,» sa hun.",
+          "Om våren gikk hun ned til elva.",
+          "«Elva, du kan få de røde skoene mine!» sa hun.",
           "«Men da må du gi meg Kai.»",
           "Gerda klatret opp i en liten båt.",
           "Båten gled av sted på elva.",
@@ -123,34 +126,34 @@ window.BOKER.push({
           "Da husket hun Kai og løp av sted."
         ],
         sporsmal: [
-          { etter: 4, q: "Hva ville Gerda gi til elva?", valg: ["Skoene sine", "Lua si", "Dukken sin"], a: "Skoene sine", ex: "Det står i fortellingen: «Du kan få de røde skoene mine.»" },
-          { etter: 11, q: "Hva fikk Gerda til å huske Kai?", valg: ["En fugl", "En rose", "Et brev"], a: "En rose", ex: "Det står i fortellingen: «Men en dag så Gerda en rose. Da husket hun Kai.»" }
+          { etter: 4, q: "Hva ville Gerda gi til elva?", valg: ["Skoene sine", "Den nye lua si", "Dukken sin"], a: "Skoene sine", ex: "Gerda sa til elva at den kunne få de røde skoene hennes." },
+          { etter: 11, q: "Hva fikk Gerda til å huske Kai?", valg: ["En fugl", "En rose", "Et brev"], a: "En rose", ex: "Det står i fortellingen: «Men en dag så Gerda en rose. Da husket hun Kai og løp av sted.»" }
         ]
       },
       vanlig: {
         setninger: [
           "Ingen visste hvor Kai var blitt av, og Gerda gråt hele vinteren.",
           "Men da våren kom, hvisket sola og svalene at Kai levde.",
-          "En morgen tok Gerda på seg de nye, røde skoene sine.",
-          "Hun gikk ned til elva med skoene i hånden.",
-          "«Du kan få skoene mine hvis du gir meg Kai tilbake,» sa hun.",
+          "En morgen tok Gerda fram de nye, røde skoene sine.",
+          "Hun gikk ned til elva med skoene i hånda.",
+          "«Du kan få skoene mine hvis du gir meg Kai tilbake», sa hun.",
           "Hun klatret opp i en båt og kastet skoene langt ut i vannet.",
           "Men båten var ikke bundet fast, og den gled av sted på elva.",
           "Til slutt kom hun til en stor hage full av blomster.",
           "Der bodde en gammel kone med en stor hatt med malte blomster på.",
-          "Kona kunne trolle, og hun ville gjerne ha Gerda hos seg.",
+          "Kona kunne trylle, og hun ville gjerne ha Gerda hos seg.",
           "Hun kjemmet håret til Gerda med en gullkam, og Gerda glemte Kai.",
-          "Så lot hun alle rosene i hagen synke ned i jorda.",
+          "Så lot hun alle rosene i hagen synke ned i jorda, så Gerda ikke skulle huske Kai.",
           "Men en dag så Gerda en malt rose på hatten til kona.",
           "Hun husket rosene hjemme, og hun husket Kai.",
           "Tårene hennes falt på jorda, og en rosebusk vokste opp.",
-          "«Kai er ikke død. Vi har vært under jorda, og der var han ikke,» sa rosene.",
+          "«Kai er ikke død. Vi har vært under jorda, og der var han ikke», sa rosene.",
           "Gerda løp ut av hagen, og ute var det allerede blitt høst."
         ],
         sporsmal: [
-          { etter: 5, q: "Hvorfor kastet Gerda skoene i elva?", valg: ["Skoene var for små", "Hun ville få Kai tilbake", "Hun var sint på Kai"], a: "Hun ville få Kai tilbake", ex: "Gerda sa til elva: «Du kan få skoene mine hvis du gir meg Kai tilbake.»" },
-          { etter: 10, q: "Hva gjorde gullkammen med Gerda?", valg: ["Hun sovnet", "Hun ble mindre", "Hun glemte Kai"], a: "Hun glemte Kai", ex: "Kona kunne trolle. Da hun kjemmet håret til Gerda med gullkammen, glemte Gerda Kai." },
-          { etter: 16, q: "Hvordan husket Gerda Kai igjen?", valg: ["Hun hørte stemmen hans", "Hun så en rose på hatten", "Kona fortalte om ham"], a: "Hun så en rose på hatten", ex: "Gerda så en malt rose på hatten til kona. Da husket hun rosene hjemme, og hun husket Kai." }
+          { etter: 5, q: "Hvorfor kastet Gerda skoene i elva?", valg: ["Skoene var for små", "Hun ville få Kai tilbake", "Hun var sint på Kai"], a: "Hun ville få Kai tilbake", ex: "Gerda sa til elva: «Du kan få skoene mine hvis du gir meg Kai tilbake»." },
+          { etter: 10, q: "Hva gjorde gullkammen med Gerda?", valg: ["Hun sovnet", "Hun ble mindre", "Hun glemte Kai"], a: "Hun glemte Kai", ex: "Kona kunne trylle. Da hun kjemmet håret til Gerda med gullkammen, glemte Gerda Kai." },
+          { etter: 16, q: "Hvordan husket Gerda Kai igjen?", valg: ["Hun hørte stemmen hans", "Hun så en rose på hatten", "Kona fortalte henne om ham"], a: "Hun så en rose på hatten", ex: "Gerda så en malt rose på hatten til kona. Da husket hun rosene hjemme, og hun husket Kai." }
         ]
       }
     },
@@ -161,9 +164,9 @@ window.BOKER.push({
         setninger: [
           "Nå var det vinter igjen.",
           "En stor kråke hoppet bort til Gerda.",
-          "«Kra! Jeg har sett en gutt,» sa kråka.",
+          "«Kra! Jeg har sett en gutt», sa kråka.",
           "«Han bor på slottet med prinsessen.»",
-          "Om natten listet Gerda seg inn i slottet.",
+          "Om natta listet Gerda seg inn i slottet.",
           "Hun så en gutt som sov.",
           "«Kai!» ropte hun.",
           "Men det var ikke Kai.",
@@ -173,7 +176,7 @@ window.BOKER.push({
           "Men i skogen ventet det røvere!"
         ],
         sporsmal: [
-          { etter: 3, q: "Hvem fortalte Gerda om gutten?", valg: ["En katt", "En kråke", "En prins"], a: "En kråke", ex: "Kråka sa: «Kra! Jeg har sett en gutt.»" },
+          { etter: 3, q: "Hvem fortalte Gerda om gutten?", valg: ["En katt", "En kråke", "En prins"], a: "En kråke", ex: "Kråka sa: «Kra! Jeg har sett en gutt»." },
           { etter: 11, q: "Hva fikk Gerda av prinsen og prinsessen?", valg: ["En hest", "En kåpe", "En vogn av gull"], a: "En vogn av gull", ex: "Det står i fortellingen: «De ga Gerda en vogn av gull.»" }
         ]
       },
@@ -183,11 +186,11 @@ window.BOKER.push({
           "Da hoppet en stor kråke fram i snøen foran henne.",
           "«Kra, kra! Hvor skal du hen helt alene?» spurte kråka.",
           "Gerda fortalte om Kai, og kråka la hodet på skakke.",
-          "«Kanskje jeg har sett ham,» sa kråka langsomt.",
+          "«Kanskje jeg har sett ham», sa kråka langsomt.",
           "«En gutt kom til slottet og giftet seg med prinsessen.»",
           "«Han hadde støvler som knirket, og han var ikke redd for noen.»",
           "«Det må være Kai! Han fikk nye støvler!» ropte Gerda glad.",
-          "Om natten viste kråka henne en bakdør, og de listet seg opp trappa.",
+          "Om natta viste kråka henne en bakdør, og de listet seg opp trappa.",
           "Inne på soverommet hang to senger som så ut som liljer.",
           "Gerda løftet lampa og så en brun nakke i den ene senga.",
           "«Kai!» ropte Gerda, og gutten våknet og snudde seg.",
@@ -198,7 +201,7 @@ window.BOKER.push({
           "Men inne i den mørke skogen lå det røvere og ventet."
         ],
         sporsmal: [
-          { etter: 7, q: "Hvorfor trodde Gerda at gutten på slottet var Kai?", valg: ["Han hadde støvler som knirket", "Han hadde rødt hår", "Han likte roser"], a: "Han hadde støvler som knirket", ex: "Kråka fortalte at gutten hadde støvler som knirket. Kai hadde nettopp fått nye støvler." },
+          { etter: 7, q: "Hvorfor trodde Gerda at gutten på slottet var Kai?", valg: ["Han hadde støvler som knirket", "Han hadde rødt hår", "Han likte roser like godt som Kai"], a: "Han hadde støvler som knirket", ex: "Kråka fortalte at gutten hadde støvler som knirket. Kai hadde nettopp fått nye støvler." },
           { etter: 12, q: "Hvem var gutten i senga?", valg: ["Kai", "Prinsen", "En røver"], a: "Prinsen", ex: "Det står i fortellingen: «Men det var ikke Kai, det var prinsen.»" },
           { etter: 16, q: "Hva fikk Gerda av prinsen og prinsessen?", valg: ["En hest og en kåpe", "Et kart og en lykt", "En vogn av gull"], a: "En vogn av gull", ex: "Det står i fortellingen at hun fikk «nye støvler, en varm muffe og en vogn av gull»." }
         ]
@@ -216,41 +219,41 @@ window.BOKER.push({
           "Hun kilte Bæ med en fjær.",
           "«Atsjo!» nøs Bæ.",
           "Oppe under taket satt det mange duer.",
-          "«Vi så Kai,» sa duene.",
+          "«Vi så Kai», sa duene.",
           "«Han dro mot nord med Snødronningen.»",
-          "«Der er jeg født,» sa Bæ.",
+          "«Der er jeg født», sa Bæ.",
           "«Da kan Bæ bære deg dit!» sa røverjenta.",
           "Hun ga Gerda store votter og slapp Bæ løs."
         ],
         sporsmal: [
           { etter: 5, q: "Hva kilte røverjenta Bæ med?", valg: ["En fjær", "Et strå", "En kost"], a: "En fjær", ex: "Det står i fortellingen: «Hun kilte Bæ med en fjær.»" },
-          { etter: 11, q: "Hvem skulle bære Gerda mot nord?", valg: ["Kråka", "Reinsdyret Bæ", "Røverjenta"], a: "Reinsdyret Bæ", ex: "Det står i fortellingen: «Da kan Bæ bære deg dit!» sa røverjenta." }
+          { etter: 11, q: "Hvem skulle bære Gerda mot nord?", valg: ["Kråka", "Reinsdyret Bæ", "Røverjenta"], a: "Reinsdyret Bæ", ex: "Røverjenta sa: «Da kan Bæ bære deg dit!»" }
         ]
       },
       vanlig: {
         setninger: [
           "Røverne stanset vogna og trakk Gerda ut i snøen.",
-          "«Hun er god og lubben! Hun har nok spist nøtter hele livet,» ropte den gamle røverkjerringa.",
+          "«Hun er god og lubben! Hun har nok spist nøtter hele livet», ropte den gamle røverkjerringa.",
           "Men da hoppet røverjenta fram og bet mora si i øret.",
           "«Au!» hylte kjerringa og hoppet rundt på ett bein.",
-          "«Gerda skal være venninnen min og leke med meg,» sa røverjenta bestemt.",
+          "«Gerda skal være venninnen min og leke med meg», sa røverjenta bestemt.",
           "Røverjenta var like gammel som Gerda, men hun var sterk og bråkete.",
           "Hun hadde svart, viltert hår og spiste brødskiver med begge hendene.",
           "I røverborgen hadde hun hundre duer som sov oppe under taket.",
-          "Hun hadde også et gammelt reinsdyr som het Bæ, og han stod bundet i stallen.",
+          "Hun hadde også et gammelt reinsdyr som het Bæ, og han sto bundet i stallen.",
           "Hver kveld kilte hun Bæ under haka med en fjær, og da måtte han nyse.",
           "Da Gerda fortalte om Kai, kurret duene oppe under taket.",
-          "«Kurr, kurr! Vi har sett Kai i sleden til Snødronningen,» sa de.",
-          "«De fløy nordover, sikkert til Lappland,» sa Bæ.",
+          "«Kurr, kurr! Vi har sett Kai i sleden til Snødronningen», sa de.",
+          "«De fløy nok langt mot nord», sa Bæ.",
           "«Der er det alltid snø og is, og der er jeg født.»",
-          "«Fint, da får Bæ bære deg dit,» sa røverjenta.",
+          "«Fint, da får Bæ bære deg dit», sa røverjenta.",
           "Hun ga Gerda de store vottene til mora si og slapp Bæ løs.",
           "«Løp nå, før mamma våkner og vil ha vottene sine tilbake!»"
         ],
         sporsmal: [
-          { etter: 4, q: "Hvorfor bet røverjenta mora si i øret?", valg: ["Hun var sulten", "Hun ville ha Gerda som venninne", "Hun ville ha gullvogna"], a: "Hun ville ha Gerda som venninne", ex: "Røverjenta ville beholde Gerda. Hun sa: «Gerda skal være venninnen min og leke med meg.»" },
-          { etter: 11, q: "Hvem visste hvor Kai var?", valg: ["Duene", "Røverkjerringa", "Røverne"], a: "Duene", ex: "Det står i fortellingen: «Kurr, kurr! Vi har sett Kai i sleden til Snødronningen.»" },
-          { etter: 16, q: "Hvordan skulle Gerda komme seg til Lappland?", valg: ["Med gullvogna", "Med en båt", "På ryggen til Bæ"], a: "På ryggen til Bæ", ex: "Bæ var født i Lappland og kjente veien. Røverjenta sa: «Fint, da får Bæ bære deg dit.»" }
+          { etter: 4, q: "Hvorfor bet røverjenta mora si i øret?", valg: ["Hun var sulten", "Hun ville ha Gerda som venninne", "Hun ville ha gullvogna"], a: "Hun ville ha Gerda som venninne", ex: "Røverjenta ville beholde Gerda. Hun sa: «Gerda skal være venninnen min og leke med meg»." },
+          { etter: 11, q: "Hvem visste hvor Kai var?", valg: ["Duene", "Røverkjerringa", "Røverne"], a: "Duene", ex: "Duene sa: «Kurr, kurr! Vi har sett Kai i sleden til Snødronningen»." },
+          { etter: 16, q: "Hvordan skulle Gerda komme seg langt mot nord?", valg: ["Med gullvogna til prinsessen", "Med en båt", "På ryggen til Bæ"], a: "På ryggen til Bæ", ex: "Bæ var født langt mot nord og kjente veien. Røverjenta sa: «Fint, da får Bæ bære deg dit»." }
         ]
       }
     },
@@ -260,13 +263,14 @@ window.BOKER.push({
       lett: {
         setninger: [
           "Bæ løp og løp mot nord.",
-          "De kom til en gammel kone i en hytte.",
+          "De kom til en gammel samisk kone i en hytte.",
           "Hun skrev et brev på en tørr fisk.",
           "Så kom de til en annen kone.",
-          "«Gerda er sterk nok,» sa hun.",
+          "«Kan du gjøre Gerda sterk?» spurte Bæ.",
+          "«Gerda er sterk nok», sa hun.",
           "«Hun har et godt og sterkt hjerte.»",
           "Bæ satte Gerda ned i snøen.",
-          "Hun hadde ikke votter eller sko.",
+          "Hun hadde glemt vottene sine.",
           "Store snøfnugg fløy mot henne.",
           "Gerda ba en bønn.",
           "Da kom det små engler.",
@@ -274,23 +278,24 @@ window.BOKER.push({
         ],
         sporsmal: [
           { etter: 2, q: "Hva skrev kona brevet på?", valg: ["Et blad", "En fisk", "En stein"], a: "En fisk", ex: "Det står i fortellingen: «Hun skrev et brev på en tørr fisk.»" },
-          { etter: 11, q: "Hvem hjalp Gerda mot snøfnuggene?", valg: ["Kråka", "Røverjenta", "Små engler"], a: "Små engler", ex: "Gerda ba en bønn, og da kom det små engler som hjalp henne." }
+          { etter: 12, q: "Hvem hjalp Gerda mot snøfnuggene?", valg: ["Kråka", "Røverjenta", "Små engler"], a: "Små engler", ex: "Gerda ba en bønn, og da kom det små engler som hjalp henne." }
         ]
       },
       vanlig: {
         setninger: [
           "Bæ sprang dag og natt gjennom de store, mørke skogene.",
-          "Til slutt kom de til en lav hytte, og der bodde en gammel lappekone.",
-          "«Dere må enda lenger nord, til finnekona i Finnmark,» sa hun.",
+          "Til slutt kom de til en lav hytte, og der bodde en gammel samisk kone.",
+          "«Dere må enda lenger nord, til en annen kone i Finnmark», sa hun.",
           "Hun skrev noen ord på en tørket torsk, for hun hadde ikke papir.",
-          "Så sprang Bæ videre med torsken til finnekona.",
-          "Hos finnekona var det så varmt at hun nesten ikke hadde klær på.",
+          "Så sprang Bæ videre med torsken til kona i Finnmark.",
+          "Hos henne var det så varmt at hun nesten ikke hadde klær på.",
           "Hun leste ordene tre ganger og puttet så torsken i gryta.",
           "«Kan du ikke gjøre Gerda sterk som tolv menn?» spurte Bæ.",
-          "«Hun er sterk nok som hun er,» sa finnekona.",
+          "«Hun er sterk nok som hun er», sa kona.",
           "«Kraften hennes sitter i hjertet, for hun er et godt og snilt barn.»",
           "Bæ bar Gerda videre til en busk med røde bær midt i snøen.",
-          "Der satte han henne ned og kysset henne farvel, og tårene rant.",
+          "Der satte han henne ned og kysset henne farvel.",
+          "Store tårer rant nedover kinnene til Bæ.",
           "Gerda hadde glemt både støvlene og vottene, men hun løp videre.",
           "Snart stormet en hær av levende snøfnugg mot henne.",
           "Noen så ut som pinnsvin, og andre så ut som slanger.",
@@ -298,9 +303,9 @@ window.BOKER.push({
           "Englene hogg snøfnuggene i stykker, og Gerda gikk trygt fram mot slottet."
         ],
         sporsmal: [
-          { etter: 3, q: "Hvorfor skrev lappekona på en torsk?", valg: ["Hun hadde ikke papir", "Fisken var magisk", "Bæ likte fisk"], a: "Hun hadde ikke papir", ex: "Det står i fortellingen: «Hun skrev noen ord på en tørket torsk, for hun hadde ikke papir.»" },
-          { etter: 9, q: "Hvor sitter kraften til Gerda, ifølge finnekona?", valg: ["I armene", "I hjertet", "I støvlene"], a: "I hjertet", ex: "Finnekona sa: «Kraften hennes sitter i hjertet, for hun er et godt og snilt barn.»" },
-          { etter: 16, q: "Hvordan kom Gerda seg forbi snøfnuggene?", valg: ["Bæ jaget dem bort", "Hun ba, og det kom engler", "Hun løp fra dem"], a: "Hun ba, og det kom engler", ex: "Gerda ba Fadervår, og pusten hennes ble til små engler. Englene hogg snøfnuggene i stykker." }
+          { etter: 3, q: "Hvorfor skrev den samiske kona på en torsk?", valg: ["Hun hadde ikke papir", "Fisken var magisk", "Bæ likte å spise tørket fisk"], a: "Hun hadde ikke papir", ex: "Det står i fortellingen: «Hun skrev noen ord på en tørket torsk, for hun hadde ikke papir.»" },
+          { etter: 9, q: "Hvor sitter kraften til Gerda, ifølge kona i Finnmark?", valg: ["I armene", "I hjertet", "I støvlene"], a: "I hjertet", ex: "Kona i Finnmark sa: «Kraften hennes sitter i hjertet, for hun er et godt og snilt barn.»" },
+          { etter: 17, q: "Hvordan kom Gerda seg forbi snøfnuggene?", valg: ["Bæ jaget dem bort", "Hun ba, og det kom engler", "Hun løp fra dem"], a: "Hun ba, og det kom engler", ex: "Gerda ba Fadervår, og pusten hennes ble til små engler. Englene hogg snøfnuggene i stykker." }
         ]
       }
     },
@@ -324,7 +329,7 @@ window.BOKER.push({
         ],
         sporsmal: [
           { etter: 5, q: "Hva prøvde Kai å lage?", valg: ["En snømann", "Et slott", "Et ord"], a: "Et ord", ex: "Det står i fortellingen: «Han flyttet på isbiter og prøvde å lage et ord.»" },
-          { etter: 11, q: "Hva smeltet isen i hjertet til Kai?", valg: ["Solen", "Tårene til Gerda", "Et bål"], a: "Tårene til Gerda", ex: "Det står i fortellingen: «Tårene smeltet isen i hjertet hans.»" }
+          { etter: 11, q: "Hva smeltet isen i hjertet til Kai?", valg: ["Sola", "Tårene til Gerda", "Et bål"], a: "Tårene til Gerda", ex: "Det står i fortellingen: «Tårene smeltet isen i hjertet hans.»" }
         ]
       },
       vanlig: {
@@ -336,21 +341,23 @@ window.BOKER.push({
           "Kai satt alene på isen og var blå av kulde, men han merket det ikke.",
           "Han flyttet på flate isbiter og prøvde å lage et ord.",
           "Snødronningen hadde lovet ham hele verden og et par nye skøyter hvis han klarte det.",
+          "Da skulle han også bli fri.",
           "Ordet var «Evigheten», men han fikk det aldri til.",
+          "Evigheten er en tid som aldri tar slutt.",
           "Da kom Gerda inn i salen og kjente ham igjen med en gang.",
           "Hun løp bort og slo armene rundt ham, men Kai satt helt stille.",
           "Gerda gråt, og de varme tårene hennes falt på brystet hans.",
           "Tårene smeltet isen i hjertet hans, og speilbiten der forsvant.",
           "Så sang Gerda salmen de pleide å synge hjemme under rosene.",
-          "«Rosene blomstrer i dalen, der får vi se Jesusbarnet,» sang hun.",
+          "«Rosene blomstrer i dalen, der får vi se Jesusbarnet», sang hun.",
           "Da begynte Kai å gråte, og speilbiten rant ut av øyet hans.",
           "«Gerda, søte Gerda, hvor har du vært så lenge?» spurte han.",
           "Han så seg rundt og grøsset: «Å, så kaldt det er her!»"
         ],
         sporsmal: [
-          { etter: 7, q: "Hva ville Snødronningen gi Kai hvis han klarte ordet?", valg: ["Hele verden og nye skøyter", "En krone av is", "En reise hjem"], a: "Hele verden og nye skøyter", ex: "Det står i fortellingen at hun hadde lovet ham «hele verden og et par nye skøyter»." },
-          { etter: 11, q: "Hvordan smeltet isen i hjertet til Kai?", valg: ["Solen skinte på ham", "Tårene til Gerda falt på ham", "Han satt ved et bål"], a: "Tårene til Gerda falt på ham", ex: "Gerda gråt over Kai. De varme tårene smeltet isen i hjertet hans." },
-          { etter: 16, q: "Hvorfor begynte Kai å gråte?", valg: ["Han var redd for Snødronningen", "Han hadde slått seg", "Salmen fikk ham til å huske"], a: "Salmen fikk ham til å huske", ex: "Gerda sang salmen de pleide å synge hjemme. Da husket Kai alt, og han begynte å gråte." }
+          { etter: 7, q: "Hva ville Snødronningen gi Kai hvis han klarte ordet?", valg: ["Hele verden og nye skøyter", "En krone av is og en hvit pels", "En reise hjem"], a: "Hele verden og nye skøyter", ex: "Det står i fortellingen at hun hadde lovet ham «hele verden og et par nye skøyter»." },
+          { etter: 13, q: "Hvordan smeltet isen i hjertet til Kai?", valg: ["Sola skinte på ham", "Tårene til Gerda falt på ham", "Han satt lenge ved et varmt bål"], a: "Tårene til Gerda falt på ham", ex: "Gerda gråt over Kai. De varme tårene smeltet isen i hjertet hans." },
+          { etter: 18, q: "Hvorfor begynte Kai å gråte?", valg: ["Han var redd for Snødronningen", "Han hadde slått seg", "Salmen fikk ham til å huske"], a: "Salmen fikk ham til å huske", ex: "Gerda sang salmen de pleide å synge hjemme. Da husket Kai alt, og han begynte å gråte." }
         ]
       }
     },
@@ -370,10 +377,10 @@ window.BOKER.push({
           "Det var julaften!",
           "Bestemor satt ved ovnen og leste.",
           "Rosene i vinduet blomstret.",
-          "Kai og Gerda holdt hverandre i hånden."
+          "Kai og Gerda holdt hverandre i hånda."
         ],
         sporsmal: [
-          { etter: 5, q: "Hvem møtte Kai og Gerda i skogen?", valg: ["Kråka", "Prinsen", "Røverjenta"], a: "Røverjenta", ex: "Det står i fortellingen: «I skogen møtte de røverjenta på en hest.»" },
+          { etter: 5, q: "Hvem møtte Kai og Gerda i skogen?", valg: ["Kråka", "Prinsen og prinsessen", "Røverjenta"], a: "Røverjenta", ex: "Det står i fortellingen: «I skogen møtte de røverjenta på en hest.»" },
           { etter: 11, q: "Hvilken dag kom de hjem?", valg: ["Nyttårsaften", "Julaften", "Påskedag"], a: "Julaften", ex: "Det står i fortellingen: «Det var julaften!»" }
         ]
       },
@@ -383,8 +390,8 @@ window.BOKER.push({
           "Så la isbitene seg av seg selv og ble til ordet «Evigheten».",
           "Nå var Kai fri, og Snødronningen hadde ingen makt over ham lenger.",
           "Hånd i hånd gikk de ut av det store, kalde slottet.",
-          "Ved busken med de røde bærene stod Bæ og ventet på dem.",
-          "Han bar dem til finnekona og lappekona, og der fikk de varm mat.",
+          "Ved busken med de røde bærene sto Bæ og ventet på dem.",
+          "Han bar dem til de to snille konene, og der fikk de varm mat.",
           "Ved skogkanten kom en ung jente ridende på en fin hest.",
           "Hun hadde en rød lue og et stort smil, og det var røverjenta!",
           "«Så du er Kai!» sa hun og nappet ham i øret.",
@@ -394,7 +401,7 @@ window.BOKER.push({
           "De løp opp trappene til bestemor, og alt var akkurat som før.",
           "Rosene i vinduet blomstret fortsatt, for bestemor hadde tatt dem inn i varmen.",
           "Bestemor satt i stolen ved ovnen og leste juleevangeliet.",
-          "Kai og Gerda satte seg sammen og holdt hverandre i hånden.",
+          "Kai og Gerda satte seg sammen og holdt hverandre i hånda.",
           "De var blitt store nå, men inni seg var de fortsatt barn.",
           "Og ute var det jul."
         ],
