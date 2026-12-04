@@ -162,7 +162,9 @@
   // Har en verden flere sanger, velges en ny (ikke den samme) hver gang en sang er ferdig.
   let tracks = null, cur = null, curWorld = "", lastFile = "";
   const viaWebAudio = location.protocol !== "file:"; // file:// gir stille lyd gjennom Web Audio
-  fetch("assets/musikk/musikk.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
+  // Kaketårnet bruker de samme sangene og setter window.LYD_BASE = "../sukkerkick/" før lyd.js lastes.
+  const BASE = window.LYD_BASE || "";
+  fetch(BASE + "assets/musikk/musikk.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
     .then((j) => { tracks = j; if (ctx) playWorld(want); }).catch(() => {});
   const hasFiles = (name) => !!(tracks && tracks[name] && tracks[name].length);
   function fade(trk, target, sec, done) {
@@ -184,7 +186,7 @@
     let file = list[Math.floor(Math.random() * list.length)];
     for (let i = 0; i < 5 && list.length > 1 && file === lastFile; i++) file = list[Math.floor(Math.random() * list.length)];
     lastFile = file;
-    const el = new Audio("assets/musikk/" + file);
+    const el = new Audio(BASE + "assets/musikk/" + file);
     el.preload = "auto"; el.crossOrigin = "anonymous";
     const trk = { el };
     if (viaWebAudio) { trk.gain = ctx.createGain(); trk.gain.gain.value = 0; ctx.createMediaElementSource(el).connect(trk.gain).connect(musicBus); }

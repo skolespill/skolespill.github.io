@@ -197,7 +197,77 @@
     },
   };
 
+  // Figurene i Godtebutikken. Squishy-fargene er hero.png med et fargefilter (hue/f),
+  // dyrene har eget bilde (img) og en tegnet reserve (draw).
+  const SKINS = [
+    { id: "jordbaer", name: "Jordbær", hue: 0, price: 0 },
+    { id: "blabaer", name: "Blåbær", hue: 205, price: 0 },
+    { id: "eple", name: "Eple", hue: 95, price: 0 },
+    { id: "appelsin", name: "Appelsin", hue: 30, price: 25 },
+    { id: "sitron", name: "Sitron", hue: 68, price: 50, f: "saturate(1.6) brightness(1.2)" },
+    { id: "drue", name: "Drue", hue: 265, price: 75 },
+    { id: "mynte", name: "Mynte", hue: 150, price: 100, f: "saturate(.8) brightness(1.15)" },
+    { id: "bringebaer", name: "Bringebær", hue: 320, price: 125 },
+    { id: "lakris", name: "Lakris", hue: 0, price: 150, f: "grayscale(1) brightness(.55) contrast(1.3)" },
+    { id: "regnbue", name: "Regnbue", img: "hero_rainbow", price: 200 },
+    // Dyr og venner koster like mye (750), så man må jobbe litt for dem. Genererte bilder (fig_*), med tegnede figurer (figurer.js) som reserve
+    { id: "strekmann", name: "Strekmann", img: "fig_strekmann", draw: "stick", price: 750, group: 1 },
+    { id: "robot", name: "Robot", img: "fig_robot", draw: "robot", price: 750, group: 1 },
+    { id: "kanin", name: "Kanin", img: "fig_kanin", draw: "rabbit", price: 750, group: 1 },
+    { id: "dino", name: "Dino", img: "fig_dino", draw: "dino", price: 750, group: 1 },
+    { id: "katt", name: "Katt", img: "fig_katt", draw: "cat", price: 750, group: 1 },
+    { id: "mainecoon", name: "Maine coon", img: "fig_mainecoon", draw: "cat", price: 750, group: 1 },
+    { id: "hund", name: "Puddelvalp", img: "fig_hund", draw: "dog", price: 750, group: 1 },
+    { id: "husky", name: "Huskyvalp", img: "fig_husky", draw: "dog", price: 750, group: 1 },
+    { id: "hest", name: "Hest", img: "fig_hest", draw: "horse", price: 750, group: 1 },
+    { id: "drage", name: "Drage", img: "fig_drage", draw: "dragon", price: 750, group: 1 },
+    { id: "enhjorning", name: "Enhjørning", img: "fig_enhjorning", draw: "unicorn", price: 750, group: 1 },
+  ];
+  const skinCss = (s) => [s.hue ? `hue-rotate(${s.hue}deg)` : "", s.f || ""].join(" ").trim() || "none";
+  // Farger bildet piksel for piksel etter et CSS-filter og gir et nytt canvas.
+  // Safari (iPad) kan ikke ctx.filter på canvas, så vi gjør det selv.
+  function tint(im, css) {
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext("2d");
+    x.drawImage(im, 0, 0);
+    try {
+      const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+      const ops = [...css.matchAll(/([a-z-]+)\(([\d.]+)(deg)?\)/g)].map((m) => [m[1], +m[2]]);
+      for (let i = 0; i < p.length; i += 4) {
+        if (!p[i + 3]) continue;
+        let r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255;
+        for (const [f, v] of ops) {
+          if (f === "hue-rotate") {
+            const a = (v * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
+            [r, g, b] = [
+              r * (0.213 + co * 0.787 - si * 0.213) + g * (0.715 - co * 0.715 - si * 0.715) + b * (0.072 - co * 0.072 + si * 0.928),
+              r * (0.213 - co * 0.213 + si * 0.143) + g * (0.715 + co * 0.285 + si * 0.14) + b * (0.072 - co * 0.072 - si * 0.283),
+              r * (0.213 - co * 0.213 - si * 0.787) + g * (0.715 - co * 0.715 + si * 0.715) + b * (0.072 + co * 0.928 + si * 0.072),
+            ];
+          } else if (f === "saturate" || f === "grayscale") {
+            const k = f === "saturate" ? v : 1 - Math.min(1, v);
+            [r, g, b] = [
+              r * (0.213 + 0.787 * k) + g * (0.715 - 0.715 * k) + b * (0.072 - 0.072 * k),
+              r * (0.213 - 0.213 * k) + g * (0.715 + 0.285 * k) + b * (0.072 - 0.072 * k),
+              r * (0.213 - 0.213 * k) + g * (0.715 - 0.715 * k) + b * (0.072 + 0.928 * k),
+            ];
+          } else if (f === "brightness") { r *= v; g *= v; b *= v; }
+          else if (f === "contrast") { const o = 0.5 - 0.5 * v; r = r * v + o; g = g * v + o; b = b * v + o; }
+          r = Math.min(1, Math.max(0, r)); g = Math.min(1, Math.max(0, g)); b = Math.min(1, Math.max(0, b));
+        }
+        p[i] = r * 255; p[i + 1] = g * 255; p[i + 2] = b * 255;
+      }
+      x.putImageData(d, 0, 0);
+    } catch {
+      // Bildet kan ikke leses (f.eks. åpnet som fil): prøv nettleserens eget filter
+      x.clearRect(0, 0, c.width, c.height); x.filter = css; x.drawImage(im, 0, 0);
+    }
+    return c;
+  }
+
   const Figurer = {
+    SKINS, skinCss, tint,
     has: (kind) => !!DRAW[kind],
     draw(x, kind, jump) {
       x.save();

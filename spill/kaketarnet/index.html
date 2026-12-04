@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kaketårnet – matte for 1.–7. trinn</title>
+<link rel="icon" href="../sukkerkick/assets/cake.png">
+<style>
+  :root {
+    --ink: #3b2a4a; --cream: #fffaf3; --line: #eadff0;
+    --orange: #ff9a3c; --orange-d: #d4701c; --blue: #4aa3ff; --blue-d: #2a78cc;
+    --mint: #34c39c; --mint-d: #1f9273; --purple: #9a7bff; --purple-d: #6f53d4;
+    --pink: #ff6fa8; --pink-d: #d94683; --gray: #a99bb5; --gray-d: #7f7190;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #241a33; color: var(--ink); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+    font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif; font-weight: 700; }
+  #wrap { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+  canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  body.dragScroll, body.dragScroll * { user-select: none; cursor: grabbing !important; }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; padding: 16px; text-align: center; overflow-y: auto; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.on { display: flex; }
+  .dim { background: rgba(36, 26, 51, .5); }
+  .card { background: linear-gradient(165deg, rgba(255,251,246,.94) 0%, rgba(243,236,255,.92) 55%, rgba(255,233,245,.92) 100%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,.75); border-radius: 28px; padding: 22px 20px; width: 100%; max-width: 440px;
+    box-shadow: 0 8px 0 rgba(111,83,212,.22), 0 18px 44px rgba(60,40,120,.35), inset 0 2px 0 rgba(255,255,255,.9); }
+  h1 { font-size: 54px; margin: 0; line-height: 1; color: #fff; font-weight: 900; letter-spacing: .5px;
+    text-shadow: 0 4px 0 #5b3f8c, 0 8px 14px rgba(0,0,0,.25); }
+  h2 { margin: 0 0 12px; font-size: 28px; font-weight: 900; color: var(--purple-d); }
+  .sub { color: #fff; font-size: 18px; margin: 8px 0 14px; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  button { font: inherit; font-weight: 800; cursor: pointer; border: 0; border-radius: 16px; padding: 12px 18px; font-size: 21px; color: #fff;
+    background: var(--g, var(--c, var(--orange))); box-shadow: 0 5px 0 var(--cd, var(--orange-d)); transition: transform .06s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--cd, var(--orange-d)); }
+  button svg { width: 1.1em; height: 1.1em; flex: none; }
+  button img { width: 1.4em; height: 1.4em; object-fit: contain; }
+  .blue { --c: var(--blue); --cd: var(--blue-d); } .mint { --c: var(--mint); --cd: var(--mint-d); }
+  .purple { --c: var(--purple); --cd: var(--purple-d); } .gray { --c: var(--gray); --cd: var(--gray-d); }
+  .menu2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  button.soft { --c: #efe9fa; --cd: #cfc0ec; color: var(--purple-d); --g: linear-gradient(180deg, #fbf8ff, #e9e0fb); }
+  #playBtn, #againBtn { --g: linear-gradient(180deg, #ffb35c, #ff8a3c 60%, #ff7a52); --cd: #d4632a; text-shadow: 0 2px 0 rgba(180,70,20,.35); }
+  .menu2 button, .card > button.big { text-shadow: none; }
+  button.home { --c: var(--blue); --cd: var(--blue-d); --g: linear-gradient(180deg, #6fb4ff, var(--blue)); width: 100%; font-size: 20px; padding: 12px 16px; margin-top: 16px; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  button.home svg { width: 1.4em; height: 1.4em; }
+  button.big { font-size: 30px; padding: 14px 44px; border-radius: 22px; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .label { font-size: 20px; font-weight: 800; }
+  .grades { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 16px; }
+  .grades button { padding: 10px 0; font-size: 24px; --c: #e7e0f7; --cd: #c9bde6; color: var(--purple-d); --g: linear-gradient(180deg, #f8f4ff, #e4dbf8); }
+  .grades button.sel { --c: var(--purple); --cd: var(--purple-d); color: #fff; --g: linear-gradient(180deg, #b49bff, #8a6bff); }
+  /* Startbildet: et lite tårn av kakebiter som vugger */
+  #startTower { position: relative; width: 150px; height: 150px; animation: sway 3s ease-in-out infinite; transform-origin: 50% 100%; }
+  #startTower img { position: absolute; left: 50%; transform: translateX(-50%); object-fit: contain; }
+  @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+  .calm #startTower { animation: none; }
+  .small { font-size: 15px; font-weight: 600; opacity: .8; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .info p { font-size: 15px; line-height: 1.4; margin: 10px 0; text-align: left; }
+  .info button { margin-top: 6px; width: 100%; }
+  .link { --c: transparent; --cd: transparent; color: var(--purple-d); font-size: 16px; text-decoration: underline; padding: 6px; box-shadow: none; }
+  /* HUD */
+  #hud { position: absolute; left: 0; right: 0; top: 0; display: none; justify-content: space-between; align-items: flex-start; padding: 10px 12px; pointer-events: none; font-weight: 900; font-size: 22px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  #hud.on { display: flex; }
+  .pill { background: rgba(36, 26, 51, .42); border-radius: 14px; padding: 4px 12px; margin: 0 0 6px; display: inline-flex; gap: 6px; align-items: center; }
+  .pill img { width: 26px; height: 26px; object-fit: contain; }
+  .hudBtns { display: flex; gap: 8px; justify-content: flex-end; }
+  .hudBtns button { pointer-events: auto; padding: 8px 10px; border-radius: 14px; }
+  #round { display: flex; gap: 5px; margin-top: 2px; }
+  #round i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.7); }
+  #round i.done { background: #ffd23f; border-color: #fff; }
+  #round i.now { background: #fff; }
+  #zoneName { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 #5b3f8c, 0 6px 12px rgba(0,0,0,.3); pointer-events: none; opacity: 0; transition: opacity .6s; }
+  #zoneName.on { opacity: 1; }
+  #zoneName small { display: block; font-size: 19px; margin-top: 4px; }
+  #toast { position: absolute; left: 50%; top: 20%; transform: translate(-50%, 0); font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 #5b3f8c, 0 5px 8px rgba(0,0,0,.3); pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; }
+  #toast.on { opacity: 1; transform: translate(-50%, -12px); }
+  #dropHint { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 999px; background: rgba(36,26,51,.55); color: #fff; font-size: 21px; font-weight: 900; pointer-events: none; opacity: 0; transition: opacity .4s; white-space: nowrap; }
+  #dropHint.on { opacity: 1; animation: hintBob 1.4s ease-in-out infinite; }
+  @keyframes hintBob { 50% { transform: translate(-50%, -5px); } }
+  .calm #dropHint.on { animation: none; }
+  #moreHint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; align-items: center; gap: 6px; padding: 8px 18px;
+    border-radius: 999px; background: var(--purple-d); color: #fff; font-weight: 900; font-size: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.2), 0 8px 18px rgba(40,20,80,.35);
+    cursor: pointer; z-index: 20; animation: moreBob 1.2s ease-in-out infinite; }
+  #moreHint.on { display: flex; }
+  @keyframes moreBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+  /* Oppgave */
+  #qcard { max-width: 460px; position: relative; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #qcard.slide { transition: transform .28s cubic-bezier(.2,.8,.3,1); }
+  #candyPop { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; gap: 10px;
+    font-size: 64px; font-weight: 900; color: #d2367f; white-space: nowrap;
+    text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 3px 0 #fff, 0 6px 14px rgba(91,63,140,.35);
+    pointer-events: none; opacity: 0; z-index: 5; transform: translate(-50%, -50%); will-change: transform, opacity; }
+  #candyPop img { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(91,63,140,.35)); }
+  #candyPop.on { animation: candyPop 1.8s ease-out forwards; }
+  @keyframes candyPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) translateY(20px) scale(.5); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    25% { transform: translate(-50%, -50%) scale(1); }
+    75% { opacity: 1; transform: translate(-50%, -50%) translateY(-10px); }
+    100% { opacity: 0; transform: translate(-50%, -50%) translateY(-40px); }
+  }
+  .qhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  #qtopic { font-size: 15px; color: #8d7c9c; text-align: left; }
+  .qbtns { display: flex; gap: 8px; flex: none; }
+  #speak, #qmute { font-size: 17px; padding: 8px 12px; border-radius: 14px; }
+  #qmute.off { --c: #f08a7e; --cd: #c9625a; }
+  #qtext { font-size: 32px; font-weight: 900; margin: 8px 0 10px; line-height: 1.25; }
+  #qtext.long { font-size: 24px; }
+  #qvis { display: block; margin: 0 auto 8px; width: auto; height: auto; max-width: 100%; max-height: 200px; }
+  #qcap { font-size: 17px; color: #6b5a7c; margin: -4px 0 10px; min-height: 0; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .answers button { --c: #fff; --cd: #e2d7ea; color: var(--ink); font-size: 30px; padding: 16px 8px; min-height: 72px; border: 3px solid var(--line); }
+  .answers button.right { --c: #8fe3b0; --cd: #3fae6e; border-color: #4cc27f; }
+  .answers button.wrong { --c: #ffb0a8; --cd: #d26b60; border-color: #e88a80; }
+  .answers button.faded { opacity: .45; }
+  .answers.text button { font-size: 21px; }
+  .answers.four { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .answers.four button { padding: 14px 4px; font-size: 28px; }
+  #qfeed { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 16px; font-size: 19px; font-weight: 700; line-height: 1.4; text-align: left; }
+  #qfeed.ok { display: block; background: #e3f8ea; animation: feedIn .25s ease-out; }
+  #qfeed.no { display: block; background: #fff1dc; animation: feedIn .25s ease-out; }
+  @keyframes feedIn { from { opacity: 0; } }
+  #qfeed b { font-size: 22px; font-weight: 900; display: block; margin-bottom: 4px; }
+  #qfeed .prize { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  #qfeed .prize img { width: 64px; height: 44px; object-fit: contain; flex: none; }
+  #qnext { margin-top: 14px; display: none; min-width: 240px; }
+  #qnext:disabled { --c: #a9dcc9; --cd: #86c2ab; cursor: default; transform: none; }
+  #qnext .ring { width: 1.3em; height: 1.3em; transform: rotate(-90deg); }
+  #qnext .ring circle { fill: none; stroke: rgba(255,255,255,.4); stroke-width: 4; }
+  #qnext .ring .fill { stroke: #fff; stroke-dasharray: 63; stroke-dashoffset: 63; stroke-linecap: round; animation: ring var(--dur) linear forwards; }
+  @keyframes ring { to { stroke-dashoffset: 0; } }
+  #qnext .ring.talk { animation: talkspin 1.1s linear infinite; }
+  #qnext .ring.talk .fill { stroke-dashoffset: 44; animation: none; }
+  @keyframes talkspin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .8em; line-height: 1.05; margin: 0 3px; }
+  .frac > span:first-child { border-bottom: 3px solid currentColor; padding: 0 3px; }
+  /* Lister og valg */
+  .list { text-align: left; max-height: 50vh; overflow-y: auto; margin: 8px 0 14px; }
+  .topic { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: #fff; margin-bottom: 8px; font-size: 19px; border: 2px solid var(--line); cursor: pointer; }
+  .topic input { width: 24px; height: 24px; accent-color: var(--purple); }
+  .topic .meta { margin-left: auto; font-size: 15px; color: #8d7c9c; white-space: nowrap; }
+  /* Godteriene er felles med Sukkerkick, og butikken ligger der */
+  button.shopBig { --c: #ff7eb6; --cd: #d94f8f; --g: linear-gradient(100deg, #ff8fc0, #ff74ae 55%, #c98bff); width: 100%; margin-top: 16px; padding: 10px 12px; justify-content: flex-start; gap: 10px; text-align: left; }
+  button.shopBig > img { width: 48px; height: 48px; flex: none; }
+  .shopTxt { display: flex; flex-direction: column; line-height: 1.15; flex: 1; min-width: 0; }
+  .shopTxt b { font-size: 23px; font-weight: 900; }
+  .shopTxt span { font-size: 15px; font-weight: 700; opacity: .95; }
+  .wallet { background: #fff; color: var(--purple-d); border-radius: 14px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 22px; font-weight: 900; flex: none; }
+  .wallet img { width: 26px; height: 26px; }
+  .overCandy { display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff3f9; border: 3px solid #ffc2dd; border-radius: 18px; padding: 8px 12px; margin: 10px 0 4px; font-size: 20px; font-weight: 800; }
+  .overCandy img { width: 40px; height: 40px; }
+  .overCandy b { color: #d94f8f; }
+  .stat { font-size: 22px; margin: 6px 0; } .stat b { color: var(--purple-d); }
+  #sOver { justify-content: flex-end; }
+  #sOver .card { padding: 16px 18px; }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4px; border-bottom: 2px solid var(--line); text-align: left; font-size: 19px; }
+  .setting:last-of-type { border-bottom: 0; }
+  .setting .hint { display: block; font-size: 14px; font-weight: 600; opacity: .7; }
+  .switch { position: relative; width: 62px; height: 34px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #d9cfe3; border-radius: 34px; transition: .2s; cursor: pointer; }
+  .switch span::before { content: ""; position: absolute; width: 26px; height: 26px; left: 4px; top: 4px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 2px 3px rgba(0,0,0,.2); }
+  .switch input:checked + span { background: var(--mint); }
+  .switch input:checked + span::before { transform: translateX(28px); }
+  .setting:has(+ .vol) { border-bottom: 0; padding-bottom: 2px; }
+  .vol { display: flex; align-items: center; gap: 12px; padding: 0 4px 10px; border-bottom: 2px solid var(--line); font-size: 15px; color: #8d7c9c; }
+  .vol input { flex: 1; height: 34px; accent-color: var(--purple); cursor: pointer; }
+  select { font: inherit; font-size: 16px; padding: 8px; border-radius: 12px; border: 2px solid var(--line); max-width: 100%; width: 100%; background: #fff; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div>
+      <div class="pill" id="hudHeight">0 m</div><br>
+      <div class="pill"><img src="../sukkerkick/assets/candy.png" alt="Godterier"><span id="hudCandy">0</span></div>
+    </div>
+    <div>
+      <div class="hudBtns">
+        <button class="gray" id="hudMusic" aria-label="Musikk på eller av"></button>
+        <button class="gray" id="hudSound" aria-label="Lydeffekter på eller av"></button>
+        <button class="gray" id="pauseBtn" aria-label="Pause"></button>
+      </div>
+      <div class="pill" style="margin-top:8px" aria-label="Kakebiter i denne runden"><div id="round"></div></div>
+    </div>
+  </div>
+  <div id="zoneName"></div>
+  <div id="toast"></div>
+  <div id="dropHint">Trykk for å slippe!</div>
+  <div id="moreHint" role="button" aria-label="Bla ned for mer">▼ Bla ned for mer</div>
+
+  <!-- Start -->
+  <div class="screen on" id="sStart">
+    <div id="startTower">
+      <img src="../sukkerkick/assets/cake.png" alt="" style="bottom:0;width:150px">
+      <img src="../sukkerkick/assets/macaron.png" alt="" style="bottom:66px;width:104px">
+      <img src="../sukkerkick/assets/hero.png" alt="" id="heroBig" style="bottom:136px;width:64px;height:64px">
+    </div>
+    <h1>Kaketårnet</h1>
+    <div class="sub">Løs matte og bygg et tårn helt opp i verdensrommet</div>
+    <div class="card">
+      <div class="label">Hvilket trinn går du på?</div>
+      <div class="grades" id="grades"></div>
+      <button class="big" id="playBtn"></button>
+      <div class="small" style="margin-top:12px" id="towerLine"></div>
+      <button class="shopBig" id="shopBtn">
+        <img src="../sukkerkick/assets/candy.png" alt="">
+        <span class="shopTxt"><b>Godtebutikken</b><span>Godteriene dine kan brukes i Sukkerkick</span></span>
+        <span class="wallet"><img src="../sukkerkick/assets/candy.png" alt="Godterier"><span id="startCandy">0</span></span>
+      </button>
+      <div class="menu2">
+        <button class="soft" id="topicsBtn">Temaer</button>
+        <button class="soft" id="settingsBtn">Innstillinger</button>
+      </div>
+      <button class="home" onclick="location.href='../../'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>Tilbake til alle spill</button>
+      <button class="link" id="newTowerBtn">Start et nytt tårn</button>
+    </div>
+  </div>
+
+  <!-- Temaer -->
+  <div class="screen dim" id="sTopics">
+    <div class="card">
+      <h2 id="topicsTitle">Temaer</h2>
+      <div class="small">Kryss av for det klassen øver på nå. Ingen kryss betyr alle temaene for trinnet, unntatt de som er merket ekstra. Valget gjelder også i Sukkerkick.</div>
+      <div class="list" id="topicList"></div>
+      <div class="row"><button class="gray" id="topicsNone">Fjern alle kryss</button><button id="topicsBack">Ferdig</button></div>
+    </div>
+  </div>
+
+  <!-- Info for voksne -->
+  <div class="screen dim" id="sInfo">
+    <div class="card info">
+      <h2>Om spillet</h2>
+      <div class="small">For foreldre og lærere</div>
+      <p><b>Hva:</b> Et byggespill med matteoppgaver for 1.–7. trinn. Det bruker de samme oppgavene som Sukkerkick (LK20), men på en annen måte: hver oppgave gir en kakebit, og eleven bygger et tårn så høyt som mulig.</p>
+      <p><b>Slik spiller du:</b> Svar på oppgaven, og kakebiten henger under ballongene. Trykk for å slippe den på tårnet. En skygge viser hvor den vil lande.</p>
+      <p><b>Ingen straff:</b> Riktig svar gir en stor kakebit, feil svar gir en liten bit og en forklaring. Begge deler gjør tårnet høyere. Bommer du, får du prøve en gang til.</p>
+      <p><b>Rolig tempo:</b> Ingen tidtaking på oppgavene. Kakebiten svinger sakte, og enda saktere i rolig modus eller etter en bom. En runde er ti oppgaver.</p>
+      <p><b>Felles med Sukkerkick:</b> Trinn, temaer, nivå i hvert tema, godterier og figur er de samme i begge spillene. Tårnet lagres og bygges videre neste gang.</p>
+      <p><b>Personvern:</b> Ingen innlogging. Alt lagres bare på denne enheten.</p>
+      <button id="infoBack">Ferdig</button>
+    </div>
+  </div>
+
+  <!-- Innstillinger -->
+  <div class="screen dim" id="sSettings">
+    <div class="card">
+      <h2>Innstillinger</h2>
+      <label class="setting"><span>Musikk<span class="hint">Ny sang høyere oppe i tårnet</span></span><span class="switch"><input type="checkbox" id="optMusic"><span></span></span></label>
+      <div class="vol"><span>Volum</span><input type="range" id="volMusic" min="0" max="100" step="5" aria-label="Volum for musikk"></div>
+      <label class="setting"><span>Lydeffekter<span class="hint">Lyd når kakebiten lander og når du svarer</span></span><span class="switch"><input type="checkbox" id="optSfx"><span></span></span></label>
+      <div class="vol"><span>Volum</span><input type="range" id="volSfx" min="0" max="100" step="5" aria-label="Volum for lydeffekter"></div>
+      <label class="setting"><span>Les opp oppgavene<span class="hint">Oppgaven og svarene leses høyt av seg selv</span></span><span class="switch"><input type="checkbox" id="optRead"><span></span></span></label>
+      <div class="vol"><span>Talefart</span><span>Sakte</span><input type="range" id="voiceRate" min="0.6" max="1.1" step="0.05" aria-label="Hvor fort stemmen snakker"><span>Fort</span></div>
+      <label class="setting"><span>Rolig modus<span class="hint">Kakebiten svinger saktere, færre effekter</span></span><span class="switch"><input type="checkbox" id="optCalm"><span></span></span></label>
+      <div class="setting" style="display:block">
+        <div>Stemme<span class="hint" id="voiceHint">Velg den stemmen som høres best ut</span></div>
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap"><select id="optVoice"></select><button class="blue" id="voiceTest" style="flex:none">Prøv</button></div>
+      </div>
+      <div class="stack" style="margin-top:14px"><button class="soft" id="infoBtn">Info</button><button id="settingsBack">Ferdig</button></div>
+    </div>
+  </div>
+
+  <!-- Oppgave -->
+  <div class="screen dim" id="sQuestion">
+    <div class="card" id="qcard">
+      <div id="candyPop"><img src="../sukkerkick/assets/candy.png" alt=""><span></span></div>
+      <div class="qhead"><div id="qtopic"></div><div class="qbtns"><button class="gray" id="qmute"></button><button class="mint" id="speak"></button></div></div>
+      <div id="qtext"></div>
+      <canvas id="qvis" width="760" height="340"></canvas>
+      <div id="qcap"></div>
+      <div class="answers" id="answers"></div>
+      <div id="qfeed"></div>
+      <button class="big mint" id="qnext">Fortsett</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div class="screen dim" id="sPause">
+    <div class="card">
+      <h2>Pause</h2>
+      <div class="row" style="flex-direction:column;gap:14px;align-items:center">
+        <button class="big" id="resumeBtn">Fortsett</button>
+        <button class="gray" id="pauseSettings">Innstillinger</button>
+        <button class="gray" id="quitBtn">Avslutt runden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ferdig med runden: tårnet vises over kortet -->
+  <div class="screen" id="sOver">
+    <div class="card">
+      <h2 id="overTitle" style="margin-bottom:4px">Runden er ferdig!</h2>
+      <div class="stat">Tårnet er <b id="overHeight">0</b> m høyt</div>
+      <div class="small" id="overSub" style="margin:2px 0 6px"></div>
+      <div class="stat">Riktige svar: <b id="overRight">0</b> av <b id="overTotal">0</b></div>
+      <div class="overCandy"><img src="../sukkerkick/assets/candy.png" alt=""><span>Du fikk <b id="overCandy">0</b> godterier!<br><span class="small" id="overWallet"></span></span></div>
+      <div class="row" style="margin-top:14px"><button class="big" id="againBtn">Bygg videre</button></div>
+      <div class="row" style="margin-top:12px"><button class="gray" id="menuBtn">Meny</button></div>
+    </div>
+  </div>
+</div>
+<script>window.LYD_BASE = "../sukkerkick/";</script>
+<script src="../sukkerkick/lyd.js?v=13"></script>
+<script src="../sukkerkick/matte.js?v=13"></script>
+<script src="../sukkerkick/figurer.js?v=14"></script>
+<script src="../sukkerkick/vis.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

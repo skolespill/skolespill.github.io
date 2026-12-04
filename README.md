@@ -54,6 +54,22 @@ Oppgavene følger kompetansemålene i LK20, med 45 temaer fordelt på trinnene (
 - Fremgang, godterier og rekorder lagres i nettleseren på maskinen (localStorage), også hvis fanen lukkes midt i en
   runde. Ingenting sendes noe sted.
 
+### Kaketårnet (matte, 1.–7. trinn)
+Samme matteoppgaver som Sukkerkick, men med en helt annen spillmåte: hver oppgave gir en kakebit, og eleven bygger et
+tårn. Kakebiten henger under ballongene til figuren og svinger fram og tilbake. Eleven trykker for å slippe den, og en
+skygge på toppen av tårnet viser hvor den lander (grønn = treffer).
+- **Riktig svar** gir en stor kakebit, **feil svar** en liten bit og forklaringen. Begge gjør tårnet høyere.
+- **Bom:** første gang henter ballongene biten igjen («Prøv en gang til!»), og den svinger saktere. Andre gang faller den ned.
+- **Perfekt slipp** (midt på) gir ekstra godterier, tre perfekte på rad gir enda flere.
+- **Etapper:** Kakeland, Sukkerskyene (60 m), Regnbuelandet (170 m) og Verdensrommet (310 m), med bakgrunnene og
+  sangene fra Sukkerkick. Etter hver runde (ti oppgaver) vises hele tårnet med strek der hver etappe begynner.
+- **Tårnet lagres** (`kaketarnet.v1` i localStorage) og bygges videre neste gang. «Start et nytt tårn» nullstiller det.
+- **Felles med Sukkerkick:** trinn, temaer, nivå i temaene, godterier, figur og innstillinger. Godtebutikken ligger i
+  Sukkerkick (`../sukkerkick/#butikk` åpner den, og «Ferdig» går tilbake til Kaketårnet).
+- Kakebiten svinger saktere for 1.–2. trinn, i rolig modus og etter en bom. Ingen tidtaking på oppgavene.
+- Spillet bruker filene i `spill/sukkerkick/`: `matte.js` (oppgavene), `vis.js` (bildene i oppgavene), `figurer.js`
+  (figurene i butikken) og `lyd.js` (lyd og musikk, med `window.LYD_BASE`).
+
 ### Polkahopp (lesing, 1.–7. trinn)
 Et lesespill med julestemning. Polka, en levende polkagris, hopper fra ord til ord i en lesefart eleven velger
 selv, og bare én setning vises om gangen. Hvert kapittel og eventyr har sitt eget bakgrunnsbilde.
